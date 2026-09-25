@@ -67,6 +67,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--encoders", default="arcface_r50,arcface_r100,adaface_ir101")
     ap.add_argument("--limit", type=int, default=0, help="debug: only the first N unique faces")
+    ap.add_argument(
+        "--index", default="", help="index parquet (e.g. external data); default: v4 lists"
+    )
     args = ap.parse_args(argv)
     out = Path(os.environ.get("FLAG_OUT", "."))
     feat_root = out / "features"
@@ -74,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
 
     t = time.time()
     paths = get_paths()
-    index = build_index(paths)
+    index = pd.read_parquet(args.index) if args.index else build_index(paths)
     (out / "data").mkdir(parents=True, exist_ok=True)
     index.to_parquet(out / "data" / "index.parquet", index=False)
     uniq = index.drop_duplicates("face_sha1")[["face_sha1", "face_path"]].reset_index(drop=True)

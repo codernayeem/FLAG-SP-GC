@@ -20,6 +20,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from flag.features.gpu import PROVIDERS, check_session, preload
+
 PAD = 56
 UPSCALE = 2.0
 DET_SIZE = (640, 640)
@@ -30,7 +32,8 @@ ADAFACE_REVISION = "54f602a0737bd1ee4a4e7e9fd089a485f397fefd"
 
 
 def providers() -> list[str]:
-    return ["CUDAExecutionProvider", "CPUExecutionProvider"]
+    preload()
+    return list(PROVIDERS)
 
 
 def ensure_model_pack(name: str) -> Path:
@@ -70,6 +73,7 @@ class Aligner:
             name="buffalo_l", allowed_modules=["detection"], providers=providers()
         )
         self.app.prepare(ctx_id=0, det_size=DET_SIZE)
+        check_session(self.app.det_model.session, "det_10g.onnx")
 
     def __call__(self, img_bgr: np.ndarray) -> Detection:
         from insightface.utils import face_align
@@ -140,6 +144,7 @@ class InsightFaceRecognizer:
         self.path = cand[0]
         self.model = get_model(str(self.path), providers=providers())
         self.model.prepare(ctx_id=0)
+        check_session(self.model.session, self.path.name)
 
     def __call__(self, crops_bgr: np.ndarray) -> np.ndarray:
         a = self.model.get_feat(list(crops_bgr))
@@ -198,6 +203,7 @@ class GenderAge:
         d = ensure_model_pack("buffalo_l")
         self.model = get_model(str(d / "genderage.onnx"), providers=providers())
         self.model.prepare(ctx_id=0)
+        check_session(self.model.session, "genderage.onnx")
 
     def __call__(self, img_bgr: np.ndarray, bbox: np.ndarray) -> tuple[float, float]:
         from insightface.utils import face_align
@@ -212,7 +218,7 @@ class GenderAge:
             1.0 / m.input_std,
             tuple(aimg.shape[0:2][::-1]),
             (m.input_mean, m.input_mean, m.input_mean),
-            swapRB=m.swapRB,
+            swapRB=True,  # as in insightface 0.7.3 Attribute.get
         )
         pred = m.session.run(m.output_names, {m.input_name: blob})[0][0]
         logits = pred[:2] - pred[:2].max()

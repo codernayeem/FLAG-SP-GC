@@ -21,6 +21,9 @@ SCORE_SIGN: int | None = None
 # Models whose training data contains Bengali speech stay off until organisers allow them.
 ALLOW_BENGALI_PRETRAINED: bool = False
 
+# External identities (MAV-Celeb v1/v3, VoxCeleb2). Off until the organisers answer email question 3.
+ALLOW_EXTERNAL_DATA: bool = False
+
 # Tier A: per-list normalisation, AS-norm with unlabelled cohorts, same-modality smoothing.
 TRANSDUCTIVE_TIER_A: bool = False
 

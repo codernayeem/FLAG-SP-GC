@@ -11,6 +11,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from flag.features.gpu import PROVIDERS, check_session, preload
+
 SR = 16000
 MIN_SPEECH_S = 1.0
 WHOLE_MAX_S = 6.0
@@ -97,9 +99,9 @@ class WeSpeakerOnnx:
             "checkpoint": f"hf:{repo}@{rev}/{fname}",
             "training_data": "VoxCeleb2 dev (5,994 speakers)",
         }
-        self.sess = ort.InferenceSession(
-            self.path, providers=["CUDAExecutionProvider", "CPUExecutionProvider"]
-        )
+        preload()
+        self.sess = ort.InferenceSession(self.path, providers=list(PROVIDERS))
+        check_session(self.sess, fname)
 
     @staticmethod
     def fbank(y: np.ndarray) -> np.ndarray:
@@ -152,13 +154,10 @@ class EcapaSpeechBrain:
 
     def __call__(self, segs: list[np.ndarray]) -> tuple[ClipEmbedding, ClipEmbedding]:
         torch = self.torch
-        embs, pools = [], []
-        for s in segs:
-            with torch.no_grad():
-                e = self.enc.encode_batch(torch.from_numpy(s).unsqueeze(0))
-            embs.append(e.squeeze().float().cpu().numpy())
-            pools.append(self._pool.squeeze().float().cpu().numpy())
-        e, p = l2n(np.stack(embs)), l2n(np.stack(pools))
+        with torch.no_grad():  # windows of one clip share a length, so they go in one batch
+            e = self.enc.encode_batch(torch.from_numpy(np.stack(segs)))
+        e = l2n(e.reshape(len(segs), -1).float().cpu().numpy())
+        p = l2n(self._pool.reshape(len(segs), -1).float().cpu().numpy())
         return ClipEmbedding(l2n(e.mean(0))[0], e), ClipEmbedding(l2n(p.mean(0))[0], p)
 
 
@@ -178,10 +177,8 @@ class WavLMSV:
 
     def __call__(self, segs: list[np.ndarray]) -> ClipEmbedding:
         torch = self.torch
-        out = []
-        for s in segs:
-            inp = self.fe(s, sampling_rate=SR, return_tensors="pt").to(self.device)
-            with torch.no_grad():
-                out.append(self.model(**inp).embeddings.squeeze().float().cpu().numpy())
-        w = l2n(np.stack(out))
+        inp = self.fe(list(segs), sampling_rate=SR, return_tensors="pt").to(self.device)
+        with torch.no_grad():
+            out = self.model(**inp).embeddings.float().cpu().numpy()
+        w = l2n(out)
         return ClipEmbedding(l2n(w.mean(0))[0], w)

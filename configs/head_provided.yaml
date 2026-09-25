@@ -1,0 +1,10 @@
+# Head on the organiser features only (VGGFace fc7 + provided ECAPA): CE + MSE, XM-ALIGN style.
+face_encoders: [vggface_fc7]
+voice_encoders: [ecapa_provided]
+arch: mlp
+p_in: 0.8
+cls_loss: ce
+w_mse: 0.5
+epochs: 40
+run:
+  final_seeds: [0, 1, 2]

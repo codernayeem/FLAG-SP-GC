@@ -62,6 +62,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--encoders", default="wespeaker_r293,wespeaker_r34,ecapa_sb,wavlm_sv")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument(
+        "--index", default="", help="index parquet (e.g. external data); default: v4 lists"
+    )
     args = ap.parse_args(argv)
     out = Path(os.environ.get("FLAG_OUT", "."))
     feat_root = out / "features"
@@ -69,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     report: dict = {"timings_s": {}, "errors": {}}
 
     paths = get_paths()
-    index = build_index(paths)
+    index = pd.read_parquet(args.index) if args.index else build_index(paths)
     uniq = index.drop_duplicates("voice_sha1")[["voice_sha1", "voice_path"]].reset_index(drop=True)
     if args.limit:
         uniq = uniq.iloc[: args.limit]
