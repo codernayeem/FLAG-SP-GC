@@ -1,7 +1,7 @@
 # Every target is mirrored by `python -m flag.tasks <target>` for machines without make.
 PY ?= python
 
-.PHONY: test index report provided baseline lint
+.PHONY: test index report provided baseline lint validate kaggle-smoke
 test:
 	$(PY) -m flag.tasks test
 index:
@@ -14,3 +14,7 @@ baseline:
 	$(PY) -m flag.tasks baseline
 lint:
 	$(PY) -m flag.tasks lint
+validate:
+	$(PY) -m flag.tasks validate
+kaggle-smoke:
+	$(PY) -m flag.tasks kaggle-smoke

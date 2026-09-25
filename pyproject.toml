@@ -31,6 +31,7 @@ markers = ["data: needs the real dataset under FLAG_DATA"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+extend-exclude = ["src/flag/kaggle/launcher_template.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

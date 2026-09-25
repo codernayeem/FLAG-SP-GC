@@ -73,6 +73,7 @@ def load_all(paths: Paths | None = None) -> tuple[pd.DataFrame, dict[str, np.nda
         faces.append(f)
         voices.append(v)
     rows = pd.concat(parts, ignore_index=True)
+    rows["row_id"] = np.arange(len(rows))
     return rows, {"face": np.concatenate(faces), "voice": np.concatenate(voices)}
 
 

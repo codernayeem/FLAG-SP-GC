@@ -12,14 +12,37 @@ TASKS = {
     "provided": [sys.executable, "-m", "flag.data.provided"],
     "baseline": [sys.executable, "-m", "flag.baseline_fop"],
     "lint": [sys.executable, "-m", "ruff", "check", "src", "tests"],
+    "validate": [sys.executable, "-m", "flag.validation"],
+}
+
+# Multi-step tasks run their steps in order and stop at the first failure.
+SEQUENCES = {
+    "kaggle-smoke": [
+        [sys.executable, "-m", "flag.kaggle.sync", "code"],
+        [
+            sys.executable,
+            "-m",
+            "flag.kaggle.push",
+            "smoke",
+            "--module",
+            "flag.jobs.smoke",
+            "--no-data",
+        ],
+        [sys.executable, "-m", "flag.kaggle.pull", "flag27-smoke", "--wait"],
+    ],
 }
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 1 or argv[0] not in TASKS:
-        print(f"usage: python -m flag.tasks {{{'|'.join(TASKS)}}}")
+    names = {**TASKS, **SEQUENCES}
+    if len(argv) != 1 or argv[0] not in names:
+        print(f"usage: python -m flag.tasks {{{'|'.join(names)}}}")
         return 2
-    return subprocess.call(TASKS[argv[0]])
+    for step in SEQUENCES.get(argv[0], [TASKS.get(argv[0])]):
+        rc = subprocess.call(step)
+        if rc:
+            return rc
+    return 0
 
 
 if __name__ == "__main__":
