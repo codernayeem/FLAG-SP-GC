@@ -21,17 +21,27 @@ class TrainedHead:
     face_std: Standardiser
     voice_std: Standardiser
 
+    def _parts(self, modality: str):
+        if modality == "face":
+            return self.face_std, self.model.face
+        if modality == "voice":
+            return self.voice_std, self.model.voice
+        raise ValueError(f"modality must be 'face' or 'voice', got {modality!r}")
+
+    def inputs(self, modality: str, sha1s) -> np.ndarray:
+        """Standardised tower inputs (train statistics), one row per sha1."""
+        return self._parts(modality)[0].transform(np.asarray(sha1s))
+
     @torch.no_grad()
-    def embed(self, modality: str, sha1s) -> np.ndarray:
+    def embed_inputs(self, modality: str, x: np.ndarray) -> np.ndarray:
+        """Joint-space embeddings (L2-normalised) of already standardised inputs."""
         self.model.eval()
-        std, tower = (
-            (self.face_std, self.model.face)
-            if modality == "face"
-            else (self.voice_std, self.model.voice)
-        )
+        tower = self._parts(modality)[1]
+        return tower(torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32))).numpy()
+
+    def embed(self, modality: str, sha1s) -> np.ndarray:
         uniq, inv = np.unique(np.asarray(sha1s), return_inverse=True)
-        z = tower(torch.from_numpy(std.transform(uniq))).numpy()
-        return z[inv]
+        return self.embed_inputs(modality, self.inputs(modality, uniq))[inv]
 
     def similarity(self, face_sha1s, voice_sha1s) -> np.ndarray:
         return (self.embed("face", face_sha1s) * self.embed("voice", voice_sha1s)).sum(1)
