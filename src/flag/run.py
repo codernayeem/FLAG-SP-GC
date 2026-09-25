@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from flag.config import REPO_ROOT, get_paths
+from flag.config import get_paths, runs_dir
 from flag.data.index import load_index
 from flag.ledger import git_sha
 from flag.models.head import HeadConfig
@@ -100,7 +100,7 @@ def run(
     cv_time = time.time() - t0
     h = config_hash(cfg, run_opts)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    d = REPO_ROOT / "runs" / f"{stamp}_{h}"
+    d = runs_dir() / f"{stamp}_{h}"
     d.mkdir(parents=True, exist_ok=True)
     (d / "config.yaml").write_text(Path(config_path).read_text())
     cv.to_csv(d / "cv.csv", index=False)

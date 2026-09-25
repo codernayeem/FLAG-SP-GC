@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from flag.config import REPO_ROOT
+from flag.config import docs_dir, runs_dir
 from flag.run import run
 
 MAX_CONFIGS = 40
@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     spec = yaml.safe_load(Path(a.spec).read_text())
     variants = expand(spec, a.random, cap=a.max)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    tmp = REPO_ROOT / "runs" / f"sweep_{stamp}"
+    tmp = runs_dir() / f"sweep_{stamp}"
     tmp.mkdir(parents=True, exist_ok=True)
     rows = []
     for i, v in enumerate(variants):
@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     table = pd.DataFrame(rows).sort_values("overall").reset_index(drop=True)
     best = table.iloc[0]
     table["within_ci_of_best"] = (table.overall - best.overall) <= best.ci_half
-    out = REPO_ROOT / "docs" / "sweeps" / f"{stamp}.md"
+    out = docs_dir() / "sweeps" / f"{stamp}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
         f"# Sweep {a.spec} ({stamp})\n\nLocal CV pooled EER (%), sorted by overall of available "

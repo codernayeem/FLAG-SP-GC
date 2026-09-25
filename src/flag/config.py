@@ -44,6 +44,15 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA = REPO_ROOT / "Dataset"
 
 
+def runs_dir() -> Path:
+    """Where experiments write runs/ (overridable so Kaggle jobs write into /kaggle/working)."""
+    return Path(os.environ.get("FLAG_RUNS", REPO_ROOT / "runs"))
+
+
+def docs_dir() -> Path:
+    return Path(os.environ.get("FLAG_DOCS", REPO_ROOT / "docs"))
+
+
 def submission_filename(lang: str) -> str:
     return f"sub_score_v4_{lang}_{HEARD[lang]}.txt"
 
