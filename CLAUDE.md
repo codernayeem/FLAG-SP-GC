@@ -42,7 +42,7 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled cohorts, within-modality neighbour smoothing): default False until the organisers answer; code must support both settings.
 - `TRANSDUCTIVE_TIER_B` (anything that uses the pair-list co-occurrence structure, e.g. cluster-to-cluster assignment from which faces and voices appear together in trials): FORBIDDEN. Do not implement it. If you notice a change that would make scores depend on which other pairs are in the list beyond Tier A, stop and flag it.
 - Never use dev CodaBench feedback to tune more than a handful of high-level switches. Hyperparameters are chosen on local CV.
-- `ALLOW_EXTERNAL_DATA = False` (config): no MAV-Celeb v1/v3 or VoxCeleb download until the organisers answer email question 3.
+- `ALLOW_EXTERNAL_DATA = False` (config). USER DECISION 2026-09-26: external datasets (P05: MAV-Celeb v1/v3, VoxCeleb) are FUTURE WORK. Never download, train on, or evaluate with them unless the user explicitly asks in the conversation, even if the organisers allow it. The code stays as is, gated.
 - The evaluation plan PDF (5 pages, read in full on 2026-09-26) does NOT answer any of the three email questions (Bengali-pretrained encoders, label-free use of test inputs, external data). Its only system rule is "A pretrained encoder for faces or voices is allowed", plus the mandatory 2-page description and working code link. The email is still needed.
 
 ## Engineering invariants
@@ -71,7 +71,7 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 | P02 | `flag.kaggle.sync/push/pull`, `flag.jobs.smoke` | Done. Private datasets `flag27-code`, `flag27-data`; smoke job passed on 2x T4 |
 | P03 | `flag.features.face`, `flag.jobs.extract_faces` | Test run passed; full run `flag27-faces` in progress |
 | P04 | `flag.features.voice`, `flag.jobs.extract_voices` | Test run passed; full run `flag27-voices` in progress |
-| P05 | `flag.data.external`, `flag.jobs.fetch_mavceleb`, `flag.jobs.fetch_vox2_test` | Code only; gated by ALLOW_EXTERNAL_DATA |
+| P05 | `flag.data.external`, `flag.jobs.fetch_mavceleb`, `flag.jobs.fetch_vox2_test` | Future work (user decision); code only, gated by ALLOW_EXTERNAL_DATA; run only on explicit user request |
 | P06 | `flag.models` (bank, head, train), `flag.run`, `flag.sweep` | First head trained; 16-config sweep on provided features running |
 | P07 | `flag.scoring` (ScoringPipeline, steps, Tier A steps, ablate), `flag.features.voice_attr` | Code + tests; not yet run on real data |
 | P08 | `flag.fusion` | Code + tests; not yet run on real systems |

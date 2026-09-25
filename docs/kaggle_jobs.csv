@@ -6,3 +6,7 @@ pushed_utc,kernel,module,args,gpu
 2026-09-25T20:59:21Z,shakhoyatshujon/flag27-voices-test,flag.jobs.extract_voices,--limit 120,t4
 2026-09-25T21:14:13Z,shakhoyatshujon/flag27-faces,flag.jobs.extract_faces,,t4
 2026-09-25T21:14:23Z,shakhoyatshujon/flag27-voices,flag.jobs.extract_voices,,t4
+2026-09-25T22:46:40Z,shakhoyatshujon/flag27-voices-r2,flag.jobs.extract_voices,,t4
+2026-09-25T22:58:14Z,shakhoyatshujon/flag27-voices-r3,flag.jobs.extract_voices,,t4
+2026-09-25T23:02:20Z,shakhoyatshujon/flag27-head-arcface,flag.jobs.run_head,--configs configs/head_arcface_ecapa.yaml configs/head_provided.yaml --jobs 4,cpu
+2026-09-25T23:07:23Z,shakhoyatshujon/flag27-head-arcface,flag.jobs.run_head,--configs configs/head_arcface_ecapa.yaml configs/head_provided.yaml --jobs 4,cpu

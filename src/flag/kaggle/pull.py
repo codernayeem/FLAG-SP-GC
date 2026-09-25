@@ -68,6 +68,11 @@ def pull(name: str, wait: bool = False, poll_s: int = 60) -> str:
         if src.exists():
             shutil.copytree(src, REPO_ROOT / sub, dirs_exist_ok=True)
             print(f"{sub} merged")
+    from flag import results
+
+    added = results.sync()
+    if added:
+        print(f"docs/RESULTS.md: {added} rows added")
     log_quota(ref, state)
     print(f"outputs: {out}")
     return state

@@ -1,0 +1,11 @@
+# Reference: organiser VGGFace fc7 + provided ECAPA (protocol v2, 3 fold seeds)
+face_encoders: [vggface_fc7]
+voice_encoders: [ecapa_provided]
+arch: mlp
+p_in: 0.8
+cls_loss: ce
+w_mse: 0.5
+epochs: 40
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]

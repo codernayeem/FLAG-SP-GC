@@ -32,6 +32,7 @@ from flag.features.voice import (
     Vad,
     WavLMSV,
     WeSpeakerOnnx,
+    degrade,
     load_wav,
     windows,
 )
@@ -63,6 +64,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--encoders", default="wespeaker_r293,wespeaker_r34,ecapa_sb,wavlm_sv")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument(
+        "--degrade",
+        action="store_true",
+        help="validation protocol v2: embed degraded copies of TRAIN voices into <encoder>__shift",
+    )
+    ap.add_argument(
         "--index", default="", help="index parquet (e.g. external data); default: v4 lists"
     )
     args = ap.parse_args(argv)
@@ -73,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
 
     paths = get_paths()
     index = pd.read_parquet(args.index) if args.index else build_index(paths)
+    if args.degrade:
+        index = index[index.split == "train"]
     uniq = index.drop_duplicates("voice_sha1")[["voice_sha1", "voice_path"]].reset_index(drop=True)
     if args.limit:
         uniq = uniq.iloc[: args.limit]
@@ -89,7 +97,9 @@ def main(argv: list[str] | None = None) -> int:
         (out / "reports" / "voices.json").write_text(json.dumps(report, indent=1))
         raise
     report["timings_s"]["load_models"] = time.time() - t
-    outputs = [n for n in names] + (["ecapa_sb_pool"] if "ecapa_sb" in names else [])
+    base_outputs = [n for n in names] + (["ecapa_sb_pool"] if "ecapa_sb" in names else [])
+    suffix = "__shift" if args.degrade else ""
+    outputs = [n + suffix for n in base_outputs]
     writers = {n: cache.PartWriter(n, feat_root) for n in outputs}
     if resume:
         for n in outputs:
@@ -106,6 +116,8 @@ def main(argv: list[str] | None = None) -> int:
     t = time.time()
     for i, row in todo.iterrows():
         y, info = load_wav(str(paths.data_root / row.voice_path))
+        if args.degrade:
+            y, info["shift"] = degrade(y, row.voice_sha1)
         speech, kept = vad(y)
         segs = windows(speech)
         stats.append(
@@ -122,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
             pairs = (
                 [(n, res)] if n != "ecapa_sb" else [("ecapa_sb", res[0]), ("ecapa_sb_pool", res[1])]
             )
-            for key, ce in pairs:
+            for key, ce in [(k + suffix, c) for k, c in pairs]:
                 buf[key][0].append(row.voice_sha1)
                 buf[key][1].append(ce.clip)
                 buf[key][2].append(ce.windows)
@@ -155,9 +167,14 @@ def main(argv: list[str] | None = None) -> int:
         for p in wins:
             p.unlink()
         meta = {"git_sha": git_sha(), "preprocessing": PREPROC}
-        if n in encs:
-            meta.update(encs[n].meta)
-        elif n == "ecapa_sb_pool":
+        base = n.removesuffix(suffix) if suffix else n
+        if suffix:
+            meta["shift"] = (
+                "validation protocol v2: telephone/codec/noise/reverb, 1-2 per file, seeded by sha1"
+            )
+        if base in encs:
+            meta.update(encs[base].meta)
+        elif base == "ecapa_sb_pool":
             meta.update(
                 {**encs["ecapa_sb"].meta, "layer": "asp_bn output (pooled statistics, 6144-d)"}
             )

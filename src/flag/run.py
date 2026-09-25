@@ -29,7 +29,14 @@ from flag.data.index import load_index
 from flag.ledger import git_sha
 from flag.models.head import HeadConfig
 from flag.models.train import HeadSystem, fit_head
-from flag.validation.evaluate import CONDITIONS, cv_table, fold_results, oof_frame, summary_line
+from flag.validation.evaluate import (
+    ALL_CONDITIONS,
+    PROTOCOL,
+    cv_table,
+    fold_results,
+    oof_frame,
+    summary_line,
+)
 from flag.validation.lists import official_lists
 
 
@@ -93,10 +100,12 @@ def run(
     cfg, run_opts = load_config(config_path)
     save_oof = save_oof or bool(run_opts.get("save_oof", False))
     rows = rows_with_ids()
-    folds = load_folds(fold_seed)
+    fold_seeds = list(run_opts.get("fold_seeds", [fold_seed]))
     t0 = time.time()
-    results = fold_results(HeadSystem(cfg), rows, folds, seed=fold_seed, n_jobs=jobs)
-    cv = cv_table(results, seed=fold_seed)
+    results = []  # folds of several fold seeds pooled: less split noise, tighter CI
+    for fs in fold_seeds:
+        results += fold_results(HeadSystem(cfg), rows, load_folds(fs), seed=fs, n_jobs=jobs)
+    cv = cv_table(results, seed=fold_seeds[0])
     cv_time = time.time() - t0
     h = config_hash(cfg, run_opts)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -113,9 +122,12 @@ def run(
         "git_sha": git_sha(),
         "cv_seconds": round(cv_time, 1),
         "fold_seed": fold_seed,
+        "fold_seeds": fold_seeds,
+        "protocol": PROTOCOL,
         "local": {
-            c: None if pd.isna(pooled[c]) else round(float(pooled[c]), 3) for c in CONDITIONS
+            c: None if pd.isna(pooled[c]) else round(float(pooled[c]), 3) for c in ALL_CONDITIONS
         },
+        "local_overall": round(float(pooled["overall"]), 3),
         "local_overall_available": round(float(pooled["overall"]), 3),
     }
     if do_dev:
@@ -124,6 +136,11 @@ def run(
         dev.to_parquet(d / "dev_scores.parquet", index=False)
         summary["final_seeds"] = seeds
     (d / "summary.json").write_text(json.dumps(summary, indent=1))
+    from flag import results
+
+    row = results.row_for_run(d)
+    if row:
+        results.append(**row)
     print(summary_line(cv), f"| cv {cv_time:.0f} s | {d.name}")
     return d
 

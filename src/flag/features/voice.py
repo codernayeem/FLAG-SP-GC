@@ -202,3 +202,64 @@ class WavLMSV:
                 outs.append(self.model(**inp).embeddings.float().cpu().numpy())
         w = l2n(np.concatenate(outs))
         return ClipEmbedding(l2n(w.mean(0))[0], w)
+
+
+# ---------------------------------------------------------------------------
+# Acoustic shift for validation protocol v2 (proxy for the unheard condition).
+# ---------------------------------------------------------------------------
+SHIFT_KINDS = ("telephone", "codec", "noise", "reverb")
+
+
+def _telephone(y: np.ndarray, rng) -> np.ndarray:
+    from scipy.signal import butter, resample_poly, sosfilt
+
+    sos = butter(6, [300, 3400], btype="bandpass", fs=SR, output="sos")
+    narrow = resample_poly(sosfilt(sos, y), 1, 2)  # 8 kHz and back
+    return resample_poly(narrow, 2, 1)[: len(y)].astype(np.float32)
+
+
+def _codec(y: np.ndarray, rng) -> np.ndarray:
+    import os
+    import subprocess
+    import tempfile
+
+    import soundfile as sf
+
+    kbps = int(rng.choice([16, 24, 32]))
+    with tempfile.TemporaryDirectory() as d:
+        src, enc, dst = (os.path.join(d, n) for n in ("in.wav", "x.mp3", "out.wav"))
+        sf.write(src, y, SR)
+        q = ["-loglevel", "error", "-y"]
+        subprocess.run(["ffmpeg", *q, "-i", src, "-b:a", f"{kbps}k", enc], check=True)
+        subprocess.run(["ffmpeg", *q, "-i", enc, "-ar", str(SR), "-ac", "1", dst], check=True)
+        out, _ = sf.read(dst, dtype="float32")
+    return np.pad(out, (0, max(0, len(y) - len(out))))[: len(y)]
+
+
+def _noise(y: np.ndarray, rng) -> np.ndarray:
+    snr_db = rng.uniform(5, 15)
+    p = float(np.mean(y**2)) + 1e-12
+    return (y + rng.normal(0, np.sqrt(p / 10 ** (snr_db / 10)), len(y))).astype(np.float32)
+
+
+def _reverb(y: np.ndarray, rng) -> np.ndarray:
+    from scipy.signal import fftconvolve
+
+    rt60 = rng.uniform(0.3, 0.8)
+    t = np.arange(int(rt60 * SR)) / SR
+    rir = rng.normal(0, 1, len(t)) * np.exp(-6.9 * t / rt60)
+    rir[0] = 1.0
+    out = fftconvolve(y, rir / np.abs(rir).sum() * 4)[: len(y)]
+    return (out * (np.abs(y).max() / max(np.abs(out).max(), 1e-9))).astype(np.float32)
+
+
+_SHIFT_FNS = {"telephone": _telephone, "codec": _codec, "noise": _noise, "reverb": _reverb}
+
+
+def degrade(y: np.ndarray, sha1: str) -> tuple[np.ndarray, str]:
+    """One or two degradations chosen deterministically from the file hash."""
+    rng = np.random.default_rng(int(sha1[:12], 16))
+    kinds = list(rng.choice(SHIFT_KINDS, int(rng.integers(1, 3)), replace=False))
+    for k in kinds:
+        y = _SHIFT_FNS[k](y, rng)
+    return y.astype(np.float32), "+".join(kinds)
