@@ -1,2 +1,6 @@
 utc,kernel,state,gpu_hours_used_this_week
 2026-09-25T20:14:55Z,shakhoyatshujon/flag27-smoke,complete,4.3
+2026-09-25T20:46:17Z,shakhoyatshujon/flag27-faces-test,error,4.52
+2026-09-25T20:47:32Z,shakhoyatshujon/flag27-voices-test,complete,4.52
+2026-09-25T21:06:31Z,shakhoyatshujon/flag27-faces-test,error,4.74
+2026-09-25T21:09:43Z,shakhoyatshujon/flag27-voices-test,complete,4.77

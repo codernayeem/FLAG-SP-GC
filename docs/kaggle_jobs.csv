@@ -1,2 +1,8 @@
 pushed_utc,kernel,module,args,gpu
 2026-09-25T20:11:42Z,shakhoyatshujon/flag27-smoke,flag.jobs.smoke,,t4
+2026-09-25T20:28:36Z,shakhoyatshujon/flag27-faces-test,flag.jobs.extract_faces,--limit 200,t4
+2026-09-25T20:28:41Z,shakhoyatshujon/flag27-voices-test,flag.jobs.extract_voices,--limit 60,t4
+2026-09-25T20:59:13Z,shakhoyatshujon/flag27-faces-test,flag.jobs.extract_faces,--limit 200,t4
+2026-09-25T20:59:21Z,shakhoyatshujon/flag27-voices-test,flag.jobs.extract_voices,--limit 120,t4
+2026-09-25T21:14:13Z,shakhoyatshujon/flag27-faces,flag.jobs.extract_faces,,t4
+2026-09-25T21:14:23Z,shakhoyatshujon/flag27-voices,flag.jobs.extract_voices,,t4
