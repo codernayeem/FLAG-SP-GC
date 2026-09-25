@@ -1,0 +1,15 @@
+\section{Results}
+\label{sec:results}
+Table~\ref{tab:main} gives the EER of the submitted system on dev and eval for the four
+conditions. Table~\ref{tab:ablation} adds components one at a time: FOP baseline, stronger
+encoders, external identities, gender-aware scoring, Tier A normalisation and score fusion, with
+local CV and dev numbers for each step. Table~\ref{tab:localcv} gives local CV numbers with
+confidence intervals. All numbers in these tables are generated from the submission ledger and
+the run folders by \texttt{python -m flag.paper.tables}.
+\TBD{two or three sentences on the ablation; quote no number that is not in a table}
+
+\input{tables/main_results}
+\input{tables/ablation}
+\input{tables/local_cv}
+% Full per-submission history (over the page limit; kept for the code release):
+% \input{tables/dev_results}

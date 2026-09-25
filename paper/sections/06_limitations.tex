@@ -1,0 +1,15 @@
+\section{Limitations}
+\label{sec:limitations}
+\begin{itemize}
+\setlength\itemsep{0pt}
+\item Local validation holds out about 14 identities per fold against about 30 on dev, and
+per-fold EERs vary a lot. We compare systems on pooled numbers and confidence intervals.
+\item Local positives reuse the original face-voice pairing of a training segment, because video
+ids cannot be recovered from file names. Dev positives may come from different videos.
+\item Our local gender-constrained lists appear harder than the dev ones, and we have not found
+which property of the dev lists we fail to reproduce.
+\item Without labelled Bangla data, choices for the unheard condition are made on English only.
+\item Gender comes from organiser metadata as a binary label; other gender identities are not
+represented.
+\item \TBD{limitations of the external data, if any is used}
+\end{itemize}

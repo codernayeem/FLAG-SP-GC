@@ -1,0 +1,35 @@
+% FLAG 2027 system description (ICASSP 2027 Grand Challenge, 2 pages + references).
+% Needs spconf.sty and IEEEbib.bst from the ICASSP 2027 author kit (see README.md).
+% Tables are generated: python -m flag.paper.tables
+\documentclass{article}
+\usepackage{spconf,amsmath,graphicx,xcolor,url}
+
+% Every placeholder must be visible in the PDF. Search for \TBD before submission.
+\newcommand{\TBD}[1]{\textcolor{red}{\textbf{[TBD}\,#1\textbf{]}}}
+
+\title{\TBD{title}: frozen encoders and a small cross-modal head for FLAG 2027}
+\name{\TBD{authors}}
+\address{\TBD{affiliations}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\TBD{Abstract, written last. Quote the four-condition mean EER on dev and eval from Table~\ref{tab:main} only.}
+\end{abstract}
+
+\begin{keywords}
+face-voice association, cross-modal verification, speaker embedding, face embedding
+\end{keywords}
+
+\input{sections/01_task}
+\input{sections/02_system}
+\input{sections/03_data}
+\input{sections/04_results}
+\input{sections/05_fairness}
+\input{sections/06_limitations}
+
+\bibliographystyle{IEEEbib}
+\bibliography{refs}
+
+\end{document}

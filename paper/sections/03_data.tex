@@ -1,0 +1,23 @@
+\section{Data}
+\label{sec:data}
+\textbf{Official data.} The training set has 70 English-speaking identities (40 male, 30 female)
+and 6{,}485 positive face-voice pairs over 4{,}029 unique voice files and 6{,}041 unique face
+images, with per-identity gender from the organisers. Dev lists are used only for scoring and for
+a handful of high-level switches checked on CodaBench; hyperparameters are chosen on local
+cross-validation.
+
+\textbf{Local validation.} Five folds split the training identities by identity, stratified by
+gender, with 14 identities held out per fold. For each fold we build trial lists that copy the
+structure of the dev lists (voice reuse rate, same-gender negatives, 50\% positives). Pooled EERs
+come with a 95\% confidence interval from 500 identity-level bootstrap resamples. The unheard
+conditions need a labelled second language and stay empty until external data is allowed.
+
+\textbf{External data.} \TBD{None used so far. The code supports MAV-Celeb v1 (English-Urdu),
+MAV-Celeb v3 (English-German) and the VoxCeleb2 test set, but they stay disabled until the
+organisers confirm that external data is allowed. For each source used: licence, number of
+identities and clips, language filter, and quality filters.}
+
+\textbf{What we did not do.} No dev or eval sample was labelled by hand, inspected to make a
+decision, or treated differently from any other sample. No face or voice was linked to an external
+identity source: we ran no celebrity recognition, reverse image search or name lookup. Raw data
+and extracted features are not redistributed.

@@ -17,6 +17,13 @@
 *.h5
 *.onnx
 
+# ---- Paper build output ----
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.out
+/paper/*.pdf
+
 # ---- Kit (local copy of prompts) ----
 /flag2027_kit/
 
