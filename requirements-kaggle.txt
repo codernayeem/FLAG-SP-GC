@@ -7,3 +7,4 @@ onnxruntime-gpu==1.30.0
 speechbrain==1.1.1
 silero-vad==6.2.3
 PyYAML==6.0.3
+omegaconf

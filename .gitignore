@@ -46,3 +46,4 @@ Thumbs.db
 *.tmp
 *.log
 wandb/
+src/flag/_build_sha.txt

@@ -62,12 +62,17 @@ def save(df: pd.DataFrame, path: Path = LEDGER) -> None:
 
 
 def git_sha() -> str:
+    """Short commit sha; on Kaggle (no git checkout) read the one stamped into the code dataset."""
     try:
         return subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, text=True
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=REPO_ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
         ).strip()
     except (OSError, subprocess.CalledProcessError):
-        return "unknown"
+        stamp = Path(__file__).with_name("_build_sha.txt")
+        return stamp.read_text().strip() if stamp.exists() else "unknown"
 
 
 def sha1(path: Path) -> str:

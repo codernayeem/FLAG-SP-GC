@@ -52,6 +52,7 @@ def stage_code() -> Path:
 def sync_code() -> str:
     folder = stage_code()
     sha = git_sha()
+    (folder / "src" / "flag" / "_build_sha.txt").write_text(sha)
     return publish_folder(folder, CODE_DATASET, "flag27 code", f"code at {sha}")
 
 
