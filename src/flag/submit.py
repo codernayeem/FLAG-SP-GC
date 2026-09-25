@@ -19,6 +19,11 @@ from flag.config import LIST_KEYS, submission_filename
 ListKey = tuple[str, str]
 
 
+def configured_sign() -> int | None:
+    """The submission sign from config, for read-only checks (flag.eval_phase check)."""
+    return config.SCORE_SIGN
+
+
 def list_order(index: pd.DataFrame, split: str = "dev") -> dict[ListKey, list[str]]:
     """pair_ids of each official list, in file order."""
     out = {}

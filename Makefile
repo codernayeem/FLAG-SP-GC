@@ -1,7 +1,7 @@
 # Every target is mirrored by `python -m flag.tasks <target>` for machines without make.
 PY ?= python
 
-.PHONY: test index report provided baseline lint validate kaggle-smoke
+.PHONY: test index report provided baseline lint validate kaggle-smoke eval-submit
 test:
 	$(PY) -m flag.tasks test
 index:
@@ -18,3 +18,6 @@ validate:
 	$(PY) -m flag.tasks validate
 kaggle-smoke:
 	$(PY) -m flag.tasks kaggle-smoke
+# Eval lists and manifest come from FLAG_EVAL_DIR and FLAG_PIPELINE (default frozen_manifest.json).
+eval-submit:
+	$(PY) -m flag.tasks eval-submit
