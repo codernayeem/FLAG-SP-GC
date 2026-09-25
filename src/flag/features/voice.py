@@ -11,13 +11,23 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from flag.features.gpu import PROVIDERS, check_session, preload
+from flag.features.gpu import check_session, preload
 
 SR = 16000
 MIN_SPEECH_S = 1.0
 WHOLE_MAX_S = 6.0
 WIN_S = 3.0
 HOP_S = 1.5
+MAX_BATCH = (
+    16  # windows per forward pass; an 80 s clip has ~53 windows (ResNet-293 ran out of GPU memory)
+)
+ORT_CUDA_OPTIONS = {"arena_extend_strategy": "kSameAsRequested", "gpu_mem_limit": 6 * 1024**3}
+
+
+def chunks(items: list, size: int = MAX_BATCH) -> list[list]:
+    return [items[i : i + size] for i in range(0, len(items), size)]
+
+
 WESPEAKER = {
     "wespeaker_r293": (
         "Wespeaker/wespeaker-voxceleb-resnet293-LM",
@@ -100,7 +110,10 @@ class WeSpeakerOnnx:
             "training_data": "VoxCeleb2 dev (5,994 speakers)",
         }
         preload()
-        self.sess = ort.InferenceSession(self.path, providers=list(PROVIDERS))
+        self.sess = ort.InferenceSession(
+            self.path,
+            providers=[("CUDAExecutionProvider", ORT_CUDA_OPTIONS), "CPUExecutionProvider"],
+        )
         check_session(self.sess, fname)
 
     @staticmethod
@@ -124,7 +137,9 @@ class WeSpeakerOnnx:
     def __call__(self, segs: list[np.ndarray]) -> ClipEmbedding:
         feats = [self.fbank(s) for s in segs]
         if len({f.shape[0] for f in feats}) == 1:
-            out = self.sess.run(["embs"], {"feats": np.stack(feats)})[0]
+            out = np.concatenate(
+                [self.sess.run(["embs"], {"feats": np.stack(c)})[0] for c in chunks(feats)]
+            )
         else:
             out = np.concatenate([self.sess.run(["embs"], {"feats": f[None]})[0] for f in feats])
         w = l2n(out)
@@ -154,10 +169,13 @@ class EcapaSpeechBrain:
 
     def __call__(self, segs: list[np.ndarray]) -> tuple[ClipEmbedding, ClipEmbedding]:
         torch = self.torch
-        with torch.no_grad():  # windows of one clip share a length, so they go in one batch
-            e = self.enc.encode_batch(torch.from_numpy(np.stack(segs)))
-        e = l2n(e.reshape(len(segs), -1).float().cpu().numpy())
-        p = l2n(self._pool.reshape(len(segs), -1).float().cpu().numpy())
+        es, ps = [], []
+        for c in chunks(segs):  # windows of one clip share a length, so they batch
+            with torch.no_grad():
+                e = self.enc.encode_batch(torch.from_numpy(np.stack(c)))
+            es.append(e.reshape(len(c), -1).float().cpu().numpy())
+            ps.append(self._pool.reshape(len(c), -1).float().cpu().numpy())
+        e, p = l2n(np.concatenate(es)), l2n(np.concatenate(ps))
         return ClipEmbedding(l2n(e.mean(0))[0], e), ClipEmbedding(l2n(p.mean(0))[0], p)
 
 
@@ -177,8 +195,10 @@ class WavLMSV:
 
     def __call__(self, segs: list[np.ndarray]) -> ClipEmbedding:
         torch = self.torch
-        inp = self.fe(list(segs), sampling_rate=SR, return_tensors="pt").to(self.device)
-        with torch.no_grad():
-            out = self.model(**inp).embeddings.float().cpu().numpy()
-        w = l2n(out)
+        outs = []
+        for c in chunks(segs):
+            inp = self.fe(list(c), sampling_rate=SR, return_tensors="pt").to(self.device)
+            with torch.no_grad():
+                outs.append(self.model(**inp).embeddings.float().cpu().numpy())
+        w = l2n(np.concatenate(outs))
         return ClipEmbedding(l2n(w.mean(0))[0], w)

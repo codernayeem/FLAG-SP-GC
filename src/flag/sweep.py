@@ -60,7 +60,9 @@ def main(argv: list[str] | None = None) -> int:
         rec = {"variant": label, "run": d.name}
         for c in ("Std-En", "Gen-En", "Std-Un", "Gen-Un", "overall"):
             rec[c] = cv.loc["pooled", c]
-        rec["ci_half"] = float(np.nanmean((cv.loc["ci_high"] - cv.loc["ci_low"])[["Std-En", "Gen-En"]]) / 2)
+        rec["ci_half"] = float(
+            np.nanmean((cv.loc["ci_high"] - cv.loc["ci_low"])[["Std-En", "Gen-En"]]) / 2
+        )
         rows.append(rec)
     table = pd.DataFrame(rows).sort_values("overall").reset_index(drop=True)
     best = table.iloc[0]

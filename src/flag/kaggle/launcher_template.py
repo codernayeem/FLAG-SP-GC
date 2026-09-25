@@ -34,6 +34,8 @@ sys.path.insert(0, f"{code}/src")
 
 if "__DATA_DATASET__":
     os.environ["FLAG_DATA"] = find_input("__DATA_DATASET__")
+if "__RESUME_KERNEL__":
+    os.environ["FLAG_RESUME"] = find_input("__RESUME_KERNEL__")
 os.environ["FLAG_WORK"] = "/kaggle/working/data"
 os.environ["FLAG_OUT"] = "/kaggle/working"
 subprocess.run(["nvidia-smi"], check=False)
