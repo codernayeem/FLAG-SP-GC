@@ -38,7 +38,8 @@ if "__RESUME_KERNEL__":
     os.environ["FLAG_RESUME"] = find_input("__RESUME_KERNEL__")
 os.environ["FLAG_WORK"] = "/kaggle/working/data"
 os.environ["FLAG_OUT"] = "/kaggle/working"
-subprocess.run(["nvidia-smi"], check=False)
+if shutil.which("nvidia-smi"):  # absent on CPU sessions
+    subprocess.run(["nvidia-smi"], check=False)
 rc = subprocess.run([sys.executable, "-m", "__JOB_MODULE__", *__JOB_ARGS__]).returncode
 shutil.rmtree(code, ignore_errors=True)  # keep outputs small
 print(f"[launcher] exit {rc} after {time.time() - t0:.0f} s")
