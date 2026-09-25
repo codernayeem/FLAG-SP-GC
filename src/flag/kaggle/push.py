@@ -79,7 +79,12 @@ def push(
     """resume_from: a previous kernel whose output is attached and exposed as $FLAG_RESUME.
     Use a NEW kernel name when resuming, so the source kernel's output is not overwritten."""
     datasets = [CODE_DATASET] + ([DATA_DATASET] if data else []) + list(extra)
-    kernels = [resume_from] if resume_from else []
+    kernels = []
+    if resume_from.startswith("dataset:"):  # errored kernels' outputs do not attach; use a dataset
+        resume_from = resume_from.removeprefix("dataset:")
+        datasets.append(resume_from)
+    elif resume_from:
+        kernels = [resume_from]
     meta = kernel_metadata(name, gpu, internet, datasets, kernels)
     if resume_from and resume_from.split("/")[-1] == meta["title"]:
         raise ValueError(

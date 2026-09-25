@@ -40,3 +40,19 @@ def test_resume_into_same_kernel_refused(monkeypatch):
     monkeypatch.setattr(push, "username", lambda: "someone")
     with pytest.raises(ValueError):
         push.push("voices", "m", [], resume_from="flag27-voices", dry_run=True)
+
+
+def test_resume_from_dataset_attaches_dataset(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(push, "username", lambda: "someone")
+    monkeypatch.setattr(push, "STAGING", tmp_path)
+    ref = push.push("voices-r3", "m", [], resume_from="dataset:flag27-voices-parts", dry_run=True)
+    meta = json.loads(
+        (tmp_path / "kernels" / "flag27-voices-r3" / "kernel-metadata.json").read_text()
+    )
+    assert ref == "someone/flag27-voices-r3"
+    assert "someone/flag27-voices-parts" in meta["dataset_sources"]
+    assert meta["kernel_sources"] == []
+    launcher = (tmp_path / "kernels" / "flag27-voices-r3" / "launcher.py").read_text()
+    assert 'find_input("flag27-voices-parts")' in launcher
