@@ -57,6 +57,48 @@ def _run_fold(system, rows, fold, held_ids, seed, unheard_rows):
     return {c: (tl, _score_checked(scorer, tl)) for c, tl in lists.items()}
 
 
+FoldResult = dict[str, tuple[TrialList, np.ndarray]]
+OOF_COLUMNS = ["fold", "condition", "pair_id", "label", "group", "similarity"]
+
+
+def fold_results(
+    system: System,
+    rows: pd.DataFrame,
+    folds: list[list[str]],
+    seed: int = 0,
+    unheard_rows: pd.DataFrame | None = None,
+    n_jobs: int = 1,
+) -> list[FoldResult]:
+    """Raw out-of-fold results, one {condition: (TrialList, similarities)} per fold.
+
+    Lists depend only on (rows, folds, seed, unheard_rows), so several systems run with the same
+    arguments are scored on identical lists; that is what fusion needs.
+    """
+    return Parallel(n_jobs=n_jobs)(
+        delayed(_run_fold)(system, rows, i, held, seed, unheard_rows)
+        for i, held in enumerate(folds)
+    )
+
+
+def oof_frame(results: list[FoldResult]) -> pd.DataFrame:
+    """Long table of out-of-fold similarities with OOF_COLUMNS (labels only for local CV)."""
+    parts = [
+        pd.DataFrame(
+            {
+                "fold": i,
+                "condition": c,
+                "pair_id": tl.pairs.pair_id.to_numpy(),
+                "label": tl.labels.astype(int),
+                "group": tl.groups.astype(str),
+                "similarity": sims,
+            }
+        )
+        for i, res in enumerate(results)
+        for c, (tl, sims) in res.items()
+    ]
+    return pd.concat(parts, ignore_index=True)[OOF_COLUMNS]
+
+
 def evaluate(
     system: System,
     rows: pd.DataFrame,
@@ -67,10 +109,12 @@ def evaluate(
     n_boot: int = 500,
 ) -> pd.DataFrame:
     """Per-fold EERs (percent), then a 'pooled' row with identity-bootstrap 95% CIs."""
-    results = Parallel(n_jobs=n_jobs)(
-        delayed(_run_fold)(system, rows, i, held, seed, unheard_rows)
-        for i, held in enumerate(folds)
-    )
+    results = fold_results(system, rows, folds, seed, unheard_rows, n_jobs)
+    return cv_table(results, seed=seed, n_boot=n_boot)
+
+
+def cv_table(results: list[FoldResult], seed: int = 0, n_boot: int = 500) -> pd.DataFrame:
+    """The table `evaluate` returns, built from `fold_results` output."""
     table = []
     for i, res in enumerate(results):
         rec = {"fold": str(i)}

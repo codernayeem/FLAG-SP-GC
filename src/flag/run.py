@@ -1,8 +1,11 @@
 """Run one experiment from a YAML config: local CV, then a full-data model scored on the dev lists.
 
-    python -m flag.run configs/head_provided.yaml [--jobs 5] [--no-dev]
+    python -m flag.run configs/head_provided.yaml [--jobs 5] [--no-dev] [--save-oof]
 
 Writes runs/<utc>_<confighash>/{config.yaml, cv.csv, summary.json, dev_scores.parquet}.
+With --save-oof (or `run: {save_oof: true}` in the config) it also writes oof.parquet: the
+out-of-fold local-CV similarities (fold, condition, pair_id, label, group, similarity) that
+flag.fusion fits weights on.
 dev_scores.parquet holds SIMILARITIES (higher = same); only flag.submit applies the sign.
 """
 
@@ -26,7 +29,7 @@ from flag.data.index import load_index
 from flag.ledger import git_sha
 from flag.models.head import HeadConfig
 from flag.models.train import HeadSystem, fit_head
-from flag.validation.evaluate import CONDITIONS, evaluate, summary_line
+from flag.validation.evaluate import CONDITIONS, cv_table, fold_results, oof_frame, summary_line
 from flag.validation.lists import official_lists
 
 
@@ -67,12 +70,33 @@ def dev_similarities(rows: pd.DataFrame, cfg: HeadConfig, seeds: list[int]) -> p
     return pd.concat(out, ignore_index=True)
 
 
-def run(config_path: str, jobs: int = 5, do_dev: bool = True, fold_seed: int = 0) -> Path:
+def load_folds(fold_seed: int) -> list[list[str]]:
+    return json.loads((get_paths().work / "folds.json").read_text())[str(fold_seed)]
+
+
+def oof_for_config(config_path: str | Path, fold_seed: int = 0, jobs: int = 5) -> pd.DataFrame:
+    """Out-of-fold local-CV similarities for a config, without writing a run directory."""
+    cfg, _ = load_config(config_path)
+    res = fold_results(
+        HeadSystem(cfg), rows_with_ids(), load_folds(fold_seed), fold_seed, None, jobs
+    )
+    return oof_frame(res)
+
+
+def run(
+    config_path: str,
+    jobs: int = 5,
+    do_dev: bool = True,
+    fold_seed: int = 0,
+    save_oof: bool = False,
+) -> Path:
     cfg, run_opts = load_config(config_path)
+    save_oof = save_oof or bool(run_opts.get("save_oof", False))
     rows = rows_with_ids()
-    folds = json.loads((get_paths().work / "folds.json").read_text())[str(fold_seed)]
+    folds = load_folds(fold_seed)
     t0 = time.time()
-    cv = evaluate(HeadSystem(cfg), rows, folds, seed=fold_seed, n_jobs=jobs)
+    results = fold_results(HeadSystem(cfg), rows, folds, seed=fold_seed, n_jobs=jobs)
+    cv = cv_table(results, seed=fold_seed)
     cv_time = time.time() - t0
     h = config_hash(cfg, run_opts)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -80,12 +104,15 @@ def run(config_path: str, jobs: int = 5, do_dev: bool = True, fold_seed: int = 0
     d.mkdir(parents=True, exist_ok=True)
     (d / "config.yaml").write_text(Path(config_path).read_text())
     cv.to_csv(d / "cv.csv", index=False)
+    if save_oof:
+        oof_frame(results).to_parquet(d / "oof.parquet", index=False)
     pooled = cv.set_index("fold").loc["pooled"]
     summary = {
         "config": str(config_path),
         "config_hash": h,
         "git_sha": git_sha(),
         "cv_seconds": round(cv_time, 1),
+        "fold_seed": fold_seed,
         "local": {
             c: None if pd.isna(pooled[c]) else round(float(pooled[c]), 3) for c in CONDITIONS
         },
@@ -107,8 +134,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--jobs", type=int, default=5)
     ap.add_argument("--no-dev", action="store_true")
     ap.add_argument("--fold-seed", type=int, default=0)
+    ap.add_argument("--save-oof", action="store_true", help="also write oof.parquet for fusion")
     a = ap.parse_args(argv)
-    run(a.config, a.jobs, not a.no_dev, a.fold_seed)
+    run(a.config, a.jobs, not a.no_dev, a.fold_seed, a.save_oof)
     return 0
 
 
