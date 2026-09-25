@@ -1,0 +1,11 @@
+# First P06 sweep on the organiser features (new encoders are added once P03/P04 land).
+base:
+  face_encoders: [vggface_fc7]
+  voice_encoders: [ecapa_provided]
+  arch: mlp
+  epochs: 40
+grid:
+  p_in: [0.5, 0.8, 0.9]
+  cls_loss: [ce, aam]
+  w_mse: [0.1, 0.5, 1.0]
+  batch_gender_mode: [mixed, same]

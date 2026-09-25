@@ -8,3 +8,4 @@ speechbrain==1.1.1
 silero-vad==6.2.3
 PyYAML==6.0.3
 omegaconf
+fvcore  # imported by the CVLFace AdaFace model code
