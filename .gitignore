@@ -1,120 +1,48 @@
-# Data & Datasets
+# ---- Challenge data (never commit, never redistribute) ----
 /Dataset/
-dev_set.zip
-train_set.zip
-dev_set/
-train_set/
-meta_file_train_set.csv
-*.csv
-*.pkl
-*.pickle
+/dev_set.zip
+/train_set.zip
+/meta_file_train_set.csv
+/competition resource/FLAG_2027/ground_truth/
 
-# Model checkpoints & weights
+# ---- Generated artefacts ----
+/data/
+/features/
+/runs/
+/subs/
+*.npy
 *.pth
 *.pth.tar
 *.pt
 *.h5
-model_split_v1x/
-best_*_*/
-output/
-checkpoints/
-models/
-v4_model_checkpoints/
+*.onnx
 
-# Features & embeddings
-features/
-/feature_extraction/models/
-/feature_extraction/Pre_Extracted_vggFace_ecapa_Features/
-*_faces.npy
-*_voices.npy
-*_faces.pkl
-*_voices.pkl
+# ---- Kit (local copy of prompts) ----
+/flag2027_kit/
 
-# Submissions & results
-submission*.zip
-sub_score_*.txt
-sub_score_*/
-/ground_truth/
-results/
-logs/
-
-# Kaggle
+# ---- Kaggle credentials ----
 .kaggle/
 kaggle.json
-/kaggle_dataset/
 
-# Python
+# ---- Python ----
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-*.egg
 *.egg-info/
-dist/
 build/
-.eggs/
-.Python
-pip-log.txt
-pip-delete-this-directory.txt
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-.hypothesis/
+dist/
 .pytest_cache/
-
-# Virtual environments
+.ruff_cache/
+.coverage
+.venv/
 venv/
-ENV/
-env/
-.venv
+.env
 
-# IDEs
+# ---- Editors / OS ----
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
+.ipynb_checkpoints/
 .DS_Store
 Thumbs.db
-*.sublime-project
-*.sublime-workspace
-
-# Environment variables
-.env
-.env.local
-.env.*.local
-
-# OS
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-
-# Jupyter
-.ipynb_checkpoints/
-*.ipynb_checkpoints
-.jupyter/
-
-# Temporary files
 *.tmp
-*.temp
-*.bak
-*.swp
 *.log
-*.out
-
-# Project specific
-/scripts/output/
-training_logs/
 wandb/
-
-# Large media (if any)
-*.mp4
-*.avi
-*.mov
