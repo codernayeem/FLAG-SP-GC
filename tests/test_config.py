@@ -4,7 +4,8 @@ from flag import config
 def test_rule_switch_defaults():
     assert config.TRANSDUCTIVE_TIER_B is False
     assert config.ALLOW_BENGALI_PRETRAINED is False
-    assert config.TRANSDUCTIVE_TIER_A is False
+    assert config.TRANSDUCTIVE_TIER_A is True  # user decision 2026-09-26
+    assert config.ALLOW_EXTERNAL_DATA is True  # user decision 2026-09-26
 
 
 def test_submission_names():
