@@ -62,5 +62,5 @@ nayeem/kaggle_benchmark_dataset/
 nayeem_v6_refined/extract_face_embeddings_kaggle/output/
 
 # ---- Build artifacts ----
-src/flag/_build_sha.txt
+skt/flag/_build_sha.txt
 

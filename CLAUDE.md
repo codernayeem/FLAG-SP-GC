@@ -46,7 +46,7 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - The evaluation plan PDF (5 pages, read in full on 2026-09-26) does NOT answer any of the three email questions (Bengali-pretrained encoders, label-free use of test inputs, external data). Its only system rule is "A pretrained encoder for faces or voices is allowed", plus the mandatory 2-page description and working code link. The email is still needed.
 
 ## Engineering invariants
-- Python package `flag/` (src layout), configs in `configs/*.yaml`, experiments are `python -m flag.run <config>`.
+- Python package `flag/` lives in `skt/flag/` (team layout: `skt/` = Shakhoyat, `nayeem*/` = Nayeem; pyproject `where = ["skt"]`), configs in `configs/*.yaml`, experiments are `python -m flag.run <config>`.
 - Features are cached as float16 `.npy` + a parquet index, one row per unique file content (sha1, representative path, emb_row), one folder per encoder: `features/<encoder_name>/{index.parquet,emb.npy,meta.json}` (voice encoders also `windows.npy` + `windows.parquet`). meta.json records checkpoint id, preprocessing, date, code git sha. Look up by sha1 (`flag.features.cache.lookup`, `flag.models.bank.block`).
 - Every experiment writes `runs/<timestamp>_<confighash>/` with config, git sha, local CV table (4 EERs + overall + bootstrap 95% CI), and dev predictions.
 - Seeds fixed; deterministic where possible.
@@ -121,7 +121,7 @@ Lessons:
 - Outputs of an ERRORED kernel are not attached as kernel sources; resume from a dataset instead (`flag.kaggle.sync resume`, `push --resume-from dataset:<name>`). Still open: the dataset resume reported `resumed: 0` (parts not found); investigate before relying on it.
 
 ### Decisions made along the way
-- src layout `src/flag/`; `python -m flag.tasks <target>` mirrors every Makefile target (no make on this Windows box).
+- package folder `skt/flag/` (was `src/flag/`, renamed 2026-09-26 to match the team layout); `python -m flag.tasks <target>` mirrors every Makefile target (no make on this Windows box).
 - Duplicate check on provided voice features uses cosine >= 0.99, not exact equality (jitter above).
 - Local trial lists: positives are the original same-segment (face, voice) rows; voices pooled to a 0.82 unique ratio; positive rate 0.5 (true dev rate unknown).
 - Fusion CLI default normalises with fixed statistics from local CV; per-list z-score/rank are Tier A and refuse while the switch is off.

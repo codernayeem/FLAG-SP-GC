@@ -5,7 +5,7 @@ import re
 import tokenize
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[1] / "src" / "flag"
+SRC = Path(__file__).resolve().parents[1] / "skt" / "flag"
 
 
 def _sources():
