@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from flag.config import LIST_KEYS
 from flag.metrics import bootstrap_eer_ci, eer, eer_bruteforce, overall
 

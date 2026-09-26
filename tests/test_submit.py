@@ -3,7 +3,6 @@ import zipfile
 import numpy as np
 import pandas as pd
 import pytest
-
 from flag import config
 from flag.config import LIST_KEYS
 from flag.submit import read_zip, validate_zip, write_zip

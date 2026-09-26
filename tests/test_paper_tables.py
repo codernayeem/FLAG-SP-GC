@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pandas as pd
-
 from flag.ledger import COLUMNS
 from flag.paper.tables import TBD, build, main, tex_escape
 

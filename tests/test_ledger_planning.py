@@ -6,7 +6,6 @@ import numpy as np
 import pandas as pd
 import pytest
 import yaml
-
 from flag import ledger
 from flag.config import LIST_KEYS
 from flag.submit import write_zip

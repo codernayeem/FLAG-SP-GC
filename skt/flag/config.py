@@ -28,7 +28,9 @@ ALLOW_BENGALI_PRETRAINED: bool = False
 ALLOW_EXTERNAL_DATA: bool = True  # user decision 2026-09-26: use MAV-Celeb v1/v3 now
 
 # Tier A: per-list normalisation, AS-norm with unlabelled cohorts, same-modality smoothing.
-TRANSDUCTIVE_TIER_A: bool = True  # user decision 2026-09-26 (teammate V3 already uses it); keep a no-Tier-A backup
+TRANSDUCTIVE_TIER_A: bool = (
+    True  # user decision 2026-09-26 (teammate V3 already uses it); keep a no-Tier-A backup
+)
 
 # Tier B: anything using pair-list co-occurrence structure. FORBIDDEN, never enable.
 TRANSDUCTIVE_TIER_B: bool = False

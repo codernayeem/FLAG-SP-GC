@@ -5,7 +5,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from flag.config import LIST_KEYS, get_paths
 
 

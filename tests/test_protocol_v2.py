@@ -1,8 +1,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-from test_validation import _OracleSystem, _rows
-
 from flag.features import cache
 from flag.models import bank
 from flag.validation.evaluate import (
@@ -13,6 +11,7 @@ from flag.validation.evaluate import (
     seen_holdout,
 )
 from flag.validation.pairs import make_folds
+from test_validation import _OracleSystem, _rows
 
 
 class _Recorder(_OracleSystem):

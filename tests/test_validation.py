@@ -1,7 +1,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from flag.validation.evaluate import CONDITIONS, evaluate
 from flag.validation.pairs import (
     LIST_COLUMNS,

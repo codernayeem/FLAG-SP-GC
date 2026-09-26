@@ -99,6 +99,18 @@ def read_zip(path: str | Path) -> dict[ListKey, pd.Series]:
     return out
 
 
+def read_similarities(path: str | Path, sign: int | None = None) -> dict[ListKey, pd.Series]:
+    """Scores of a CodaBench zip converted back to SIMILARITIES (higher = same).
+
+    Submitted = SCORE_SIGN * similarity, so similarity = SCORE_SIGN * submitted (sign is +-1).
+    Works for any team member's zip written with the same convention (lower = same on CodaBench).
+    """
+    sign = config.SCORE_SIGN if sign is None else sign
+    if sign not in (1, -1):
+        raise RuntimeError("SCORE_SIGN is not set")
+    return {k: s * sign for k, s in read_zip(path).items()}
+
+
 def validate_zip(path: str | Path, order: Mapping[ListKey, list[str]]) -> list[str]:
     """Return a list of problems; empty means the zip is valid."""
     problems = []
