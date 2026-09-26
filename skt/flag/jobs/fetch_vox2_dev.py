@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
     # re-extraction, not hours of streaming (private kernel output; VoxCeleb2 is CC-BY-4.0)
     media, tmp = out / "vox2dev_media", WORK / "tmp"
     media.mkdir(parents=True, exist_ok=True)
-    tmp.mkdir(exist_ok=True)
+    tmp.mkdir(parents=True, exist_ok=True)
     report: dict = {}
     t0 = time.time()
     per_id: dict[str, set] = {}
