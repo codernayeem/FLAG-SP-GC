@@ -16,7 +16,9 @@ from pathlib import Path
 
 # +1: submit similarity as is. -1: submit negated similarity (a distance-like score).
 # None until the day-1 CodaBench direction check is recorded in the ledger.
-SCORE_SIGN: int | None = None
+SCORE_SIGN: int | None = (
+    -1
+)  # day-1 check 2026-09-26: raw L2 distances 39.29, negated 60.71 (lower = same)
 
 # Models whose training data contains Bengali speech stay off until organisers allow them.
 ALLOW_BENGALI_PRETRAINED: bool = False
