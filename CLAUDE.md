@@ -23,8 +23,8 @@ Read RESEARCH_BRIEF.md before designing anything.
 ## SCORE DIRECTION (critical)
 The evaluation plan PDF (p. 4) says a higher score = more confidence the pair matches. The organisers' scorer
 code (`challenge/eval_submission.py`, verified) calls roc_curve(gt, -score), i.e. lower = same, and their
-baseline writes raw L2 distances. Unresolved until the day-1 check: `subs/day1_baseline_asis.zip` (raw
-distances) vs `subs/day1_baseline_negated.zip`. Whichever scores about 37 fixes SCORE_SIGN.
+baseline writes raw L2 distances. RESOLVED 2026-09-26 on CodaBench: raw distances (asis) 39.29, negated
+60.71, so lower = same and `SCORE_SIGN = -1` (ledger p001/p002). The PDF wording is wrong for the scorer.
 - There is ONE constant: `flag.config.SCORE_SIGN` (+1 means submit similarity, -1 means submit negated similarity).
 - Internally, every module works with SIMILARITY (higher = same). Only `flag.submit.write_zip` applies SCORE_SIGN.
 - Never negate scores anywhere else. Tests must enforce this.
@@ -92,7 +92,8 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 | VGGFace + provided ECAPA, MLP (b1) | 28.95 | 37.18 | n/a | n/a | 1.56 | 33.06 heard |
 | VGGFace + WeSpeaker r293, linear head (b2, `configs/p2b2/vgg_w293_linear.yaml`) | 25.86 | 37.22 | 28.93 | 38.87 | 2.82 | 32.72 |
 | same + gender adversary (b3, `configs/p2b3/lin_adv.yaml`) | 32.59 | 34.22 | 36.40 | 37.46 | 2.14 | 35.17 |
-| **Per-track composite** (std lists <- linear, gender lists <- linear+adversary; `flag.compose`, run `20260926T023536Z_compose`) | **25.86** | **34.22** | **28.93** | **37.46** | 2.82 | **31.62** |
+| Per-track composite v1 (std <- linear, gen <- linear+adversary 0.5) | 25.86 | 34.22 | 28.93 | 37.46 | 2.82 | 31.62 |
+| **Per-track composite v2** (std <- linear scored cosine > AS-norm > mismatch penalty, gen <- linear+adversary 0.3; run `20260926T032134Z_compose`, zip `subs/p003_composite_31.26.zip`) | **25.31** | **34.36** | **28.32** | **37.05** | 2.25 | **31.26** |
 
 Lessons:
 - Huge seen/unseen gap (seen 1-3% vs unseen 26-37%): heads memorise the ~56 training ids; generalisation is the bottleneck. Dropout/weight decay lower memorisation but do not improve unseen EER.
@@ -100,6 +101,7 @@ Lessons:
 - WeSpeaker r293 is the best voice encoder (3.3% voice-voice; Std-En 28.95 -> 25.86 vs provided ECAPA).
 - Gender trade-off: a gender adversary helps gender lists (Gen-En 34.2) but costs ~7 points on standard lists -> use a different system per track (track = list metadata).
 - Scoring (fold seed 0, linear head): cosine 33.52 -> AS-norm train cohort 32.52 -> + gender-mismatch penalty 32.41 -> + gender-direction removal on gender lists only 32.05. Same-gender batches hurt.
+- Per-track fusion (P08, batch 6) of three heads per track gives nothing (std 26.79 vs 26.82 single, gen 35.67 vs 35.71): the heads are too correlated. Tuning of both sides has plateaued.
 - Run-to-run noise ~2 points (same config 28.07 local vs 30.39 Kaggle); CIs ~±2.5. Compare only with pooled fold seeds.
 - Local Gen-En (FOP 43.3) is much harder than organiser dev Gen-En (33.0); recheck once dev numbers exist.
 
