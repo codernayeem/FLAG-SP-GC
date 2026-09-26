@@ -33,10 +33,13 @@ WORK = Path("/tmp/mav")
 
 
 def fetch(versions: list[str], report: dict) -> Path:
+    WORK.mkdir(parents=True, exist_ok=True)
+    if _from_attached_dataset(versions, report):
+        return WORK
+    # Google Drive blocks gdown from Kaggle IPs ("many accesses"); this path rarely works there.
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "gdown"], check=True)
     import gdown
 
-    WORK.mkdir(parents=True, exist_ok=True)
     gdown.download_folder(SPLITS, output=str(WORK / "splits"), quiet=True)
     listing = gdown.download_folder(RAW, skip_download=True, quiet=True)
     report["raw_listing"] = [f.path for f in listing]
@@ -52,6 +55,43 @@ def fetch(versions: list[str], report: dict) -> Path:
             zf.extractall(WORK / "raw" / v)
         zpath.unlink()
     return WORK
+
+
+MAV_DATASET = "flag27-mav-raw"
+
+
+def _from_attached_dataset(versions: list[str], report: dict) -> bool:
+    """Use a private Kaggle dataset uploaded from a browser download: it holds the split .txt
+    files and the train zips (Kaggle may have unpacked the zips into folders)."""
+    hits = (
+        [p for p in Path("/kaggle/input").rglob(MAV_DATASET) if p.is_dir()]
+        if Path("/kaggle/input").exists()
+        else []
+    )
+    if not hits:
+        return False
+    src = sorted(hits, key=lambda p: len(str(p)))[0]
+    report["source"] = f"attached dataset {src}"
+    splits = WORK / "splits"
+    splits.mkdir(parents=True, exist_ok=True)
+    for t in src.rglob("*_t*.txt"):  # *_train.txt / *_test.txt
+        ver = next((v for v in ("v1", "v2", "v3") if v in t.as_posix().lower()), "")
+        (splits / ver).mkdir(exist_ok=True)
+        shutil.copy2(t, splits / ver / t.name)
+    for v in versions:
+        name = TRAIN_ZIPS[v]
+        zips = list(src.rglob(name))
+        dst = WORK / "raw" / v
+        if zips:
+            with zipfile.ZipFile(zips[0]) as zf:
+                zf.extractall(dst)
+        else:  # unpacked by Kaggle into a folder named after the zip
+            folders = [p for p in src.rglob(Path(name).stem) if p.is_dir()]
+            if not folders:
+                raise SystemExit(f"{name} not found in {src}")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.symlink_to(folders[0], target_is_directory=True)
+    return True
 
 
 def _resolver(base: Path):
