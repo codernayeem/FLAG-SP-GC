@@ -88,8 +88,17 @@ def neg_l2(ctx: ScoreContext, view: View) -> np.ndarray:
 # ---------------------------------------------------------------------------
 
 
-def remove_gender_direction(ctx: ScoreContext, C: float = 1.0) -> ScoreContext:
-    """Project the direction of a linear gender probe (fit on train joint embeddings) out."""
+def remove_gender_direction(
+    ctx: ScoreContext, C: float = 1.0, only_gender_lists: bool = False
+) -> ScoreContext:
+    """Project the direction of a linear gender probe (fit on train joint embeddings) out.
+
+    only_gender_lists: apply only on gender-constrained lists. On standard lists gender is
+    legitimate evidence; the P07 ablation showed removing it there costs about 2 points Std-En.
+    The track is list metadata (which file the list came from), not a label.
+    """
+    if only_gender_lists and not ctx.is_gender_list:
+        return ctx
     gender = ctx.train_rows.drop_duplicates("identity").set_index("identity").gender
     ef, idf = ctx.train_embed("face")
     ev, idv = ctx.train_embed("voice")

@@ -14,3 +14,6 @@ pushed_utc,kernel,module,args,gpu
 2026-09-26T00:18:32Z,shakhoyatshujon/flag27-voices-shift,flag.jobs.extract_voices,"--degrade --encoders wespeaker_r293,wespeaker_r34,ecapa_sb",t4
 2026-09-26T01:16:50Z,shakhoyatshujon/flag27-train-p2-b2a,flag.jobs.run_head,--configs configs/p2b2/vgg_w293.yaml configs/p2b2/vgg_w293_reg.yaml configs/p2b2/vgg_w293_linear.yaml --jobs 4,cpu
 2026-09-26T01:16:56Z,shakhoyatshujon/flag27-train-p2-b2b,flag.jobs.run_head,--configs configs/p2b2/vgg_w293_align.yaml configs/p2b2/vgg_w293_ecsb.yaml --jobs 4,cpu
+2026-09-26T02:11:36Z,shakhoyatshujon/flag27-train-p2-b3a,flag.jobs.run_head,--configs configs/p2b3/lin_adv.yaml configs/p2b3/align_same.yaml --jobs 4,cpu
+2026-09-26T02:11:42Z,shakhoyatshujon/flag27-train-p2-b3b,flag.jobs.run_head,--configs configs/p2b3/align_alt_adv.yaml configs/p2b3/lin_nce_alt.yaml --jobs 4,cpu
+2026-09-26T02:11:47Z,shakhoyatshujon/flag27-ablate-p2-b3c,flag.jobs.run_head,"--ablate configs/p2b2/vgg_w293_linear.yaml:remove_gender_direction,cosine,as_norm_train_cohort,gender_mismatch_penalty,per_gender_znorm --jobs 4",cpu

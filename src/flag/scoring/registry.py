@@ -32,7 +32,7 @@ _SPECS = [
              {"modalities": ["face", "voice"], "whiten": False, "shrinkage": 0.1},
              _const(TIER_A), rank=0),
     StepSpec("remove_gender_direction", "embed", steps.remove_gender_direction,
-             {"C": 1.0}, rank=1),
+             {"C": 1.0, "only_gender_lists": False}, rank=1),
     StepSpec("neighbour_smoothing", "embed", transductive.neighbour_smoothing,
              {"k": 5, "tau": 0.5, "modalities": ["face", "voice"]}, _const(TIER_A), rank=2),
     StepSpec("cosine", "base", steps.cosine),

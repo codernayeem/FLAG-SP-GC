@@ -298,3 +298,16 @@ def test_ablation_end_to_end(world, tmp_path):
     path = write_report(table, {"utc": "t", "config": "synthetic"}, tmp_path)
     text = path.read_text()
     assert "Std-En" in text and "as_norm_train_cohort" in text and "—" not in text
+
+
+def test_remove_gender_direction_only_on_gender_lists(world):
+    pairs = _trial_list(world["held"])
+    gated = "remove_gender_direction:only_gender_lists=true"
+    std_plain = _score(world, ["cosine"], pairs, is_gender=False)
+    std_gated = _score(world, [gated, "cosine"], pairs, is_gender=False)
+    np.testing.assert_allclose(std_gated, std_plain)
+    gen_plain = _score(world, ["cosine"], pairs, is_gender=True)
+    gen_gated = _score(world, [gated, "cosine"], pairs, is_gender=True)
+    gen_always = _score(world, ["remove_gender_direction", "cosine"], pairs, is_gender=True)
+    np.testing.assert_allclose(gen_gated, gen_always)
+    assert not np.allclose(gen_gated, gen_plain)
