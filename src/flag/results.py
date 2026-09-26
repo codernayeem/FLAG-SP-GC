@@ -127,6 +127,25 @@ def sync() -> int:
     return added
 
 
+def merge_file(other: Path) -> int:
+    """Append rows of another RESULTS.md (e.g. from a Kaggle job) whose keys are not present."""
+    if not other.exists():
+        return 0
+    have, added = keys(), 0
+    for line in other.read_text(encoding="utf-8").splitlines():
+        m = KEY_RE.search(line)
+        if m and m.group(1) not in have and line.startswith("| "):
+            p = path()
+            if not p.exists():
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(HEADER, encoding="utf-8")
+            with open(p, "a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+            have.add(m.group(1))
+            added += 1
+    return added
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="flag.results")
     sub = ap.add_subparsers(dest="cmd", required=True)

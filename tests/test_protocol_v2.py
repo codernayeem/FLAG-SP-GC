@@ -108,3 +108,17 @@ def test_degrade_is_deterministic_and_keeps_length():
         pytest.skip("codec needs ffmpeg; covered on Kaggle")
     np.testing.assert_allclose(a, b)
     assert kinds_a == kinds_b and len(a) == len(y) and np.isfinite(a).all()
+
+
+def test_results_merge_file_adds_only_new_keys(tmp_path, monkeypatch):
+    from flag import results
+
+    other = tmp_path / "kaggle"
+    monkeypatch.setenv("FLAG_DOCS", str(other))
+    results.append("a", "m", "r", key="k1")
+    results.append("b", "m", "r", key="k2")
+    monkeypatch.setenv("FLAG_DOCS", str(tmp_path / "local"))
+    results.append("a", "m", "r", key="k1")
+    assert results.merge_file(other / "RESULTS.md") == 1
+    text = (tmp_path / "local" / "RESULTS.md").read_text(encoding="utf-8")
+    assert text.count("<!--key:k1-->") == 1 and "<!--key:k2-->" in text

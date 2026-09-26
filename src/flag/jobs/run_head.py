@@ -44,6 +44,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--random", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--no-dev", action="store_true")
+    ap.add_argument(
+        "--ablate", nargs="*", default=[], help="config:step1,step2,... (flag.scoring.ablate)"
+    )
     a = ap.parse_args(argv)
     out = Path(os.environ.get("FLAG_OUT", "."))
     os.environ["FLAG_FEATURES"] = "/kaggle/tmp/features"
@@ -66,6 +69,11 @@ def main(argv: list[str] | None = None) -> int:
 
     for cfg in a.configs:
         run(str(code_root / cfg), jobs=a.jobs, do_dev=not a.no_dev)
+    for spec in a.ablate:
+        cfg, steps = spec.split(":", 1)
+        from flag.scoring.ablate import main as ablate_main
+
+        ablate_main(["--config", str(code_root / cfg), "--steps", steps, "--jobs", str(a.jobs)])
     if a.sweep:
         from flag.sweep import main as sweep_main
 

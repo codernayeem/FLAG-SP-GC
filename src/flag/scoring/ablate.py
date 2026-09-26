@@ -20,9 +20,10 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 
-from flag.config import REPO_ROOT, get_paths
+from flag.config import docs_dir, get_paths
 from flag.scoring.pipeline import PipelineSystem, ScoringPipeline, head_key, parse_step
-from flag.validation.evaluate import CONDITIONS, evaluate
+from flag.validation.evaluate import ALL_CONDITIONS as CONDITIONS
+from flag.validation.evaluate import evaluate
 
 
 def variants(step_texts: list[str]) -> list[tuple[str, ScoringPipeline]]:
@@ -122,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--fold-seed", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=5)
-    ap.add_argument("--out", default=str(REPO_ROOT / "docs" / "ablations"))
+    ap.add_argument("--out", default="")
     a = ap.parse_args(argv)
     cfg, _ = load_config(a.config)
     rows = rows_with_ids()
@@ -136,7 +137,18 @@ def main(argv: list[str] | None = None) -> int:
         "fold_seed": a.fold_seed,
         "steps": a.steps,
     }
-    path = write_report(table, header, Path(a.out))
+    path = write_report(table, header, Path(a.out) if a.out else docs_dir() / "ablations")
+    from flag import results
+
+    for d in table.to_dict("records"):
+        res = ", ".join(f"{c} {d[c]:.2f}" for c in CONDITIONS + ["overall"] if np.isfinite(d[c]))
+        results.append(
+            name=f"ablate {Path(a.config).stem}",
+            method=f"scoring pipeline [{d['variant']}]: {d['steps']}",
+            result=f"local CV (fold seed {a.fold_seed}): {res}",
+            comment=f"P07 ablation; head config {a.config}",
+            key=f"ablate:{header['utc']}:{Path(a.config).stem}:{d['variant']}:{d['steps']}",
+        )
     print(table.to_string(index=False))
     print(f"appended to {path}")
     return 0

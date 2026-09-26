@@ -45,19 +45,19 @@ class CacheAttrs:
         self.root = root
         self._tables: dict[str, pd.Series] = {}
 
-    def _table(self, modality: str) -> pd.Series:
-        if modality not in self._tables:
-            index, emb, _ = cache.read(self.ENCODERS[modality], self.root)
-            self._tables[modality] = pd.Series(emb[:, 0].astype(np.float64), index=index.sha1)
-        return self._tables[modality]
-
     def __call__(self, modality: str, sha1s) -> np.ndarray:
-        table = self._table(modality)
-        sha1s = pd.Index(sha1s)
-        missing = ~sha1s.isin(table.index)
-        if missing.any():
-            raise KeyError(f"{self.ENCODERS[modality]}: {int(missing.sum())} files missing")
-        return table.loc[sha1s].to_numpy()
+        """Column 0 of the attribute cache; '<sha1>@shift' keys read '<cache>__shift'
+        (validation protocol v2) through the feature bank."""
+        from flag.models.bank import block
+
+        if self.root is not None:
+            index, emb, _ = cache.read(self.ENCODERS[modality], self.root)
+            table = pd.Series(emb[:, 0].astype(np.float64), index=index.sha1)
+            sha1s = pd.Index(sha1s)
+            if (~sha1s.isin(table.index)).any():
+                raise KeyError(f"{self.ENCODERS[modality]}: files missing")
+            return table.loc[sha1s].to_numpy()
+        return block(self.ENCODERS[modality], sha1s)[:, 0].astype(np.float64)
 
 
 @dataclass(frozen=True)
