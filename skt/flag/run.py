@@ -67,6 +67,19 @@ def rows_with_ids(external: bool = False) -> pd.DataFrame:
     return idx.assign(row_id=np.arange(len(idx)))
 
 
+def _release_workers() -> None:
+    from joblib.externals.loky import get_reusable_executor
+
+    get_reusable_executor().shutdown(wait=True)
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except ImportError:
+        pass
+
+
 def make_system(cfg: HeadConfig, run_opts: dict):
     """HeadSystem (cosine) or, when the config has run.scoring, a PipelineSystem."""
     steps = run_opts.get("scoring")
@@ -169,6 +182,7 @@ def run(
     }
     if do_dev:
         seeds = run_opts.get("final_seeds", [0, 1, 2])
+        _release_workers()  # idle CV workers keep GPU memory; free it before the final fits
         dev = dev_similarities(rows, cfg, seeds, pipeline)
         dev.to_parquet(d / "dev_scores.parquet", index=False)
         summary["final_seeds"] = seeds
