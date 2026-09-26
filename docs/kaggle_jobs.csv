@@ -34,3 +34,4 @@ pushed_utc,kernel,module,args,gpu
 2026-09-26T09:37:47Z,shakhoyatshujon/flag27-skt-v4-gen,flag.jobs.run_head,--configs configs/skt_v4/gen_ft.yaml --jobs 2,t4
 2026-09-26T09:55:15Z,shakhoyatshujon/flag27-skt-v4-std,flag.jobs.run_head,--configs configs/skt_v4/std_ft.yaml --jobs 2,t4
 2026-09-26T09:55:22Z,shakhoyatshujon/flag27-skt-v4-gen,flag.jobs.run_head,--configs configs/skt_v4/gen_ft.yaml --jobs 2,t4
+2026-09-26T10:20:20Z,shakhoyatshujon/flag27-vox2test,flag.jobs.fetch_vox2_test,,t4
