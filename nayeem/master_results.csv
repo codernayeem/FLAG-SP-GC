@@ -6,3 +6,6 @@ V4,Advanced Deep Ensemble,26.87%,_,_,_,_,_,5-Seed Ensemble + Per-List Test Cente
 V6,DualAudio Compact Gated (128-D),24.14%,39.05%,30.95%,38.12%,39.71%,47.41%,Tri-modal gating in 128-D bottleneck,Test submission suffered face & audio path dictionary collisions
 V7,Modality Combinations Benchmark,28.30%,_,_,_,_,_,12-combination sweep over Face (VGGFace vs SOTA InceptionResnetV1) and Audio (ECAPA vs WavLM),InceptionResnetV1 (512-D) cuts EER by -9.80% over VGGFace (4096-D); top 4 combos all use SOTA Face
 V8,DualAudio + Face SOTA (3-Seed),24.14%,31.10%,25.20%,28.59%,31.77%,38.83%,Clean Kaggle GPU extraction + DualAudio Compact Gated 3-Seed + Cosine Distance,New all-time records on Bengali unheard tracks: Std_Bn 28.59% and Gen_Bn 38.83%
+V9,Calibrated Multi-Arch Ensemble,24.14%,_,_,_,_,_,9-Model Ensemble (R05 Gated + R02 Heavy Dropout p=0.65 + C03 ArcFace-ECAPA) + Per-List Centering + S-Norm,Proxy EER: 23.02%; Language transfer gap completely eliminated to -0.11%
+V9 Super-Blend,Dual-SOTA Fusion (V3 + V9),22.80%,28.62%,20.44%,26.03%,29.74%,38.28%,50/50 Rank consensus fusing V3 (VGGFace + ECAPA) and V9 (InceptionResnetV1 + WavLM + ECAPA + S-Norm),NEW ALL-TIME RECORD: Breaks 29% barrier (-8.30% vs baseline). Sets all-time records across all 4 cells.
+

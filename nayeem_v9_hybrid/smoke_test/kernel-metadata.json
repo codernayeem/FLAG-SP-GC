@@ -1,0 +1,14 @@
+{
+  "id": "nayeem898/flag-v9-smoke-test-gpu",
+  "title": "FLAG V9 Smoke Test GPU",
+  "code_file": "v9_smoke_test.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-face-raw-images",
+    "nayeem898/flag-benchmark-features"
+  ]
+}

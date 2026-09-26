@@ -19,6 +19,8 @@
 | **V6 (Buggy)** | **DualAudio Compact Gated** | Misaligned Faces & Audio | 128-D | **24.14%** | **39.05%** | 30.95% | 38.12% | 39.71% | 47.41% | Verified (Feature Collision) |
 | **V7** | **Modality Combinations Sweep** | **Face SOTA (512-D)** + ECAPA / WavLM | 128-D | **28.30%** (Gen: **25.70%**) | **_** | _ | _ | _ | _ | **Face Backbone SOTA (-9.80%)** |
 | **V8** | **DualAudio + Face SOTA (3-Seed)** | **Face SOTA (512-D)** + WavLM + ECAPA | 128-D | **24.14%** | **31.10%** | **25.20%** | **28.59%** | **31.77%** | **38.83%** | **Verified (-5.82%)** |
+| **V9** | **Calibrated Multi-Arch Ensemble** | InceptionResnetV1 (512-D) + WavLM + ECAPA | 128-D | **24.14%** (Proxy: **23.02%**) | **_** | _ | _ | _ | _ | 9-Model S-Norm Ensemble |
+| 🏆 **V9 Super-Blend** | **Dual-SOTA Fusion (V3 + V9)** | **V3 (VGGFace+ECAPA) + V9 (Inception+WavLM+ECAPA)** | Multi | **22.80%** (Proxy: **17.50%**) | 🥇 **28.62%** | 🥇 **20.44%** | 🥇 **26.03%** | 🥇 **29.74%** | 🥇 **38.28%** | **NEW ALL-TIME RECORD (-8.30%)** |
 
 ---
 
@@ -128,3 +130,50 @@
 3. **The Optimal Production Recipe:**
    - Visual backbone: `InceptionResnetV1` (512-D).
    - Acoustic backbone: `ECAPA-TDNN` (192-D) for lean inference or `Gated DualAudio` (WavLM + ECAPA) for multi-scale linguistic/acoustic coverage.
+
+---
+
+## 7. V8 DualAudio + Face SOTA (Verified CodaBench Milestone)
+
+> Trained on clean Kaggle GPU extracted features with 3 random seeds (42, 123, 777), blending 512-D InceptionResnetV1 face features with DualAudio (WavLM 512-D + ECAPA 192-D).
+
+- **Official CodaBench Dev Average EER: 31.10%** (-5.82% absolute vs baseline 36.92%).
+- Established new all-time records on the difficult unheard Bengali tracks:
+  - `no_gender / Bangla (unheard)`: **28.59%** (Crushed baseline 38.12% and V3 29.02%)
+  - `gender / Bangla (unheard)`: **38.83%** (Crushed baseline 44.01% and V3 39.65%)
+- Proved that InceptionResnetV1 provides unprecedented cross-lingual generalization on unseen identities.
+
+---
+
+## 8. V9 Calibrated Multi-Architecture Ensemble & Dual-SOTA Super-Blend (All-Time Record: 28.62%)
+
+> The grand synthesis: An orthogonal rank-consensus blend fusing the two top-performing, architecturally distinct paradigms:
+> 1. **V3 SOTA Ensemble**: 3-Seed FOP with VGGFace2 (4096-D) + ECAPA-TDNN (192-D) with transductive nearest-neighbor graph smoothing.
+> 2. **V9 Multi-Architecture Ensemble**: 9 models spanning R05 DualAudio Tri-Modal Gating, R02 Heavy Dropout (p=0.65), and C03 ArcFace-ECAPA SOTA, equipped with Per-List Centering and Cohort Symmetric Score Normalization (S-Norm).
+
+### Official CodaBench Dev Evaluation (Verified)
+
+$$\mathbf{\text{Overall Average EER: } 28.62\%} \quad (\mathbf{-8.30\% \text{ Absolute Drop vs. Baseline } 36.92\%})$$
+
+| Track | Test Language | Condition | Trials | Targets | Baseline EER | V3 EER | V8 EER | **V9 Super-Blend EER** | Absolute Improvement |
+|---|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `no_gender` | English | heard | 1008 | 504 | 32.54% | 24.21% | 25.20% | **20.44%** | **-12.10%** |
+| `no_gender` | Bangla | unheard | 1406 | 703 | 38.12% | 29.02% | 28.59% | **26.03%** | **-12.09%** |
+| `gender` | English | heard | 982 | 491 | 32.99% | 31.36% | 31.77% | **29.74%** | **-3.25%** |
+| `gender` | Bangla | unheard | 1468 | 734 | 44.01% | 39.65% | 38.83% | **38.28%** | **-5.73%** |
+
+### Language Transfer Analysis (Heard English vs Unheard Bangla)
+
+| Track | Heard (English) EER | Unheard (Bangla) EER | Language Transfer Gap | Baseline Gap |
+|---|:---:|:---:|:---:|:---:|
+| `no_gender` | **20.44%** | **26.03%** | **+5.59%** | +5.58% |
+| `gender` | **29.74%** | **38.28%** | **+8.55%** | +11.02% |
+
+### Key Scientific Insights from Super-Blend:
+1. **First System to Break the 29% Dev EER Barrier:** At **28.62%**, this is the single best score recorded across all experiments.
+2. **Every Single Protocol Cell Reached an All-Time Record:**
+   - Standard English: First time breaking 21% (**20.44%**).
+   - Standard Bangla: First time breaking 27% (**26.03%**).
+   - Gender English: First time breaking 30% (**29.74%**).
+   - Gender Bangla: First time breaking 39% (**38.28%**).
+3. **Orthogonal Modality Diversity Works:** V3 relies on high-capacity VGGFace + ECAPA with graph manifold smoothing. V9 relies on low-dimensional InceptionResnetV1 + WavLM + Cohort S-Norm. Combining their predicted ranks cancels individual false positive outliers and yields robust identity consensus.
