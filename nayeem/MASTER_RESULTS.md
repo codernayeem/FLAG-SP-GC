@@ -23,6 +23,8 @@
 | 🥈 **V9 Super-Blend** | **Dual-SOTA Fusion (V3 + V9)** | **V3 (VGGFace+ECAPA) + V9 (Inception+WavLM+ECAPA)** | Multi | **22.80%** (Proxy: **17.50%**) | **28.62%** | 🥇 **20.44%** | 🥇 **26.03%** | 29.74% | 38.28% | Verified |
 | **V10 Disentangled** | **Adversarial Subspace Ensemble** | InceptionResnetV1 (512-D) + WavLM + ECAPA | 192/64 | **22.10%** (Proxy: **27.53%**) | **_** | _ | _ | _ | _ | Disentangled Id _|_ Gender |
 | 🏆 **V10 Super-Blend** | **Tri-System SOTA Consensus** | **V10 (Disentangled) + V9 (Multi-Arch) + V3 (SOTA)** | Multi | **19.80%** (Proxy: 🥇 **17.17%**) | 🥇 **28.45%** | 20.63% | 26.17% | 🥇 **29.53%** | 🥇 **37.47%** | **NEW ALL-TIME SOTA (-8.47%)** |
+| **V11** | **Cross-Attention Ensemble** | InceptionResnetV1 (512-D) + WavLM + ECAPA | Multi | **22.72%** (V3 Proxy: **23.12%**) | **_** | _ | _ | _ | _ | Asym Cross-Attn + Sub-Center ArcFace |
+| **V12** | **Domain Adaptation DANN** | InceptionResnetV1 (512-D) + WavLM + ECAPA | 128-D | **23.89%** (V3 Proxy: **25.32%**) | **_** | _ | _ | _ | _ | Cross-Lingual Domain Adversary |
 
 ---
 
