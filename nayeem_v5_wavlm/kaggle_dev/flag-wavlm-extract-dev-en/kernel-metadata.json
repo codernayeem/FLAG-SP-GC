@@ -1,0 +1,16 @@
+{
+  "id": "nayeem898/flag-wavlm-extract-dev-en",
+  "title": "FLAG WavLM Extract Dev English",
+  "code_file": "flag-wavlm-extract-dev-en.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-dev-voices-english"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

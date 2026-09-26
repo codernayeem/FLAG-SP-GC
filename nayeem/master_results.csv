@@ -3,4 +3,6 @@ V1,Official FOP Baseline,31.41%,36.92%,32.54%,38.12%,32.99%,44.01%,FOP 128-D + G
 V2,Improved Scaled FOP,27.14%,_,_,_,_,_,FOP 256-D + Global Training Set Mean Centering + Cosine Distance,Doubled bottleneck capacity; global centering aligned modality centers
 V3,SOTA 3-Seed Ensemble,26.14%,31.06%,24.21%,29.02%,31.36%,39.65%,3-Seed Ensemble (42 123 777) + Transductive k-NN Smoothing (k=2 a=0.2) + Cosine Distance,Submitted to CodaBench: Slashed Dev EER from 36.92% to 31.06% (-5.86% absolute)
 V4,Advanced Deep Ensemble,26.87%,_,_,_,_,_,5-Seed Ensemble + Per-List Test Centering + Transductive Smoothing + Cohort S-Norm,Per-List centering neutralizes Bengali shift; S-Norm eliminates hubness
-V5,WavLM 512-D 3-Seed Ensemble,26.25%,_,_,_,_,_,Microsoft WavLM-Base-Plus-SV (512-D) + 3-Seed Ensemble + Smoothing + S-Norm,Upgraded voice encoder from ECAPA 192-D to WavLM 512-D via 2 Kaggle GPU workers
+V6,DualAudio Compact Gated (128-D),24.14%,39.05%,30.95%,38.12%,39.71%,47.41%,Tri-modal gating in 128-D bottleneck,Test submission suffered face & audio path dictionary collisions
+V7,Modality Combinations Benchmark,28.30%,_,_,_,_,_,12-combination sweep over Face (VGGFace vs SOTA InceptionResnetV1) and Audio (ECAPA vs WavLM),InceptionResnetV1 (512-D) cuts EER by -9.80% over VGGFace (4096-D); top 4 combos all use SOTA Face
+V8,DualAudio + Face SOTA (3-Seed),24.14%,31.10%,25.20%,28.59%,31.77%,38.83%,Clean Kaggle GPU extraction + DualAudio Compact Gated 3-Seed + Cosine Distance,New all-time records on Bengali unheard tracks: Std_Bn 28.59% and Gen_Bn 38.83%

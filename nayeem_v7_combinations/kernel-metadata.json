@@ -1,0 +1,16 @@
+{
+  "id": "nayeem898/flag-benchmark-v7-combinations",
+  "title": "FLAG Benchmark V7 Combinations",
+  "code_file": "v7_combinations_benchmark.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-benchmark-features"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
