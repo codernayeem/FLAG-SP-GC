@@ -27,7 +27,7 @@ def link_features(out: Path) -> list[str]:
     found = []
     for meta in Path("/kaggle/input").rglob("meta.json"):
         d = meta.parent
-        if not (d / "emb.npy").exists():
+        if not (d / "emb.npy").exists() and not (d / "index_external.parquet").exists():
             continue
         enc = json.loads(meta.read_text()).get("encoder", d.name)
         dst = root / enc

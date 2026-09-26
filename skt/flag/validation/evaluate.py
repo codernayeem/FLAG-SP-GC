@@ -94,7 +94,9 @@ def _score_checked(scorer: Scorer, tl: TrialList) -> np.ndarray:
     return sims
 
 
-def _run_fold(system, rows, fold, held_ids, seed, unheard_rows, seen_fraction=SEEN_FRACTION):
+def _run_fold(
+    system, rows, fold, held_ids, seed, unheard_rows, seen_fraction=SEEN_FRACTION, extra_train=None
+):
     train_all = rows[(rows.split == "train") & ~rows.identity.isin(held_ids)]
     held = rows[(rows.split == "train") & rows.identity.isin(held_ids)]
     seen = seen_holdout(train_all, seen_fraction, seed * 1000 + fold) if seen_fraction else None
@@ -105,6 +107,11 @@ def _run_fold(system, rows, fold, held_ids, seed, unheard_rows, seen_fraction=SE
             seen.face_sha1
         )
         train = train_all[~overlap]
+    if extra_train is not None and len(extra_train):
+        # external identities: always training data, never in the v4 held-out folds
+        if unheard_rows is not None and set(extra_train.identity) & set(unheard_rows.identity):
+            raise AssertionError("external unheard-validation identity leaked into training rows")
+        train = pd.concat([train, extra_train], ignore_index=True)
     if set(train.identity) & set(held_ids):
         raise AssertionError("held-out identity leaked into training rows")
     if seen is not None and (
@@ -135,6 +142,7 @@ def fold_results(
     unheard_rows: pd.DataFrame | None = None,
     n_jobs: int = 1,
     seen_fraction: float = SEEN_FRACTION,
+    extra_train: pd.DataFrame | None = None,
 ) -> list[FoldResult]:
     """Raw out-of-fold results, one {condition: (TrialList, similarities)} per fold.
 
@@ -142,7 +150,7 @@ def fold_results(
     with the same arguments are scored on identical lists; that is what fusion needs.
     """
     return Parallel(n_jobs=n_jobs)(
-        delayed(_run_fold)(system, rows, i, held, seed, unheard_rows, seen_fraction)
+        delayed(_run_fold)(system, rows, i, held, seed, unheard_rows, seen_fraction, extra_train)
         for i, held in enumerate(folds)
     )
 
