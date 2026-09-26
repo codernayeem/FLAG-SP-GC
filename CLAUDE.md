@@ -63,31 +63,45 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 
 ## Project state (updated 2026-09-26; keep this section current, details in docs/log/)
 
-### Built and merged (all stages P00 to P11 have code; 163 tests pass)
+### Built and merged (all stages P00 to P11 have code; 179 tests pass)
 | Stage | Module(s) | State |
 |---|---|---|
 | P00 | `flag.data.index/report/provided`, `flag.metrics`, `flag.submit`, `flag.baseline_fop` | Done. Index 11,349 rows; scorer replica tested against the official formula; day-1 zips built |
 | P01 | `flag.validation` (folds, dev-like trial lists, `evaluate`, calibration) | Done. 5 gender-stratified folds x 14 held-out ids, seeds 0-2 in `data/folds.json` |
 | P02 | `flag.kaggle.sync/push/pull`, `flag.jobs.smoke` | Done. Private datasets `flag27-code`, `flag27-data`; smoke job passed on 2x T4 |
-| P03 | `flag.features.face`, `flag.jobs.extract_faces` | Test run passed; full run `flag27-faces` in progress |
-| P04 | `flag.features.voice`, `flag.jobs.extract_voices` | Test run passed; full run `flag27-voices` in progress |
+| P03 | `flag.features.face`, `flag.jobs.extract_faces` | Done: 10,485 faces, 0.1-0.6% detection fallback |
+| P04 | `flag.features.voice`, `flag.jobs.extract_voices` | Done: 7,541 voices + degraded train copies |
 | P05 | `flag.data.external`, `flag.jobs.fetch_mavceleb`, `flag.jobs.fetch_vox2_test` | Future work (user decision); code only, gated by ALLOW_EXTERNAL_DATA; run only on explicit user request |
-| P06 | `flag.models` (bank, head, train), `flag.run`, `flag.sweep` | First head trained; 16-config sweep on provided features running |
+| P06 | `flag.models`, `flag.run`, `flag.sweep`, `flag.compose`, `flag.jobs.run_head` | 5 batches on Kaggle CPU; best composite overall 31.62 |
 | P07 | `flag.scoring` (ScoringPipeline, steps, Tier A steps, ablate), `flag.features.voice_attr` | Code + tests; not yet run on real data |
 | P08 | `flag.fusion` | Code + tests; not yet run on real systems |
 | P09 | `flag.ledger` (add/result/report/plan-day, budget guard, near-duplicate check) | Done; ledger still empty (no uploads yet) |
 | P10 | `flag.eval_phase` (schema-checked indexing, frozen manifest, dry run, risk check), `docs/eval_plan.md` | Code + tests; model backend still to add |
 | P11 | `paper/`, `flag.paper.tables`, `flag.release_check`, `scripts/reproduce.sh`, `LICENSE` | Skeleton; tables TBD |
 
-### Results so far (local CV EER %, pooled, identity-bootstrap 95% CI; no CodaBench number yet)
-| System | Std-En | Gen-En | Notes |
-|---|---:|---:|---|
-| FOP baseline (organiser recipe, 82 epochs) | 35.61 [32.6, 38.7] | 43.30 [40.3, 46.2] | organiser dev: 32.54 / 32.99 (En) |
-| Head, provided VGGFace + ECAPA, CE + MSE 0.5, p_in 0.8, 40 ep (`configs/head_provided.yaml`) | 28.07 [24.2, 31.9] | 36.99 [32.9, 40.8] | run `20260925T205826Z_6f770242`, dev similarities saved |
+### Validation protocol v2 (USER REQUEST 2026-09-26: validate on unseen + unheard, keep a small seen part)
+- 5 identity-disjoint gender-stratified folds; configs pool 3 fold seeds (`run.fold_seeds: [0,1,2]`), bootstrap resamples speakers.
+- Std/Gen-En = unseen + heard. Std/Gen-Shift = same trials with degraded voices (telephone/codec/noise/reverb, `<encoder>__shift` caches from `extract_voices --degrade`): unseen + recording-shift PROXY for unheard (shift doubles voice-voice EER 4.0 -> 9.1). Std-Seen = ~10% held-out segments of training ids (memorisation check). True unheard (Bengali) exists only on CodaBench; external data is future work.
+- `overall` = mean(Std-En, Gen-En, unheard stand-in pair). Shift columns need our own voice encoders (organiser ECAPA cannot be re-extracted on degraded audio).
+- Every run is logged in `docs/RESULTS.md` (time, name, method, result, comment); `flag.run`, `flag.compose`, ablations and `kaggle.pull` add rows automatically.
 
-- Unheard (Bangla) conditions cannot be measured locally until external data (MAV-Celeb v1/v3) is allowed.
-- Local Gen-En is much harder than organiser dev Gen-En (43.3 vs 33.0 for FOP): our gender-matched negatives may be harder than theirs. Recheck once dev numbers exist.
-- Same-modality train EER: provided VGGFace 8.5%, provided ECAPA 4.85%. Test subset (200 faces / 120 voices): ArcFace r50 and r100 1.9%, WeSpeaker r293 6.3%, r34 6.6%, SpeechBrain ECAPA 6.6%, WavLM-SV 13.4%, ECAPA 6144-d pooled layer 19.9%.
+### Results so far (EER %, local CV; full history in docs/RESULTS.md; no CodaBench number yet)
+| System | Std-En | Gen-En | Std-Shift | Gen-Shift | Seen | overall |
+|---|---:|---:|---:|---:|---:|---:|
+| FOP baseline (v1 protocol) | 35.61 | 43.30 | n/a | n/a | n/a | ~39.5 heard |
+| VGGFace + provided ECAPA, MLP (b1) | 28.95 | 37.18 | n/a | n/a | 1.56 | 33.06 heard |
+| VGGFace + WeSpeaker r293, linear head (b2, `configs/p2b2/vgg_w293_linear.yaml`) | 25.86 | 37.22 | 28.93 | 38.87 | 2.82 | 32.72 |
+| same + gender adversary (b3, `configs/p2b3/lin_adv.yaml`) | 32.59 | 34.22 | 36.40 | 37.46 | 2.14 | 35.17 |
+| **Per-track composite** (std lists <- linear, gender lists <- linear+adversary; `flag.compose`, run `20260926T023536Z_compose`) | **25.86** | **34.22** | **28.93** | **37.46** | 2.82 | **31.62** |
+
+Lessons:
+- Huge seen/unseen gap (seen 1-3% vs unseen 26-37%): heads memorise the ~56 training ids; generalisation is the bottleneck. Dropout/weight decay lower memorisation but do not improve unseen EER.
+- Stronger face-ID encoders (ArcFace/AdaFace, 2% face-face EER) are WORSE for cross-modal matching than VGGFace fc7 (38.3 vs 30.4 Std-En); stacking extra face or voice encoders also hurts.
+- WeSpeaker r293 is the best voice encoder (3.3% voice-voice; Std-En 28.95 -> 25.86 vs provided ECAPA).
+- Gender trade-off: a gender adversary helps gender lists (Gen-En 34.2) but costs ~7 points on standard lists -> use a different system per track (track = list metadata).
+- Scoring (fold seed 0, linear head): cosine 33.52 -> AS-norm train cohort 32.52 -> + gender-mismatch penalty 32.41 -> + gender-direction removal on gender lists only 32.05. Same-gender batches hurt.
+- Run-to-run noise ~2 points (same config 28.07 local vs 30.39 Kaggle); CIs ~±2.5. Compare only with pooled fold seeds.
+- Local Gen-En (FOP 43.3) is much harder than organiser dev Gen-En (33.0); recheck once dev numbers exist.
 
 ### Tried, failed, fixed (do not repeat)
 - onnxruntime-gpu 1.27+ is built for CUDA 13; the Kaggle image is CUDA 12.8, so ORT silently fell back to CPU. Pinned `onnxruntime-gpu==1.26.0`; `flag.features.gpu.check_session` now raises if a session is not on CUDA while a GPU exists. A smoke test must check a real session's providers, not `get_available_providers()`.
@@ -99,6 +113,10 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - The first data upload failed because the challenge zips were removed from the repo root; data now lives only in `dataset/` (same folder as `Dataset/` on Windows). `flag.kaggle.sync data` stages the extracted folders.
 - A plugin hook blocks any Bash command whose text looks like a git hook bypass flag, even inside a heredoc; use the file tools for such edits.
 - Subagents in worktrees must run tests with `PYTHONPATH=src` because the editable install points at the main repo. Four parallel subagents (P07-P11) hit an auth error once and were resumed from their transcripts.
+- The laptop has 7.4 GB RAM: the OS killed local CV runs twice. ALL training and sweeps run on Kaggle CPU sessions (`flag.jobs.run_head`, ~30 GB RAM, no GPU quota); outputs come back via `flag.kaggle.pull`.
+- The Kaggle launcher must not call nvidia-smi unconditionally (absent on CPU sessions).
+- Voice extraction OOM on T4 at clip 4000: an 80 s clip = ~53 windows in one ResNet-293 batch. Windows are chunked (16) and the ORT arena is capped (6 GB).
+- Outputs of an ERRORED kernel are not attached as kernel sources; resume from a dataset instead (`flag.kaggle.sync resume`, `push --resume-from dataset:<name>`). Still open: the dataset resume reported `resumed: 0` (parts not found); investigate before relying on it.
 
 ### Decisions made along the way
 - src layout `src/flag/`; `python -m flag.tasks <target>` mirrors every Makefile target (no make on this Windows box).
@@ -114,8 +132,8 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 4. Licences marked "verify before release" in docs/declarations.md (insightface models, AdaFace, WavLM); ICASSP author kit URL unverified.
 
 ### Next steps
-1. Pull `flag27-faces` / `flag27-voices` (`python -m flag.kaggle.pull <kernel> --wait`), run `python -m flag.features.check face|voice ...` and publish features with `python -m flag.kaggle.sync features <encoder>`.
-2. Build `voice_attr`, rerun the P06 sweep with ArcFace/AdaFace + WeSpeaker/ECAPA blocks and face_attr/voice_attr, then P07 ablations and P08 fusion on the best heads.
-3. After SCORE_SIGN is set: first real submission = best local-CV head; log every upload in the ledger.
-4. When external data is cleared: MAV-Celeb v1/v3 (unheard proxy + more identities), then VoxCeleb2 test.
+1. Features are done: faces (arcface_r50/r100, adaface_ir101, face_attr, face_quality), voices (wespeaker_r293/r34, ecapa_sb, ecapa_sb_pool, wavlm_sv), shift caches, voice_attr(+__shift) from wespeaker_r293; all published as private `flag27-feat-*` datasets.
+2. Pull batch 4 (b4std, b4gen) and batch 5 (scored composite heads), re-compose the best std/gen pair with `flag.compose`.
+3. After SCORE_SIGN is set: first real submission = the best composite's dev_scores; log every upload in the ledger and in RESULTS.md.
+4. External data (P05) stays future work unless the user asks.
 5. Before 10 Nov: add a model backend to `flag.eval_phase`, freeze, dry run.
