@@ -48,6 +48,7 @@ KNOWN = {
     "nayeem_v8": ("nayeem_v8_sota_submission/submission_v6_sota.zip", [25.20, 28.59, 31.77, 38.83]),
     # blind estimate before adding: 30.29 (real 28.45); the proxy labels it was tuned on said 17.17
     "nayeem_v10_superblend": ("nayeem_v10_disentangled/submission_v10_superblend.zip", [20.63, 26.17, 29.53, 37.47]),
+    "skt_p009": ("subs/p009_team_fusion_p006_n10sb.zip", [20.83, 25.75, 28.31, 36.24]),
 }
 
 

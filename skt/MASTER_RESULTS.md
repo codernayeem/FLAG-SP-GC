@@ -16,6 +16,7 @@ Team-wide submission ledger: `ledger.csv` (`python -m flag.ledger report`).
 | SKT-V3F | Team fusion: SKT-V3 + Nayeem V3 + V8 (rank average) | mixed | _ | **27.68** | 21.73 | 25.46 | 27.70 | 35.83 | Verified (p006), team best |
 | SKT-V4 | V3 + VGG-Face fc6/fc7 fine-tuning (std side) | pool5 + WeSpeaker r293 | 28.34 | _ | _ | _ | _ | _ | Package ready (p007) |
 | SKT-V4F | Team fusion: SKT-V4 + Nayeem V3 + V8 | mixed | _ | _ | _ | _ | _ | _ | Package ready (p008) |
+| SKT-V3F+N10 | Team fusion: p006 + Nayeem V10 super-blend (rank average) | mixed | _ | 27.78 | 20.83 | 25.75 | 28.31 | 36.24 | Verified (p009); ties p006, ng_en better, gender cells worse |
 
 Team reference (Nayeem, see `nayeem/MASTER_RESULTS.md`): V3 31.06 (24.21 / 29.02 / 31.36 / 39.65), V8 31.10 (25.20 / 28.59 / 31.77 / 38.83).
 

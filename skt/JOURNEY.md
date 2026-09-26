@@ -75,3 +75,11 @@ Details per run: `docs/RESULTS.md`. Day logs: `docs/log/`. Rules and state: `CLA
   - It follows the FAME'26 winner's schedule instead of mixing: pretrain 20 epochs on v4 + external, then fine-tune 30 epochs on v4 only. Towers and standardisers are kept; the classifier is new.
   - Configs: std at lr 1e-3 and 3e-4, gen at 1e-3.
   - Code: `HeadConfig.pretrain_epochs`, `finetune_lr`, `train._fit_stage(init=...)`; tests in tests/test_pretrain.py.
+- p009 (p006 + Nayeem V10 super-blend) got 27.78 on real dev (ng_en 20.83, ng_bn 25.75, g_en 28.31, g_bn 36.24). That ties p006 (27.68). V10 helps ng_en but costs on the gender cells.
+- SKT-V6 local results:
+  - std_pt (pretrain 20 epochs with external ids, then fine-tune 30 epochs on v4 at lr 1e-3): Std-En 22.37, Std-Shift 25.72. SKT-V3 std: 22.89 / 26.44. The two-stage schedule turns the -1.7/-3.3 loss from mixing into a +0.5/+0.7 gain.
+  - Low-lr fine-tune: 22.58 / 26.58.
+  - gen_pt is worse (Gen-En 33.55), so gen stays SKT-V3.
+- Packages:
+  - p011 = V6 std + V3 gen, estimated 31.97 (p005: 31.66, a tie within noise).
+  - p012 = p006 with the V6 std swapped in. Its gender cells are identical to p006, so a dev upload isolates the pretraining effect on the no_gender cells.
