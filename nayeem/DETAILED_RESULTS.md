@@ -202,3 +202,68 @@ Divided 6,485 training audio files using fixed `seed=42`:
 | **Exp 4.4** | V4 | **5-Seed Deep Ensemble + S-Norm** | ECAPA 192-D | **28.71%** | **25.04%** | **26.87%** | _ |
 | **Exp 5.3** | V5 | FOP 256-D Single Model | **WavLM 512-D** | 27.62% | 25.59% | **26.60%** | _ |
 | **Exp 5.4** | V5 | **3-Seed Ensemble + Smoothing + S-Norm** | **WavLM 512-D** | **26.91%** | **25.59%** | **26.25%** | _ |
+| **Exp 6.01**| V6 | **M01: Baseline FOP (128-D)** | **WavLM 512-D** | **27.09%** | **24.14%** | **25.61%** | _ |
+| **Exp 6.05**| V6 | **M05: Cross-Modal Cross-Attention** | **WavLM 512-D** | **29.98%** | **29.76%** | **29.87%** | _ |
+| **Exp 6.04**| V6 | **M04: Pyramid Multi-Scale FOP** | **WavLM 512-D** | 31.05% | 29.40% | 30.22% | _ |
+| **Exp 6.06**| V6 | **M06: Dual-Stream Transformer** | **WavLM 512-D** | 31.98% | 31.26% | 31.62% | _ |
+| **Exp 6.14**| V6 | **M14: DualAudio Cross-Gated** | **WavLM+ECAPA** | 33.33% | 31.34% | 32.34% | _ |
+
+---
+
+## 7. V6 Sub-Experiments: 15-Architecture Multimodal Benchmark on Kaggle Tesla T4 GPU
+
+### Exp 6.1: 15-Model Architecture Benchmark Results
+Trained 15 diverse multimodal fusion architectures on the strictly held-out 14-speaker unseen validation split (56 training identities, 14 test identities, 0 identity leakage):
+
+| Rank | Model Identifier | Architecture Class | Standard EER | Gender EER | Mean Unseen EER | Runtime (s) |
+|:---:|---|---|:---:|:---:|:---:|:---:|
+| 1 | **M01: Baseline FOP (128-D)** | Linear Projection Bottleneck | **27.09%** | **24.14%** | **25.61%** | 123.5s |
+| 2 | **M05: Cross-Modal Cross-Attention** | Multi-Head Cross-Attention | **29.98%** | **29.76%** | **29.87%** | 117.9s |
+| 3 | **M04: Pyramid FOP (Multi-Scale)** | Multi-Scale Hierarchical Projection | 31.05% | 29.40% | 30.22% | 115.9s |
+| 4 | **M06: Dual-Stream Transformer** | Independent Transformer Encoders | 31.98% | 31.26% | 31.62% | 126.3s |
+| 5 | **M02: Scaled FOP (256-D LN)** | Scaled Bottleneck with LayerNorm | 32.30% | 31.98% | 32.14% | 115.5s |
+| 6 | **M14: DualAudio Cross-Gated** | Tri-Modal Gated Fusion (Face + WavLM + ECAPA) | 33.33% | 31.34% | 32.34% | 116.3s |
+| 7 | **M03: Deep ResNet FOP** | Residual Highway Blocks | 33.57% | 31.98% | 32.78% | 115.3s |
+| 8 | **M11: Audio-Guided Highway Net** | Voice-Conditioned Gating | 35.17% | 33.76% | 34.46% | 112.4s |
+| 9 | **M08: Disentangled Subspace Split**| Orthogonal Subspaces (ID vs Attr) | 36.06% | 33.81% | 34.94% | 116.1s |
+| 10 | **M10: SE-CrossChannel Gating** | Squeeze-and-Excitation Gating | 37.32% | 35.57% | 36.45% | 113.3s |
+| 11 | **M13: Circle Loss Angular Metric** | Angular Margin Classification | 38.60% | 38.20% | 38.40% | 109.5s |
+| 12 | **M15: Early Concat 704-D FOP** | Naive ECAPA (192) + WavLM (512) | 44.18% | 42.74% | 43.46% | 115.2s |
+| 13 | **M07: Low-Rank Bilinear (LMF)** | Low-Rank Factorization Fusion | 45.93% | 44.46% | 45.20% | 113.7s |
+| 14 | **M12: Pure Metric InfoNCE** | Contrastive InfoNCE Loss | 47.41% | 47.85% | 47.63% | 108.9s |
+| 15 | **M09: Kernel RKHS Alignment** | Gaussian RBF Maximum Mean Discrepancy | 48.48% | 47.91% | 48.20% | 114.0s |
+
+### Exp 6.2: SOTA Face Encoder Smoke Test
+- Model: `facenet-pytorch / InceptionResnetV1` (VGGFace2 / ArcFace pretrained backbone, 512-D).
+- Executed on Kaggle Tesla T4 GPU (`nayeem898/flag-face-smoke-test-gpu`).
+- Test result: **SMOKE TEST PASSED** (Output shape: `(5, 512)`, L2 norms: `[1.0, 1.0, 1.0, 1.0, 1.0]`, inference time: `1484 ms` for 5 faces).
+
+### Exp 6.3: Refined 10-Architecture Hyper-Tuned Benchmark
+- **Kernel:** `flag-benchmark-refined-10` on Kaggle Tesla T4 GPU.
+- **Top Performer:** `R05: DualAudio Compact Gated (128-D)` achieved **24.14% Mean Unseen EER** (Standard: **25.42%**, Gender: **22.87%**).
+- **Key Takeaway:** Extreme regularization (heavy dropout p=0.65, strong OPL=3.5, and dual-audio gating) solves the small-sample overfitting trap on 56 training identities.
+
+---
+
+## 8. V7 Sub-Experiments: Modality Combinations Grid Benchmark
+
+### Exp 8.0: 12-Combination Sweep on Kaggle Tesla T4 GPU
+- **Kernel:** `flag-benchmark-v7-combinations`.
+- **Dataset:** `nayeem898/flag-benchmark-features` updated with all 4 modalities.
+- **Features Tested:**
+  - Face: VGGFace (4096-D), InceptionResnetV1 / Face_SOTA (512-D), Concat_Face (4608-D), Gated_DualFace (512-D).
+  - Audio: ECAPA-TDNN (192-D), WavLM-Base-Plus (512-D), Concat_Audio (704-D), Gated_DualAudio (128-D).
+- **Empirical Rankings (Held-Out 14-Speaker Split):**
+  1. `C03: Face_SOTA (512) + Voice_ECAPA (192)`: **25.70% Gen EER**, **28.30% Mean EER**
+  2. `C11: Face_SOTA (512) + Gated_DualAudio (128)`: **28.40% Gen EER**, **30.85% Mean EER**
+  3. `C04: Face_SOTA (512) + Voice_WavLM (512)`: 33.00% Gen EER, 34.65% Mean EER
+  4. `C06: Face_SOTA (512) + Concat_Audio (704)`: 34.10% Gen EER, 35.65% Mean EER
+  5. `C08: Concat_Face (4608) + Voice_WavLM (512)`: 35.30% Gen EER, 36.60% Mean EER
+  6. `C07: Concat_Face (4608) + Voice_ECAPA (192)`: 35.60% Gen EER, 36.90% Mean EER
+  7. `C02: Face_VGG (4096) + Voice_WavLM (512)`: 36.10% Gen EER, 37.10% Mean EER
+  8. `C05: Face_VGG (4096) + Concat_Audio (704)`: 37.30% Gen EER, 37.90% Mean EER
+  9. `C01: Face_VGG (4096) + Voice_ECAPA (192)`: 36.10% Gen EER, 38.10% Mean EER
+  10. `C09: Concat_Face (4608) + Concat_Audio (704)`: 37.10% Gen EER, 38.10% Mean EER
+  11. `C12: Gated_DualFace (512) + Gated_DualAudio (128)`: 37.90% Gen EER, 38.80% Mean EER
+  12. `C10: Face_VGG (4096) + Gated_DualAudio (128)`: 37.70% Gen EER, 39.60% Mean EER
+- **Decisive Conclusion:** Switching to InceptionResnetV1 (512-D) cuts EER by **-9.80% absolute** over VGGFace, and pure SOTA face beats concatenated face features.

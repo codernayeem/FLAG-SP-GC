@@ -1,0 +1,14 @@
+{
+  "id": "nayeem898/flag-v8-sota-submission",
+  "title": "FLAG V8 SOTA Submission",
+  "code_file": "v8_sota_submission.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-face-raw-images",
+    "nayeem898/flag-benchmark-features"
+  ]
+}

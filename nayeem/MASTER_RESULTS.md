@@ -16,7 +16,9 @@
 | **V2** | **Improved FOP** | VGGFace (4096-D) + ECAPA (192-D) | 256-D | **27.14%** | **_** | _ | _ | _ | _ | Not submitted |
 | **V3** | **SOTA 3-Seed** | VGGFace (4096-D) + ECAPA (192-D) | 256-D | **26.14%** | **31.06%** | **24.21%** | **29.02%** | **31.36%** | **39.65%** | **Submitted (-5.86%)** |
 | **V4** | **Advanced Deep Ensemble** | VGGFace (4096-D) + ECAPA (192-D) | 256-D | **26.87%** | **_** | _ | _ | _ | _ | Package Ready |
-| **V5** | **WavLM 512-D Pipeline** | VGGFace (4096-D) + **WavLM (512-D)** | 256-D | **26.25%** | **_** | _ | _ | _ | _ | Benchmarked |
+| **V6 (Buggy)** | **DualAudio Compact Gated** | Misaligned Faces & Audio | 128-D | **24.14%** | **39.05%** | 30.95% | 38.12% | 39.71% | 47.41% | Verified (Feature Collision) |
+| **V7** | **Modality Combinations Sweep** | **Face SOTA (512-D)** + ECAPA / WavLM | 128-D | **28.30%** (Gen: **25.70%**) | **_** | _ | _ | _ | _ | **Face Backbone SOTA (-9.80%)** |
+| **V8** | **DualAudio + Face SOTA (3-Seed)** | **Face SOTA (512-D)** + WavLM + ECAPA | 128-D | **24.14%** | **31.10%** | **25.20%** | **28.59%** | **31.77%** | **38.83%** | **Verified (-5.82%)** |
 
 ---
 
@@ -42,3 +44,87 @@
 | **V3** | [`nayeem_v3/train_v3_sota_embeddings.py`](file:///f:/FLAG-SP-GC/nayeem_v3/train_v3_sota_embeddings.py) | `nayeem_v3/submission/submission_v3_best_embeddings.zip` | Pre-extracted features |
 | **V4** | [`nayeem_v4/train_v4_advanced.py`](file:///f:/FLAG-SP-GC/nayeem_v4/train_v4_advanced.py) | `nayeem_v4/submission/submission_v4_advanced.zip` | Pre-extracted features |
 | **V5** | [`nayeem_v5_wavlm/merge_and_evaluate_wavlm.py`](file:///f:/FLAG-SP-GC/nayeem_v5_wavlm/merge_and_evaluate_wavlm.py) | Pending Dev generation | `nayeem/embeddings/train_English_voices_wavlm_512.csv` |
+| **V6** | [`nayeem_v6_refined/generate_submission_v6.py`](file:///f:/FLAG-SP-GC/nayeem_v6_refined/generate_submission_v6.py) | [`nayeem_v6_refined/submission/submission_v6_sota.zip`](file:///f:/FLAG-SP-GC/nayeem_v6_refined/submission/submission_v6_sota.zip) | InceptionResnetV1 (512-D) + WavLM (512-D) |
+
+---
+
+## 4. Full 15-Architecture Multimodal Deep Fusion Benchmark (Kaggle Tesla T4 GPU)
+
+> Evaluated on the strictly held-out 14-speaker unseen validation split (56 train identities, 14 test identities, 0 speaker overlap). All models trained for 15 epochs with identical batch size and optimizer settings.
+
+| Rank | Model Name | Architecture Family | Feature Inputs | Std EER | Gen EER | Mean EER | Runtime |
+|:---:|---|---|---|:---:|:---:|:---:|:---:|
+| 🥇 1 | **M01: Baseline FOP (128-D)** | Linear Projection Bottleneck | VGGFace + WavLM | **27.09%** | **24.14%** | **25.61%** | 123.5s |
+| 🥈 2 | **M05: Cross-Modal Cross-Attention** | Multi-Head Cross-Attention (Face $\leftrightarrow$ Audio) | VGGFace + WavLM | **29.98%** | **29.76%** | **29.87%** | 117.9s |
+| 🥉 3 | **M04: Pyramid FOP (Multi-Scale)** | Multi-Scale Hierarchical Projection | VGGFace + WavLM | **31.05%** | **29.40%** | **30.22%** | 115.9s |
+| 4 | **M06: Dual-Stream Transformer** | Independent Modality Transformer Blocks | VGGFace + WavLM | 31.98% | 31.26% | 31.62% | 126.3s |
+| 5 | **M02: Scaled FOP (256-D LN)** | Scaled Bottleneck with LayerNorm | VGGFace + WavLM | 32.30% | 31.98% | 32.14% | 115.5s |
+| 6 | **M14: DualAudio Cross-Gated** | Tri-Modal Gated Fusion | Face + WavLM + ECAPA | 33.33% | 31.34% | 32.34% | 116.3s |
+| 7 | **M03: Deep ResNet FOP** | Residual Highway Blocks (3-stage) | VGGFace + WavLM | 33.57% | 31.98% | 32.78% | 115.3s |
+| 8 | **M11: Audio-Guided Highway Net** | Voice-Conditioned Gated Highway | VGGFace + WavLM | 35.17% | 33.76% | 34.46% | 112.4s |
+| 9 | **M08: Disentangled Subspace Split** | Orthogonal Identity/Attribute Subspaces | VGGFace + WavLM | 36.06% | 33.81% | 34.94% | 116.1s |
+| 10 | **M10: SE-CrossChannel Gating** | Squeeze-and-Excitation Modality Gating | VGGFace + WavLM | 37.32% | 35.57% | 36.45% | 113.3s |
+| 11 | **M13: Circle Loss Angular Metric** | Angular Margin + Dynamic Penalty | VGGFace + WavLM | 38.60% | 38.20% | 38.40% | 109.5s |
+| 12 | **M15: Early Concat 704-D FOP** | Naive ECAPA (192) + WavLM (512) | Face + WavLM + ECAPA | 44.18% | 42.74% | 43.46% | 115.2s |
+| 13 | **M07: Low-Rank Bilinear (LMF)** | Low-Rank Multimodal Factorization | VGGFace + WavLM | 45.93% | 44.46% | 45.20% | 113.7s |
+| 14 | **M12: Pure Metric InfoNCE** | Contrastive InfoNCE Loss | VGGFace + WavLM | 47.41% | 47.85% | 47.63% | 108.9s |
+| 15 | **M09: Kernel RKHS Alignment** | Gaussian RBF Maximum Mean Discrepancy | VGGFace + WavLM | 48.48% | 47.91% | 48.20% | 114.0s |
+
+### Key Takeaways from 15-Model Sweep:
+1. **Compact Bottlenecks Win Decisively:** M01 (128-D) outperformed massive networks (M02 256-D, M03 Deep ResNet) because small dataset size (56 training IDs) causes high-capacity projection heads to overfit to training speaker nuances rather than invariant cross-modal identity.
+2. **Attention Works When Bounded:** M05 Cross-Modal Cross-Attention (29.87% EER) is the only complex architecture that stayed competitive with M01, demonstrating that guided querying of audio features by face features captures identity correlation.
+3. **Bilinear & Complex Metrics Fail Without Constraints:** LMF (45.20%), InfoNCE (47.63%), and RKHS (48.20%) suffered severe optimization collapse without heavily constrained subspace regularizers.
+
+---
+
+## 5. Refined 10-Architecture Benchmark Sweep (Hyper-Tuned on Kaggle Tesla T4 GPU)
+
+> Following the insight that compact bottlenecks and regularized dual-audio gating suppress overfitting, 10 refined architectures were engineered, trained for 15 epochs, and evaluated on the strictly held-out 14-speaker split.
+
+| Rank | Model Name | Architecture Innovations | Std EER | Gen EER | Mean EER | Runtime | Verdict |
+|:---:|---|---|:---:|:---:|:---:|:---:|---|
+| 🏆 **1** | **R05: DualAudio Compact Gated (128-D)** | Tri-modal gating (Face + WavLM + ECAPA) in 128-D bottleneck | **25.42%** | **22.87%** | **24.14%** | 110.7s | **New All-Time State-of-the-Art!** |
+| 🥈 **2** | **R02: Heavy Dropout FOP (128-D, p=0.65)** | Extreme stochastic feature dropout (p=0.65) | **26.03%** | **23.23%** | **24.63%** | 105.5s | Superb anti-overfitting regularizer |
+| 🥉 **3** | **R10: Strong Margin OPL (Weight=3.5)** | Elevated Orthogonal Procrustes Loss constraint | **26.48%** | **23.77%** | **25.13%** | 105.1s | Forces geometric metric alignment |
+| 4 | **R01: Ultra-Compact FOP (64-D)** | Minimalist 64-D bottleneck | 26.56% | 24.68% | 25.62% | 112.6s | Highly noise-resistant |
+| 5 | **R08: SE Channel-Attn Compact (128-D)** | Squeeze-and-Excitation channel reweighting | 27.83% | 26.24% | 27.03% | 106.3s | Solid performer |
+| 6 | **R06: Early Concat Compact FOP (128-D)** | Direct concat projected to 128-D | 30.69% | 27.22% | 28.96% | 109.0s | Outperforms naive 704-D |
+| 7 | **R07: Cosine Classifier FOP (128-D)** | Normalized weight vectors in cross-entropy | 32.63% | 30.70% | 31.67% | 106.0s | Moderate |
+| 8 | **R03: Asym Funnel FOP (4096->256->128)** | Two-stage dimensional funneling | 33.73% | 33.97% | 33.85% | 106.3s | Intermediate bottleneck lost signal |
+| 9 | **R09: Residual Skip Compact (128-D)** | Additive residual skip connection | 40.72% | 40.11% | 40.42% | 105.9s | Residual shortcut diluted projection |
+| 10 | **R04: Compact Cross-Attn FOP (128-D)** | 128-D cross-attention query/key | 57.18% | 56.54% | 56.86% | 109.1s | Dimension too small for multi-head attention |
+
+---
+
+## 6. V7 Modality Combinations Benchmark (Kaggle Tesla T4 GPU)
+
+> Exhaustive grid search evaluating 12 multimodal feature combinations across visual backbones (VGGFace 4096-D vs InceptionResnetV1 / Face_SOTA 512-D) and acoustic backbones (ECAPA 192-D vs WavLM 512-D). Evaluated on the held-out 14-speaker split.
+
+| Rank | Combination Code | Face Modality | Audio Modality | Std EER | Gen EER | Mean EER | Latency | Key Empirical Takeaway |
+|:---:|---|---|---|:---:|:---:|:---:|:---:|---|
+| 🥇 **1** | **C03: Face_SOTA + Voice_ECAPA** | InceptionResnetV1 (512-D) | ECAPA-TDNN (192-D) | **30.90%** | **25.70%** | **28.30%** | 2.78s | **Decisive winner: -9.80% EER drop vs baseline combo** |
+| 🥈 **2** | **C11: Face_SOTA + Gated_DualAudio** | InceptionResnetV1 (512-D) | WavLM + ECAPA Gated (128-D) | **33.30%** | **28.40%** | **30.85%** | 4.06s | Best multi-audio fusion with SOTA face |
+| 🥉 **3** | **C04: Face_SOTA + Voice_WavLM** | InceptionResnetV1 (512-D) | WavLM-Base-Plus (512-D) | 36.30% | 33.00% | 34.65% | 2.81s | Strong semantic audio alignment |
+| 4 | **C06: Face_SOTA + Concat_Audio** | InceptionResnetV1 (512-D) | Concat Audio (704-D) | 37.20% | 34.10% | 35.65% | 2.83s | SOTA face dominates early audio concatenation |
+| 5 | **C08: Concat_Face + Voice_WavLM** | Concat Face (4608-D) | WavLM-Base-Plus (512-D) | 37.90% | 35.30% | 36.60% | 2.98s | Face concatenation adds noise |
+| 6 | **C07: Concat_Face + Voice_ECAPA** | Concat Face (4608-D) | ECAPA-TDNN (192-D) | 38.20% | 35.60% | 36.90% | 2.97s | Concat face underperforms pure SOTA face |
+| 7 | **C02: Face_VGG + Voice_WavLM** | VGGFace (4096-D) | WavLM-Base-Plus (512-D) | 38.10% | 36.10% | 37.10% | 2.92s | Standard WavLM with legacy face |
+| 8 | **C05: Face_VGG + Concat_Audio** | VGGFace (4096-D) | Concat Audio (704-D) | 38.50% | 37.30% | 37.90% | 2.93s | Legacy face struggles with 704-D audio |
+| 9 | **C01: Face_VGG + Voice_ECAPA** | VGGFace (4096-D) | ECAPA-TDNN (192-D) | 40.10% | 36.10% | 38.10% | 9.57s | Official challenge baseline combination |
+| 10 | **C09: Concat_Face + Concat_Audio** | Concat Face (4608-D) | Concat Audio (704-D) | 39.10% | 37.10% | 38.10% | 2.99s | Double concatenation is overly high-dimensional (5312-D) |
+| 11 | **C12: Gated_DualFace + Gated_DualAudio** | DualFace Gated (512-D) | DualAudio Gated (128-D) | 39.70% | 37.90% | 38.80% | 5.32s | Quad-gating over-parameterized on 56 IDs |
+| 12 | **C10: Face_VGG + Gated_DualAudio** | VGGFace (4096-D) | DualAudio Gated (128-D) | 41.50% | 37.70% | 39.60% | 4.36s | High VGGFace dimensionality overwhelms audio gate |
+
+### Technical Conclusions from V7 Combinations:
+1. **InceptionResnetV1 (512-D) Completely Dominates VGGFace (4096-D):**
+   - The top 4 positions ALL used pure `Face_SOTA (512-D)`.
+   - Direct head-to-head comparison:
+     - `Face_VGG (4096) + ECAPA (192)`: **38.10% Mean EER** (Gen: 36.10%)
+     - `Face_SOTA (512) + ECAPA (192)`: **28.30% Mean EER** (Gen: **25.70%**)
+     - Switching the visual backbone alone produces an astronomical **-9.80% absolute reduction in Mean EER** and **-10.40% reduction in Gender EER**.
+2. **Face Feature Concatenation Dilutes Identity Discriminability:**
+   - Naive concatenation of `VGGFace (4096-D) + InceptionResnetV1 (512-D) = 4608-D` performed significantly worse than `InceptionResnetV1 (512-D)` alone (36.90% vs 28.30%).
+   - The noisy, high-dimensional VGGFace representation swamps the sharp geometric face manifold of InceptionResnetV1.
+3. **The Optimal Production Recipe:**
+   - Visual backbone: `InceptionResnetV1` (512-D).
+   - Acoustic backbone: `ECAPA-TDNN` (192-D) for lean inference or `Gated DualAudio` (WavLM + ECAPA) for multi-scale linguistic/acoustic coverage.

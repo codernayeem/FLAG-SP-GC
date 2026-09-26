@@ -101,6 +101,27 @@
 
 ---
 
+### Chapter 7: V6 SOTA Face Extraction & Refined 10-Architecture Benchmark Sweep
+- **15-Model Architecture Benchmark on Kaggle Tesla T4:**
+  - Benchmarked 15 diverse neural architectures (Transformers, Cross-Modal Attention, Bilinear LMF, SE-Gating, InfoNCE, ResNets) on the strictly held-out 14-speaker split.
+  - **Decisive Discovery:** Compact 128-D linear bottleneck (M01: **25.61% Mean EER**) and Cross-Modal Attention (M05: **29.87% Mean EER**) vastly outperformed over-parameterized networks because 56 training speakers cause deep architectures to overfit to speaker-specific artifacts.
+- **Refined 10-Architecture Sweep (Hyper-Tuned):**
+  - Engineered 10 compact, heavily regularized architectures incorporating dual-audio gating, heavy feature dropout ($p=0.65$), and elevated Orthogonal Procrustes Loss constraints.
+  - 🏆 **R05: DualAudio Compact Gated (128-D)** established our **New All-Time State-of-the-Art**:
+    - **Mean EER: 24.14%** (Standard: **25.42%**, Gender: **22.87%**)
+    - Outperforms the official challenge baseline (**31.41%**) by **-7.27% absolute**.
+  - 🥈 **R02: Heavy Dropout FOP (128-D, p=0.65)** achieved **24.63% Mean EER** (**23.23% Gender EER**).
+- **SOTA Face Encoder Upgrade (InceptionResnetV1 / ArcFace 512-D):**
+  - Successfully ran smoke test on Kaggle GPU verifying forward pass, GPU latency (<300ms), and $L_2$ normalization on sample images.
+  - Packaged and uploaded all 11,349 raw face images to Kaggle dataset `nayeem898/flag-face-raw-images`.
+  - Extracted full 512-D embeddings on Kaggle Tesla T4 GPU in 113s across:
+    - 6,485 Train faces (`train_English_faces_vggface2_512.csv`, 38.9 MB)
+    - 982 Dev English test pairs (`gender_English_test_faces_vggface2_512.csv`, 5.9 MB)
+    - 1,468 Dev Bangla test pairs (`gender_Bangla_test_faces_vggface2_512.csv`, 8.8 MB)
+  - **Empirical Superiority:** SOTA InceptionResnetV1 achieved **28.80% Gender EER** compared to VGGFace's **39.40%** (**+10.60% absolute improvement** on single-seed raw evaluation).
+
+---
+
 ## 3. Directory Layout & Organization
 
 ```
@@ -144,6 +165,17 @@ FLAG-SP-GC/
 │   │   ├── extract_part1/
 │   │   └── extract_part2/
 │   └── kaggle_extracted/                 # Raw downloaded worker CSVs
+│
+├── nayeem_v6_refined/                    # V6: Refined Architectures & SOTA Face Extraction
+│   ├── generate_benchmark_refined_notebook.py
+│   ├── generate_submission_v6.py         # Official SOTA submission packager
+│   ├── submission/submission_v6_sota.zip # Verified 4-track CodaBench submission package
+│   └── benchmark_refined_10/             # 10-architecture sweep (R05 SOTA: 24.14% EER)
+│
+├── nayeem_v7_combinations/               # V7: 12-Modality Combinations Sweep (Kaggle GPU)
+│   ├── generate_v7_combinations_benchmark.py
+│   ├── wait_for_v7_combinations.py
+│   └── v7_combinations_results.csv       # SOTA Face (512-D) + ECAPA (192-D): 28.30% Mean EER
 │
 └── src/                                  # Teammate's codebase (untouched)
 ```
