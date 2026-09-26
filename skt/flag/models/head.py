@@ -42,6 +42,13 @@ class HeadConfig:
     weight_decay: float = 1e-2
     avg_last: int = 5
     seed: int = 0
+    # partial encoder fine-tuning: face input = VGG-Face pool5, fc6/fc7 trained (init: organiser
+    # weights) with a lower learning rate and an L2-SP pull towards the pretrained weights
+    face_finetune: bool = False
+    ft_lr: float = 1e-5
+    ft_l2sp: float = 1e-3
+    ft_dropout: float = 0.0
+    device: str = "auto"  # auto | cpu | cuda
     extra: dict = field(default_factory=dict, hash=False, compare=False)
 
 
@@ -75,11 +82,37 @@ class GradReverse(torch.autograd.Function):
         return -ctx.lam * g, None
 
 
+class FinetuneFaceTower(nn.Module):
+    """pool5 -> fc6/fc7 (VGG-Face, trainable) -> L2 -> fixed train standardisation -> Tower."""
+
+    def __init__(self, top: nn.Module, mean: torch.Tensor, std: torch.Tensor, cfg: HeadConfig):
+        super().__init__()
+        self.top = top
+        self.register_buffer("mean", mean)
+        self.register_buffer("std", std)
+        self.head = Tower(mean.numel(), cfg)
+        self.init = [p.detach().clone() for p in top.parameters()]
+        self.dropout = cfg.ft_dropout
+
+    def features(self, pool5):
+        z = F.normalize(self.top(pool5, dropout=self.dropout), dim=1)
+        return (z - self.mean) / self.std
+
+    def forward(self, pool5):
+        return self.head(self.features(pool5))
+
+    def l2sp(self) -> torch.Tensor:
+        return sum(
+            ((p - p0.to(p.device)) ** 2).sum()
+            for p, p0 in zip(self.top.parameters(), self.init, strict=False)
+        )
+
+
 class CrossModalHead(nn.Module):
-    def __init__(self, d_face: int, d_voice: int, n_class: int, cfg: HeadConfig):
+    def __init__(self, d_face: int, d_voice: int, n_class: int, cfg: HeadConfig, face_module=None):
         super().__init__()
         self.cfg = cfg
-        self.face = Tower(d_face, cfg)
+        self.face = face_module if face_module is not None else Tower(d_face, cfg)
         self.voice = Tower(d_voice, cfg)
         self.proxies = nn.Parameter(torch.randn(n_class, cfg.emb_dim) * 0.01)
         self.log_temp = nn.Parameter(
@@ -129,5 +162,9 @@ class CrossModalHead(nn.Module):
             )
             out["gadv"] = la
             total = total + cfg.w_gender_adv * la
+        if isinstance(self.face, FinetuneFaceTower) and cfg.ft_l2sp:
+            reg = self.face.l2sp()
+            out["l2sp"] = reg
+            total = total + cfg.ft_l2sp * reg
         out["total"] = total
         return out

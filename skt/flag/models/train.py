@@ -9,9 +9,31 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 import torch
+import torch.nn.functional as F
 
 from flag.models.bank import Standardiser
-from flag.models.head import CrossModalHead, HeadConfig
+from flag.models.head import CrossModalHead, FinetuneFaceTower, HeadConfig
+
+
+def resolve_device(cfg: HeadConfig) -> torch.device:
+    if cfg.device == "cuda" or (cfg.device == "auto" and torch.cuda.is_available()):
+        return torch.device("cuda")
+    return torch.device("cpu")
+
+
+def vggface_top():
+    """VGG-Face fc6/fc7 with the organiser weights (downloaded once into the feature root)."""
+    import urllib.request
+
+    from flag.features import cache
+    from flag.features.vggface import WEIGHTS_URL, load_vggface
+
+    path = cache.feature_root() / "_weights" / "vgg_face_weights.h5"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(WEIGHTS_URL, path)
+    _, top = load_vggface(str(path))
+    return top
 
 
 @dataclass
@@ -37,7 +59,12 @@ class TrainedHead:
         """Joint-space embeddings (L2-normalised) of already standardised inputs."""
         self.model.eval()
         tower = self._parts(modality)[1]
-        return tower(torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32))).numpy()
+        dev = next(self.model.parameters()).device
+        out = []
+        for i in range(0, len(x), 2048):
+            xb = torch.from_numpy(np.ascontiguousarray(x[i : i + 2048], dtype=np.float32))
+            out.append(tower(xb.to(dev)).cpu().numpy())
+        return np.concatenate(out) if out else np.zeros((0, self.cfg.emb_dim), np.float32)
 
     def embed(self, modality: str, sha1s) -> np.ndarray:
         uniq, inv = np.unique(np.asarray(sha1s), return_inverse=True)
@@ -69,15 +96,42 @@ def fit_head(train: pd.DataFrame, cfg: HeadConfig) -> TrainedHead:
     rng = np.random.default_rng(cfg.seed)
     torch.manual_seed(cfg.seed)
     train = train.reset_index(drop=True)
-    fs = Standardiser(list(cfg.face_encoders)).fit(train.face_sha1)
+    dev = resolve_device(cfg)
+    if cfg.face_finetune:
+        fs = Standardiser(["vggface_pool5"], passthrough=True).fit(train.face_sha1)
+    else:
+        fs = Standardiser(list(cfg.face_encoders)).fit(train.face_sha1)
     vs = Standardiser(list(cfg.voice_encoders)).fit(train.voice_sha1)
-    xf = torch.from_numpy(fs.transform(train.face_sha1))
-    xv = torch.from_numpy(vs.transform(train.voice_sha1))
-    labels = torch.from_numpy(pd.factorize(train.identity, sort=True)[0].astype(np.int64))
-    gender = torch.from_numpy((train.gender == "m").to_numpy().astype(np.int64))
+    xf = torch.from_numpy(fs.transform(train.face_sha1)).to(dev)
+    xv = torch.from_numpy(vs.transform(train.voice_sha1)).to(dev)
+    labels = torch.from_numpy(pd.factorize(train.identity, sort=True)[0].astype(np.int64)).to(dev)
+    gender = torch.from_numpy((train.gender == "m").to_numpy().astype(np.int64)).to(dev)
     n_class = int(labels.max()) + 1
-    model = CrossModalHead(xf.shape[1], xv.shape[1], n_class, cfg)
-    opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    face_module = None
+    if cfg.face_finetune:
+        top = vggface_top().to(dev).eval()
+        with torch.no_grad():  # train statistics of the initial (organiser) fc7, fixed afterwards
+            uniq = np.unique(train.face_sha1.to_numpy())
+            p5 = torch.from_numpy(fs.transform(uniq)).to(dev)
+            z = torch.cat(
+                [F.normalize(top(p5[i : i + 512]), dim=1) for i in range(0, len(p5), 512)]
+            )
+            mean, std = z.mean(0), z.std(0) + 1e-6
+        face_module = FinetuneFaceTower(top, mean, std, cfg)
+    model = CrossModalHead(xf.shape[1], xv.shape[1], n_class, cfg, face_module).to(dev)
+    if cfg.face_finetune:
+        enc_params = list(model.face.top.parameters())
+        enc_ids = {id(p) for p in enc_params}
+        rest = [p for p in model.parameters() if id(p) not in enc_ids]
+        opt = torch.optim.AdamW(
+            [
+                {"params": rest, "lr": cfg.lr},
+                {"params": enc_params, "lr": cfg.ft_lr, "weight_decay": 0.0},
+            ],
+            weight_decay=cfg.weight_decay,
+        )
+    else:
+        opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
     steps_per_epoch = max(1, len(train) // (cfg.P * cfg.K))
     total = steps_per_epoch * cfg.epochs
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -93,7 +147,7 @@ def fit_head(train: pd.DataFrame, cfg: HeadConfig) -> TrainedHead:
             x = x + cfg.noise_std * torch.randn_like(x)
         if cfg.block_dropout and len(blocks) > 2:
             for b in range(len(blocks) - 1):
-                drop = torch.from_numpy(rng.random(len(x)) < cfg.block_dropout)
+                drop = torch.from_numpy(rng.random(len(x)) < cfg.block_dropout).to(x.device)
                 x[drop, blocks[b] : blocks[b + 1]] = 0.0
         return x
 
@@ -128,6 +182,8 @@ def fit_head(train: pd.DataFrame, cfg: HeadConfig) -> TrainedHead:
         }
         model.load_state_dict(avg)
     model.eval()
+    if isinstance(model.face, FinetuneFaceTower):
+        model.face.init = []  # drop the pretrained copy (L2-SP anchor) from the trained model
     return TrainedHead(cfg, model, fs, vs)
 
 

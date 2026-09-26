@@ -55,14 +55,19 @@ def block(encoder: str, sha1s) -> np.ndarray:
 class Standardiser:
     """Per-block z-scoring with statistics from training files only; blocks concatenated."""
 
-    def __init__(self, encoders: list[str], l2_first: bool = True):
+    def __init__(self, encoders: list[str], l2_first: bool = True, passthrough: bool = False):
         self.encoders = list(encoders)
         self.l2_first = l2_first
+        self.raw = (
+            passthrough  # pass-through (e.g. VGG-Face pool5 for fine-tuning): no L2, no z-scoring
+        )
         self.stats: list[tuple[np.ndarray, np.ndarray]] = []
         self.dims: list[int] = []
 
     def _raw(self, enc: str, sha1s) -> np.ndarray:
         x = block(enc, sha1s).astype(np.float32)
+        if self.raw:
+            return x
         if self.l2_first and not enc.endswith(("_attr", "_quality")):
             x = x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-12)
         return x
@@ -70,6 +75,9 @@ class Standardiser:
     def fit(self, sha1s) -> Standardiser:
         uniq = pd.unique(np.asarray(sha1s))
         self.stats, self.dims = [], []
+        if self.raw:
+            self.dims = [self._raw(e, uniq[:1]).shape[1] for e in self.encoders]
+            return self
         for enc in self.encoders:
             x = self._raw(enc, uniq)
             self.stats.append((x.mean(0), x.std(0) + 1e-6))
@@ -77,6 +85,8 @@ class Standardiser:
         return self
 
     def transform(self, sha1s) -> np.ndarray:
+        if self.raw:
+            return np.concatenate([self._raw(e, sha1s) for e in self.encoders], axis=1)
         parts = [
             (self._raw(e, sha1s) - m) / s
             for e, (m, s) in zip(self.encoders, self.stats, strict=True)
