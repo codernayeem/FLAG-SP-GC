@@ -1,0 +1,19 @@
+# SKT-V5 standard lists (winner recipe): v4 + external identities (VoxCeleb2 / MAV-Celeb), VGGFace fc7 + face age/gender, WeSpeaker r293, linear maps with input dropout 0.9, shared AAM classifier, Tier A scoring
+face_encoders: [vggface_fc7, face_attr]
+voice_encoders: [wespeaker_r293]
+arch: linear
+p_in: 0.9
+emb_dim: 192
+cls_loss: aam
+aam_margin: 0.2
+cls_scale: 30.0
+w_mse: 0.5
+epochs: 20
+P: 64
+K: 4
+device: auto
+run:
+  external: true
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]
+  scoring: [neighbour_smoothing, cosine, as_norm_list_cohort, gender_mismatch_penalty]

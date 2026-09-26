@@ -30,3 +30,24 @@ Details per run: `docs/RESULTS.md`. Day logs: `docs/log/`. Rules and state: `CLA
 - **Team fusion** of SKT-V2 with Nayeem V3/V8 (different architectures, so fusion can help).
 - **External identities** (MAV-Celeb v1/v3) and **partial encoder fine-tuning** (VGGFace fc6/fc7, ECAPA head).
 - Not used for decisions: the teammate's estimated dev labels (`dev_estimated_ground_truth*`). They are built from our own submissions (circular: V3 estimated 19.5 vs real 31.1) and from face-voice cluster co-occurrence in the test lists (our Tier B).
+
+## Chapter 6: Dev estimator from our best result (2026-09-26)
+- `python -m flag.estimator estimate <zip>` / `calibrate` (skt/flag/estimator.py).
+- How it works:
+  - The labeller is p006 (dev 27.68). In each list, its top 50% of pairs are labelled "match" (dev lists are exactly 50% positive).
+  - A candidate's proxy EER is its EER against those labels.
+  - A per-cell linear map turns the proxy into real dev EER. It is fitted on 5 scored submissions (p003, p005, N-V1, N-V3, N-V8) plus p006 as the zero-proxy anchor.
+- There is no Tier B (each label is one pair's own score) and no manual labels. It is used only to choose what to submit.
+- Accuracy:
+  - Leave-one-out error, in EER points: ng_en 3.2, ng_bn 3.9, g_en 1.0, g_bn 2.6.
+  - Spearman between estimated and real overall: 0.80.
+- **Limit: it can never say a candidate beats p006.** It measures disagreement with p006, so p006 is its floor. Use it to rank systems that are far from p006 (e.g. a new single SKT-V5 against SKT-V3), and to catch broken or flipped zips. Do not use it to judge fusions that contain p006's parts (flagged `near_labeller`).
+- First estimates:
+
+  | Sub | Estimate | Note |
+  |---|---:|---|
+  | p004 | 28.88 | near labeller |
+  | p007 | 32.13 | SKT-V4 single; worse than local 28.34 suggested |
+  | p008 | 27.88 | near labeller; ≈ p006 |
+
+  The real EERs for p007 and p008 will add calibration points.

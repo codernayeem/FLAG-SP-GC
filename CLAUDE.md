@@ -62,6 +62,11 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
 ## Project state (updated 2026-09-26; keep this section current, details in docs/log/)
+- Dev estimator `flag.estimator`:
+  - Pseudo-labels come from p006: the top 50% of pairs in each list.
+  - The proxy is mapped to real dev EER per cell. Leave-one-out error is 1-4 points; Spearman 0.80.
+  - It cannot rank anything above p006 (p006 is its floor). Use it only for choosing what to submit and for sanity checks, never for hyperparameters.
+  - Add each new real CodaBench result to `KNOWN`.
 
 ### Built and merged (all stages P00 to P11 have code; 179 tests pass)
 | Stage | Module(s) | State |
