@@ -7,3 +7,5 @@ V6 (Buggy),DualAudio (Feature Collision),39.05%,37.49%,32.54%,30.73%,41.75%,44.9
 V8,DualAudio + SOTA Face (Clean GPU),31.10%,27.72%,23.21%,20.06%,34.22%,33.38%,-3.38%
 V9,Calibrated Multi-Arch Ensemble (9-Model S-Norm),Pending,23.02%,18.06%,17.92%,28.11%,28.00%,-
 V9 Super-Blend,Dual-SOTA Fusion (V3 + V9),28.62%,17.50%,15.28%,13.66%,20.77%,20.30%,-11.12%
+V10 Disentangled,Adversarial Subspace Ensemble,Pending,27.53%,24.21%,20.34%,32.99%,32.56%,-
+V10 Super-Blend,Tri-System SOTA Consensus,28.45%,17.17%,15.87%,13.23%,19.96%,19.62%,-11.28%

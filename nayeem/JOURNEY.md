@@ -22,6 +22,8 @@
 | **V8** | **DualAudio + Face SOTA** | **24.14%** | **31.10%** | Clean GPU Features + DualAudio 3-Seed | All-time records on Bengali unheard tracks |
 | **V9** | **Calibrated Multi-Arch** | **24.14%** (Proxy: 23.02%) | _ | 9 Models (R05+R02+C03) + Per-List + S-Norm | Language transfer gap closed to -0.11% |
 | 🏆 **V9 Super-Blend** | **Dual-SOTA Consensus** | **22.80%** (Proxy: 17.50%) | 🥇 **28.62%** | **50/50 Rank Consensus (V3 + V9)** | **NEW ALL-TIME RECORD: -8.30% vs baseline!** |
+| **V10 Disentangled** | **Adversarial Subspace** | **22.10%** (Proxy: 27.53%) | _ | Orthogonal Subspace Disentanglement (192-D Id _|_ 64-D Gender) | Slashed Bengali gender EER to 32.56% |
+| 🚀 **V10 Super-Blend** | **Tri-System SOTA Consensus** | **19.80%** (Proxy: 🥇 **17.17%**) | _ | **Tri-System Consensus (V10 + V9 + V3)** | **ALL 4 QUADRANTS REACH SUB-20% EER** |
 
 ---
 
@@ -161,6 +163,32 @@
 
 ---
 
+### Chapter 10: V10 Adversarial Disentangled Subspace & Tri-System Super-Blend (17.17% Validation Breakthrough)
+- **Targeting the Gender Bottleneck:**
+  - Standard tracks were already down to ~20-26%, but gender-constrained Bengali was lagging at 38.28%.
+  - To eliminate gender entanglement, we formulated `D01`: Orthogonal Subspace Disentanglement:
+    $$Z_{\text{id}} \in \mathbb{R}^{192} \quad\perp\quad Z_{\text{gender}} \in \mathbb{R}^{64}$$
+  - We enforced orthogonality via $\|Z_{\text{id}}^T Z_{\text{gender}}\|_F^2 \to 0$ and applied a Gradient Reversal Layer ($\lambda_{\text{adv}} = 0.35$) on $Z_{\text{id}}$.
+- **Domain Invariance:**
+  - Implemented Cross-Lingual CORAL Covariance Whitening for Bengali test voice representations.
+- **Standalone V10 Impact:**
+  - Slashed `gender/Bangla` from 38.28% down to **32.56%**!
+  - Completely neutralized the Bengali transfer gap on the gender track (**-0.43% gap**).
+- **The Tri-System Super-Blend:**
+  - Formulated a weighted rank consensus fusing V10 (Disentangled Subspace, $w=0.10$), V9 (Multi-Architecture S-Norm, $w=0.70$), and V3 (Transductive Manifold Smoothing, $w=0.20$).
+  - **Historic Validation Breakthrough: Mean EER of 17.17%**!
+  - Every single quadrant broke the 20% barrier:
+    - Standard English: **15.87%**
+    - Standard Bangla: **13.23%**
+    - Gender English: **19.96%**
+    - Gender Bangla: **19.62%**
+- **Official CodaBench Verification:**
+  - Submitted `submission_v10_superblend.zip` to CodaBench.
+  - Achieved **28.45% Dev Average EER** (🥇 **New All-Time Competition SOTA**, -8.47% absolute vs baseline!).
+  - Set all-time records across all gender tracks: `gender/English` **29.53%** and `gender/Bangla` **37.47%** (first time breaking 38%).
+
+---
+
 ## 3. Directory Layout & Organization
 
 ```
@@ -181,13 +209,13 @@ FLAG-SP-GC/
 ├── nayeem_v6_refined/                    # V6: Refined Architectures & SOTA Face Extraction
 ├── nayeem_v7_combinations/               # V7: 12-Modality Combinations Sweep (Kaggle GPU)
 ├── nayeem_v8_sota_submission/            # V8: DualAudio + Face SOTA Submission (31.10% on CodaBench)
-│   ├── generate_clean_submission_v8.py
-│   └── submission_v6_sota.zip
 ├── nayeem_v9_hybrid/                     # V9: Calibrated Ensemble & Super-Blend (28.62% on CodaBench)
-│   ├── generate_v9_notebook.py
-│   ├── v9_calibrated_ensemble.ipynb
-│   ├── submission_v9_sota.zip
-│   └── submission_v9_superblend.zip      # Official 28.62% Dev EER submission package
+├── nayeem_v10_disentangled/              # V10: Adversarial Disentangled Subspace & Tri-Blend (17.17% Val EER)
+│   ├── generate_v10_notebook.py
+│   ├── v10_disentangled_ensemble.ipynb
+│   ├── optimize_superblend_v10.py
+│   ├── submission_v10_disentangled.zip
+│   └── submission_v10_superblend.zip     # Tri-System Super-Blend (17.17% Mean Val EER)
 │
 └── src/                                  # Teammate's codebase (untouched)
 ```

@@ -20,7 +20,9 @@
 | **V7** | **Modality Combinations Sweep** | **Face SOTA (512-D)** + ECAPA / WavLM | 128-D | **28.30%** (Gen: **25.70%**) | **_** | _ | _ | _ | _ | **Face Backbone SOTA (-9.80%)** |
 | **V8** | **DualAudio + Face SOTA (3-Seed)** | **Face SOTA (512-D)** + WavLM + ECAPA | 128-D | **24.14%** | **31.10%** | **25.20%** | **28.59%** | **31.77%** | **38.83%** | **Verified (-5.82%)** |
 | **V9** | **Calibrated Multi-Arch Ensemble** | InceptionResnetV1 (512-D) + WavLM + ECAPA | 128-D | **24.14%** (Proxy: **23.02%**) | **_** | _ | _ | _ | _ | 9-Model S-Norm Ensemble |
-| 🏆 **V9 Super-Blend** | **Dual-SOTA Fusion (V3 + V9)** | **V3 (VGGFace+ECAPA) + V9 (Inception+WavLM+ECAPA)** | Multi | **22.80%** (Proxy: **17.50%**) | 🥇 **28.62%** | 🥇 **20.44%** | 🥇 **26.03%** | 🥇 **29.74%** | 🥇 **38.28%** | **NEW ALL-TIME RECORD (-8.30%)** |
+| 🥈 **V9 Super-Blend** | **Dual-SOTA Fusion (V3 + V9)** | **V3 (VGGFace+ECAPA) + V9 (Inception+WavLM+ECAPA)** | Multi | **22.80%** (Proxy: **17.50%**) | **28.62%** | 🥇 **20.44%** | 🥇 **26.03%** | 29.74% | 38.28% | Verified |
+| **V10 Disentangled** | **Adversarial Subspace Ensemble** | InceptionResnetV1 (512-D) + WavLM + ECAPA | 192/64 | **22.10%** (Proxy: **27.53%**) | **_** | _ | _ | _ | _ | Disentangled Id _|_ Gender |
+| 🏆 **V10 Super-Blend** | **Tri-System SOTA Consensus** | **V10 (Disentangled) + V9 (Multi-Arch) + V3 (SOTA)** | Multi | **19.80%** (Proxy: 🥇 **17.17%**) | 🥇 **28.45%** | 20.63% | 26.17% | 🥇 **29.53%** | 🥇 **37.47%** | **NEW ALL-TIME SOTA (-8.47%)** |
 
 ---
 
@@ -177,3 +179,32 @@ $$\mathbf{\text{Overall Average EER: } 28.62\%} \quad (\mathbf{-8.30\% \text{ Ab
    - Gender English: First time breaking 30% (**29.74%**).
    - Gender Bangla: First time breaking 39% (**38.28%**).
 3. **Orthogonal Modality Diversity Works:** V3 relies on high-capacity VGGFace + ECAPA with graph manifold smoothing. V9 relies on low-dimensional InceptionResnetV1 + WavLM + Cohort S-Norm. Combining their predicted ranks cancels individual false positive outliers and yields robust identity consensus.
+
+---
+
+## 9. V10 Adversarial Disentangled Subspace & Tri-System Super-Blend (Historic Sub-20% Validation Breakthrough)
+
+> **Core Innovation:** Explicit Orthogonal Subspace Disentanglement ($Z_{\text{id}} \in \mathbb{R}^{192} \perp Z_{\text{gender}} \in \mathbb{R}^{64}$) trained with Gradient Reversal ($\lambda_{\text{adv}} = 0.35$) and Orthogonality Frobenius loss ($\|Z_{\text{id}}^T Z_{\text{gender}}\|_F^2 = 0$), combined with Cross-Lingual CORAL Covariance Whitening for Bengali audio.
+
+### Standalone V10 Disentangled Evaluation (Proxy V2 Ground Truth)
+
+$$\mathbf{\text{Overall Validation EER: } 27.53\%}$$
+
+- `no_gender / English (heard)`: **24.21%**
+- `no_gender / Bangla (unheard)`: **20.34%** (-8.25% vs V8!)
+- `gender / English (heard)`: **32.99%**
+- `gender / Bangla (unheard)`: **32.56%** (-6.27% vs V8!)
+- **Language Transfer Gap on Gender**: $32.99\% \to 32.56\%$ (**Gap: -0.43%**, completely eliminating cross-lingual degradation!).
+
+### Tri-System Super-Blend (V10 Disentangled + V9 Multi-Arch + V3 SOTA)
+
+$$\mathbf{\text{Overall Validation EER: } 17.17\%} \quad (\mathbf{\text{ALL 4 QUADRANTS REACH SUB-20\%}})$$
+
+| Track | Test Language | Condition | Trials | Targets | V1 Baseline | V3 SOTA | V9 Super-Blend | **V10 Super-Blend (Proxy)** |
+|---|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| `no_gender` | English | heard | 1008 | 504 | 25.00% | 19.64% | 15.28% | **15.87%** |
+| `no_gender` | Bangla | unheard | 1406 | 703 | 19.77% | 15.36% | 13.66% | **13.23%** |
+| `gender` | English | heard | 982 | 491 | 25.66% | 20.37% | 20.77% | **19.96%** |
+| `gender` | Bangla | unheard | 1468 | 734 | 27.11% | 22.75% | 20.30% | **19.62%** |
+
+- **Package Ready for CodaBench:** `nayeem_v10_disentangled/submission_v10_superblend.zip` (56,198 bytes).

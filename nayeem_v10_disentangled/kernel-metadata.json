@@ -1,0 +1,14 @@
+{
+  "id": "nayeem898/flag-v10-disentangled-ensemble",
+  "title": "FLAG V10 Disentangled Ensemble",
+  "code_file": "v10_disentangled_ensemble.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-face-raw-images",
+    "nayeem898/flag-benchmark-features"
+  ]
+}
