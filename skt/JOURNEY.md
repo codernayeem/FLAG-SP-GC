@@ -51,3 +51,8 @@ Details per run: `docs/RESULTS.md`. Day logs: `docs/log/`. Rules and state: `CLA
   | p008 | 27.88 | near labeller; ≈ p006 |
 
   The real EERs for p007 and p008 will add calibration points.
+
+## Chapter 7: VoxCeleb2 test merged, SKT-V5 training (2026-09-26)
+- flag27-vox2test finished: 118 identities, 7,644 pairs, 0 Bengali clips. Merged into vggface_fc7, face_attr, face_quality, wespeaker_r293 plus `_external` (pool5 skipped). Uploaded as private datasets.
+- SKT-V5 (winner recipe: shared AAM or CE classifier, input dropout 0.9, fc7 + face_attr + r293) is training on Kaggle T4: kernels flag27-flag27-skt-v5-std (AAM and CE) and flag27-flag27-skt-v5-gen.
+- flag27-vox2dev (~6k identities) is still queued. It is the main lever from the research; V5 will be retrained once it lands.
