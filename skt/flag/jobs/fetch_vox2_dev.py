@@ -73,11 +73,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--frames", type=int, default=3)
     ap.add_argument("--max-ids", type=int, default=0, help="stop after this many identities")
     ap.add_argument("--hours", type=float, default=6.0, help="streaming time budget")
+    ap.add_argument("--skip-features", action="store_true", help="stream only (CPU session)")
+    ap.add_argument(
+        "--from-output", default="", help="attached output of a streaming run: extract features only"
+    )
     a = ap.parse_args(argv)
+    out = Path(os.environ.get("FLAG_OUT", "."))
+    if a.from_output:
+        return features_from_output(Path(a.from_output), out)
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "stream-unzip"], check=True)
     from stream_unzip import stream_unzip
 
-    out = Path(os.environ.get("FLAG_OUT", "."))
     # selected frames + audio are kept in the job output so a feature-stage failure only costs a
     # re-extraction, not hours of streaming (private kernel output; VoxCeleb2 is CC-BY-4.0)
     media, tmp = out / "vox2dev_media", WORK / "tmp"
@@ -172,8 +178,24 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps(report, indent=1), flush=True)
 
     shutil.rmtree(WORK, ignore_errors=True)
-    extract_features(ipath, out, report)
+    if not a.skip_features:
+        extract_features(ipath, out, report)
     return 0  # always succeed so the output (media, index) can be attached to a follow-up job
+
+
+def features_from_output(src: Path, out: Path) -> int:
+    """Re-point a streaming run's index at its attached media, then extract features."""
+    df = pd.read_parquet(src / "data" / "index_external.parquet")
+    for col in ("voice_path", "face_path"):
+        tail = df[col].str.split("vox2dev_media/", n=1).str[1]
+        df[col] = (src / "vox2dev_media").as_posix() + "/" + tail
+    (out / "data").mkdir(parents=True, exist_ok=True)
+    ipath = out / "data" / "index_external.parquet"
+    df.to_parquet(ipath, index=False)
+    report = json.loads((src / "reports" / "vox2_dev.json").read_text())
+    (out / "reports").mkdir(parents=True, exist_ok=True)
+    extract_features(ipath, out, report)
+    return 0
 
 
 def extract_features(ipath: Path, out: Path, report: dict) -> None:
