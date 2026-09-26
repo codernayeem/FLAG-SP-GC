@@ -16,8 +16,12 @@ from flag.models.head import CrossModalHead, FinetuneFaceTower, HeadConfig
 
 
 def resolve_device(cfg: HeadConfig) -> torch.device:
+    """CPU, or a GPU chosen by process id so parallel fold workers spread over all GPUs
+    (a fine-tuning worker needs ~4.7 GB: fc6 alone is 100M parameters plus Adam state)."""
     if cfg.device == "cuda" or (cfg.device == "auto" and torch.cuda.is_available()):
-        return torch.device("cuda")
+        import os
+
+        return torch.device(f"cuda:{os.getpid() % max(torch.cuda.device_count(), 1)}")
     return torch.device("cpu")
 
 
