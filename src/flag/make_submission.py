@@ -1,4 +1,4 @@
-"""Package a run's dev similarities as a CodaBench zip (SCORE_SIGN applied by flag.submit).
+"""Package a run's dev similarities as a CodaBench zip (the sign is applied inside flag.submit).
 
     python -m flag.make_submission --run runs/<run_dir> --out subs/<name>.zip [--ledger "hypothesis"]
 
