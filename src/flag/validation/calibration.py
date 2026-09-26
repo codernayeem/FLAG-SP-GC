@@ -15,9 +15,9 @@ from flag import ledger
 MIN_RESULTS = 8
 
 
-def local_vs_dev() -> tuple[int, float | None]:
+def local_vs_dev(path=None) -> tuple[int, float | None]:
     """(number of submissions with both numbers, Spearman rho of local vs dev overall)."""
-    df = ledger.load()
+    df = ledger.load(path) if path is not None else ledger.load()
     both = df.dropna(subset=["local_overall", "dev_overall"])
     if len(both) < MIN_RESULTS:
         return len(both), None

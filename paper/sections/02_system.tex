@@ -1,0 +1,64 @@
+\section{System}
+\label{sec:system}
+
+\textbf{Encoders.} All encoders are frozen. Table~\ref{tab:enc} lists the checkpoints. Every
+encoder and its training data is recorded in \texttt{docs/declarations.md} in the code release.
+No voice encoder whose training data is known to contain Bengali speech is used.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Frozen encoders. Rows with \TBD{} are implemented in the extraction jobs but not yet
+declared in \texttt{docs/declarations.md}; they enter the final system only once declared.}
+\label{tab:enc}
+\begin{tabular}{p{0.30\columnwidth}p{0.60\columnwidth}}
+\hline
+Encoder & Checkpoint; training data \\
+\hline
+VGGFace fc7 (4096-d) & organiser-provided features; VGG Face dataset (2.6k identities); weight file URL unverified \\
+ECAPA-TDNN (192-d) & organiser-provided features from \texttt{yangwang825/ecapa-tdnn-vox2} (commit \texttt{c605f57}); VoxCeleb2 dev \\
+ArcFace R50 & insightface \texttt{buffalo\_l/w600k\_r50}; \TBD{training data, declare} \\
+ArcFace R100 & insightface \texttt{antelopev2/glintr100}; \TBD{training data, declare} \\
+AdaFace IR-101 & \texttt{minchul/cvlface\_adaface\_ir101\_webface12m} (rev.\ \texttt{54f602a}); \TBD{training data, declare} \\
+Face gender/age & insightface \texttt{buffalo\_l/genderage}; \TBD{training data, declare} \\
+WeSpeaker ResNet293-LM, ResNet34-LM & \texttt{Wespeaker/wespeaker-voxceleb-resnet293-LM} and \texttt{-resnet34-LM} (ONNX); \TBD{training data, declare} \\
+ECAPA (SpeechBrain) & \texttt{speechbrain/spkrec-ecapa-voxceleb}, 192-d output and 6144-d pooled statistics; \TBD{training data, declare} \\
+WavLM-SV & \texttt{microsoft/wavlm-base-plus-sv}; \TBD{training data, declare} \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Face detection and alignment.} Faces arrive as loose $224\times224$ crops that include
+hair, shoulders and microphones. Each image is padded and upscaled $2\times$, SCRFD
+(\texttt{buffalo\_l det\_10g}) detects faces, and we keep the face with the best product of
+detection score, area and centrality. It is aligned to $112\times112$ with the standard
+five-point ArcFace template. If no face is found, a centred square covering 70\% of the image is
+resized instead. Detection quality and the gender/age head outputs are stored as side features.
+
+\textbf{Voice activity detection and windowing.} Audio is 16~kHz mono. Silero VAD keeps speech
+regions; if less than 1~s of speech remains we use the full clip. Clips of at most 6~s are
+embedded whole. Longer clips are cut into 3~s windows with a 1.5~s hop, and the clip embedding is
+the L2-normalised mean of the window embeddings.
+
+\textbf{Head and losses.} Each encoder output is L2-normalised and z-scored with statistics from
+training files only, and the blocks of one modality are concatenated. Two towers (MLP or linear)
+map faces and voices into a shared L2-normalised space. Training uses input dropout, dropout of
+whole encoder blocks, and batches of $P$ identities with $K$ pairs each. The loss is a weighted
+sum of a shared identity classifier over both modalities (cross-entropy or additive angular
+margin), an MSE term between paired face and voice embeddings, and optionally a symmetric InfoNCE
+term and a gender adversary. The weights of the last epochs are averaged.
+\TBD{final configuration: encoders, loss weights, epochs, number of seeds}
+
+\textbf{Scoring.} The score of a pair is the cosine similarity of its two embeddings, averaged
+over heads trained with different seeds. No step uses labels, identities or gender of dev or eval
+data. Steps that touch unlabelled test inputs:
+\begin{itemize}
+\setlength\itemsep{0pt}
+\item Face detection, alignment, VAD and embedding process each file on its own.
+\item Tier A (optional, off by default): per-list score normalisation and adaptive score
+normalisation with an unlabelled cohort of faces or voices from the same list.
+\TBD{state whether Tier A is on in the final system and what the organisers ruled}
+\item Gender-aware scoring: \TBD{describe once implemented; state which inputs it uses}.
+\item Score fusion: \TBD{describe once implemented}.
+\end{itemize}
+No step uses which faces and voices appear together in a trial list.

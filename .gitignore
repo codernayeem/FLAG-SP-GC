@@ -17,6 +17,13 @@
 *.h5
 *.onnx
 
+# ---- Paper build output ----
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.out
+/paper/*.pdf
+
 # ---- Kit (local copy of prompts) ----
 /flag2027_kit/
 
@@ -46,7 +53,6 @@ Thumbs.db
 *.tmp
 *.log
 wandb/
-
 # ---- Large temporary packaging archives (>100MB, hard limit by GitHub) ----
 *flag_all_faces.zip
 kaggle_dev_splits/
@@ -54,4 +60,7 @@ kaggle_dev_splits/
 # ---- Redundant duplicate dataset folders (primary preserved in nayeem/embeddings/) ----
 nayeem/kaggle_benchmark_dataset/
 nayeem_v6_refined/extract_face_embeddings_kaggle/output/
+
+# ---- Build artifacts ----
+src/flag/_build_sha.txt
 

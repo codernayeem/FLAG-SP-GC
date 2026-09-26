@@ -1,0 +1,14 @@
+# Regularised: input dropout 0.9, 15 epochs, weight decay 0.1, smaller hidden layer (fights memorisation)
+face_encoders: [vggface_fc7]
+voice_encoders: [wespeaker_r293]
+arch: mlp
+p_in: 0.9
+hidden: 256
+emb_dim: 128
+weight_decay: 0.1
+cls_loss: ce
+w_mse: 0.5
+epochs: 15
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]

@@ -16,10 +16,16 @@ from pathlib import Path
 
 # +1: submit similarity as is. -1: submit negated similarity (a distance-like score).
 # None until the day-1 CodaBench direction check is recorded in the ledger.
-SCORE_SIGN: int | None = None
+SCORE_SIGN: int | None = (
+    -1
+)  # day-1 check 2026-09-26: raw L2 distances 39.29, negated 60.71 (lower = same)
 
 # Models whose training data contains Bengali speech stay off until organisers allow them.
 ALLOW_BENGALI_PRETRAINED: bool = False
+
+# External identities (MAV-Celeb v1/v3, VoxCeleb2). Future work by user decision (2026-09-26):
+# enable only when the user explicitly asks, even if the organisers allow it.
+ALLOW_EXTERNAL_DATA: bool = False
 
 # Tier A: per-list normalisation, AS-norm with unlabelled cohorts, same-modality smoothing.
 TRANSDUCTIVE_TIER_A: bool = False
@@ -39,6 +45,15 @@ LIST_KEYS: tuple[tuple[str, str], ...] = tuple((t, lang) for t in TRACKS for lan
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA = REPO_ROOT / "Dataset"
+
+
+def runs_dir() -> Path:
+    """Where experiments write runs/ (overridable so Kaggle jobs write into /kaggle/working)."""
+    return Path(os.environ.get("FLAG_RUNS", REPO_ROOT / "runs"))
+
+
+def docs_dir() -> Path:
+    return Path(os.environ.get("FLAG_DOCS", REPO_ROOT / "docs"))
 
 
 def submission_filename(lang: str) -> str:

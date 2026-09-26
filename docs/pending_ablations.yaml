@@ -1,0 +1,22 @@
+# Pending progress-phase submissions, read by `python -m flag.ledger plan-day`.
+#
+# Schema: a YAML list; every entry has all six fields.
+#   name           unique short id, e.g. "A07-wavlm-voice"
+#   zip            path of the built zip, relative to the repo root (may not exist yet)
+#   hypothesis     the ONE change this submission tests, relative to the current best
+#   expected_gain  expected drop in dev overall EER, in EER points (positive = better)
+#   uncertainty    rough standard deviation of that gain, in EER points, > 0
+#   local_overall  local CV overall EER (percent) of this config; null = not evaluated yet
+#
+# plan-day orders entries by expected_gain / uncertainty, drops entries with null local_overall
+# (never submit un-evaluated configs) and zips already in the ledger, and caps the queue at
+# min(daily slots left, total left - 20) until 2026-11-05 UTC.
+#
+# Example (keep commented until real entries exist):
+# - name: A01-head-provided
+#   zip: subs/a01_head_provided.zip
+#   hypothesis: MLP head on provided features instead of FOP
+#   expected_gain: 2.0
+#   uncertainty: 1.5
+#   local_overall: 33.1
+[]

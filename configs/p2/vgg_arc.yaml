@@ -1,0 +1,11 @@
+# VGGFace fc7 + ArcFace r50 concatenated
+face_encoders: [vggface_fc7, arcface_r50]
+voice_encoders: [ecapa_provided]
+arch: mlp
+p_in: 0.8
+cls_loss: ce
+w_mse: 0.5
+epochs: 40
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]

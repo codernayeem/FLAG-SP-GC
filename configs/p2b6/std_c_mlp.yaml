@@ -1,0 +1,13 @@
+# Fusion batch: std side, MLP head (out-of-fold scores saved)
+face_encoders: [vggface_fc7]
+voice_encoders: [wespeaker_r293]
+arch: mlp
+p_in: 0.8
+cls_loss: ce
+w_mse: 0.5
+epochs: 40
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]
+  save_oof: true
+  scoring: [cosine, as_norm_train_cohort, gender_mismatch_penalty]

@@ -1,7 +1,8 @@
-"""Make-free task runner: `python -m flag.tasks <test|index|report|provided|baseline|lint>`."""
+"""Make-free task runner: `python -m flag.tasks <target>`, targets in TASKS and SEQUENCES."""
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 
@@ -13,6 +14,16 @@ TASKS = {
     "baseline": [sys.executable, "-m", "flag.baseline_fop"],
     "lint": [sys.executable, "-m", "ruff", "check", "src", "tests"],
     "validate": [sys.executable, "-m", "flag.validation"],
+    # Eval lists dir and frozen manifest from FLAG_EVAL_DIR / FLAG_PIPELINE.
+    "eval-submit": [
+        sys.executable,
+        "-m",
+        "flag.eval_phase",
+        "--eval-dir",
+        os.environ.get("FLAG_EVAL_DIR", "eval_set"),
+        "--pipeline",
+        os.environ.get("FLAG_PIPELINE", "frozen_manifest.json"),
+    ],
 }
 
 # Multi-step tasks run their steps in order and stop at the first failure.

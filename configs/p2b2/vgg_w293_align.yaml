@@ -1,0 +1,12 @@
+# No identity classifier: symmetric InfoNCE + MSE alignment only (cannot memorise ids through proxies)
+face_encoders: [vggface_fc7]
+voice_encoders: [wespeaker_r293]
+arch: mlp
+p_in: 0.8
+cls_loss: none
+w_mse: 1.0
+w_nce: 1.0
+epochs: 30
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]

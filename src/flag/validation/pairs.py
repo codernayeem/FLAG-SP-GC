@@ -114,6 +114,8 @@ def build_list(
                     (faces.identity != v.identity)
                     & ((faces.gender == v.gender) | (not same_gender_negatives))
                 ]
+                if ok.empty:  # e.g. the only identity of its gender in a small list
+                    continue
                 f = ok.iloc[rng.integers(len(ok))]
         used_faces.add(f.face_sha1)
         rows.append(

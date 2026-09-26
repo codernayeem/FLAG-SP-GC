@@ -1,0 +1,12 @@
+# Standard side: linear head, 256-d, MSE weight 1.0
+face_encoders: [vggface_fc7]
+voice_encoders: [wespeaker_r293]
+arch: linear
+p_in: 0.9
+emb_dim: 256
+cls_loss: ce
+w_mse: 1.0
+epochs: 30
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]

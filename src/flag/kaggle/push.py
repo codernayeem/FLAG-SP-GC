@@ -32,17 +32,20 @@ TEMPLATE = Path(__file__).with_name("launcher_template.py")
 JOBS_LOG = REPO_ROOT / "docs" / "kaggle_jobs.csv"
 
 
-def render_launcher(module: str, job_args: list[str], data: bool) -> str:
+def render_launcher(module: str, job_args: list[str], data: bool, resume: str = "") -> str:
     text = TEMPLATE.read_text()
     return (
         text.replace("__JOB_MODULE__", module)
         .replace("__JOB_ARGS__", json.dumps(job_args))
         .replace("__CODE_DATASET__", CODE_DATASET)
         .replace("__DATA_DATASET__", DATA_DATASET if data else "")
+        .replace("__RESUME_KERNEL__", resume.split("/")[-1])
     )
 
 
-def kernel_metadata(name: str, gpu: str, internet: bool, datasets: list[str]) -> dict:
+def kernel_metadata(
+    name: str, gpu: str, internet: bool, datasets: list[str], kernels: list[str] | None = None
+) -> dict:
     user = username()
     return {
         "id": f"{user}/{slug('flag27-' + name)}",
@@ -57,19 +60,39 @@ def kernel_metadata(name: str, gpu: str, internet: bool, datasets: list[str]) ->
         "machine_shape": ACCELERATORS[gpu],
         "dataset_sources": [d if "/" in d else f"{user}/{d}" for d in datasets],
         "competition_sources": [],
-        "kernel_sources": [],
+        "kernel_sources": [k if "/" in k else f"{user}/{k}" for k in (kernels or [])],
         "model_sources": [],
     }
 
 
 def push(
-    name, module, job_args, gpu="t4", internet=True, data=True, extra=(), dry_run=False
+    name,
+    module,
+    job_args,
+    gpu="t4",
+    internet=True,
+    data=True,
+    extra=(),
+    dry_run=False,
+    resume_from: str = "",
 ) -> str:
+    """resume_from: a previous kernel whose output is attached and exposed as $FLAG_RESUME.
+    Use a NEW kernel name when resuming, so the source kernel's output is not overwritten."""
     datasets = [CODE_DATASET] + ([DATA_DATASET] if data else []) + list(extra)
-    meta = kernel_metadata(name, gpu, internet, datasets)
+    kernels = []
+    if resume_from.startswith("dataset:"):  # errored kernels' outputs do not attach; use a dataset
+        resume_from = resume_from.removeprefix("dataset:")
+        datasets.append(resume_from)
+    elif resume_from:
+        kernels = [resume_from]
+    meta = kernel_metadata(name, gpu, internet, datasets, kernels)
+    if resume_from and resume_from.split("/")[-1] == meta["title"]:
+        raise ValueError(
+            "resume into a new kernel name; resuming into itself overwrites its output"
+        )
     folder = fresh_dir(STAGING / "kernels" / meta["title"])
     (folder / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
-    (folder / "launcher.py").write_text(render_launcher(module, list(job_args), data))
+    (folder / "launcher.py").write_text(render_launcher(module, list(job_args), data, resume_from))
     if not dry_run:
         print(kaggle("kernels", "push", "-p", str(folder)))
         new = not JOBS_LOG.exists()
@@ -95,10 +118,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-data", action="store_true")
     ap.add_argument("--datasets", default="", help="extra datasets, comma separated")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--resume-from", default="", help="previous kernel whose output to resume")
     a = ap.parse_args(argv)
     extra = [d for d in a.datasets.split(",") if d]
     ref = push(
-        a.name, a.module, job_args, a.gpu, not a.no_internet, not a.no_data, extra, a.dry_run
+        a.name,
+        a.module,
+        job_args,
+        a.gpu,
+        not a.no_internet,
+        not a.no_data,
+        extra,
+        a.dry_run,
+        a.resume_from,
     )
     print(f"kernel: {ref}")
     return 0

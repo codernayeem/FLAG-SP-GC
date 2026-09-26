@@ -1,0 +1,15 @@
+\section{Task and our angle}
+\label{sec:task}
+FLAG 2027 asks for one score per (face image, voice clip) pair that says how likely the two come
+from the same person~\cite{flag2027plan}. The training set covers 70 English-speaking identities
+with 6{,}485 positive pairs. Dev and eval identities are disjoint from training. Each set has four
+trial lists: English (heard) and Bangla (unheard), each once with standard negatives and once with
+negatives of the same gender as the positive. The metric is the mean of the four per-list EERs, so
+only the ranking within a list matters.
+
+With 70 identities, a model cannot learn a robust face-voice mapping from the official data alone.
+The best systems of the previous edition kept pretrained encoders frozen and trained small
+projections with strong input dropout~\cite{simic2025,xmalign2025}. We follow that recipe and put
+our effort into three things: stronger frozen encoders, local validation on held-out training
+identities, and scoring that is fully automatic and identical for every pair.
+\TBD{one sentence on what mattered most, taken from the ablation table}

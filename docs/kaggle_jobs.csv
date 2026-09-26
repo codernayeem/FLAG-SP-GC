@@ -1,2 +1,25 @@
 pushed_utc,kernel,module,args,gpu
 2026-09-25T20:11:42Z,shakhoyatshujon/flag27-smoke,flag.jobs.smoke,,t4
+2026-09-25T20:28:36Z,shakhoyatshujon/flag27-faces-test,flag.jobs.extract_faces,--limit 200,t4
+2026-09-25T20:28:41Z,shakhoyatshujon/flag27-voices-test,flag.jobs.extract_voices,--limit 60,t4
+2026-09-25T20:59:13Z,shakhoyatshujon/flag27-faces-test,flag.jobs.extract_faces,--limit 200,t4
+2026-09-25T20:59:21Z,shakhoyatshujon/flag27-voices-test,flag.jobs.extract_voices,--limit 120,t4
+2026-09-25T21:14:13Z,shakhoyatshujon/flag27-faces,flag.jobs.extract_faces,,t4
+2026-09-25T21:14:23Z,shakhoyatshujon/flag27-voices,flag.jobs.extract_voices,,t4
+2026-09-25T22:46:40Z,shakhoyatshujon/flag27-voices-r2,flag.jobs.extract_voices,,t4
+2026-09-25T22:58:14Z,shakhoyatshujon/flag27-voices-r3,flag.jobs.extract_voices,,t4
+2026-09-25T23:02:20Z,shakhoyatshujon/flag27-head-arcface,flag.jobs.run_head,--configs configs/head_arcface_ecapa.yaml configs/head_provided.yaml --jobs 4,cpu
+2026-09-25T23:07:23Z,shakhoyatshujon/flag27-head-arcface,flag.jobs.run_head,--configs configs/head_arcface_ecapa.yaml configs/head_provided.yaml --jobs 4,cpu
+2026-09-25T23:31:54Z,shakhoyatshujon/flag27-train-p2-b1,flag.jobs.run_head,--configs configs/p2/vgg.yaml configs/p2/vgg_arc.yaml configs/p2/vgg_attr.yaml configs/p2/arc_linear.yaml --jobs 4,cpu
+2026-09-26T00:18:32Z,shakhoyatshujon/flag27-voices-shift,flag.jobs.extract_voices,"--degrade --encoders wespeaker_r293,wespeaker_r34,ecapa_sb",t4
+2026-09-26T01:16:50Z,shakhoyatshujon/flag27-train-p2-b2a,flag.jobs.run_head,--configs configs/p2b2/vgg_w293.yaml configs/p2b2/vgg_w293_reg.yaml configs/p2b2/vgg_w293_linear.yaml --jobs 4,cpu
+2026-09-26T01:16:56Z,shakhoyatshujon/flag27-train-p2-b2b,flag.jobs.run_head,--configs configs/p2b2/vgg_w293_align.yaml configs/p2b2/vgg_w293_ecsb.yaml --jobs 4,cpu
+2026-09-26T02:11:36Z,shakhoyatshujon/flag27-train-p2-b3a,flag.jobs.run_head,--configs configs/p2b3/lin_adv.yaml configs/p2b3/align_same.yaml --jobs 4,cpu
+2026-09-26T02:11:42Z,shakhoyatshujon/flag27-train-p2-b3b,flag.jobs.run_head,--configs configs/p2b3/align_alt_adv.yaml configs/p2b3/lin_nce_alt.yaml --jobs 4,cpu
+2026-09-26T02:11:47Z,shakhoyatshujon/flag27-ablate-p2-b3c,flag.jobs.run_head,"--ablate configs/p2b2/vgg_w293_linear.yaml:remove_gender_direction,cosine,as_norm_train_cohort,gender_mismatch_penalty,per_gender_znorm --jobs 4",cpu
+2026-09-26T02:29:24Z,shakhoyatshujon/flag27-ablate-p2-b3d,flag.jobs.run_head,"--ablate configs/p2b2/vgg_w293_linear.yaml:cosine,as_norm_train_cohort,gender_mismatch_penalty configs/p2b2/vgg_w293_linear.yaml:remove_gender_direction:only_gender_lists=true,cosine,as_norm_train_cohort,gender_mismatch_penalty --jobs 4",cpu
+2026-09-26T02:37:49Z,shakhoyatshujon/flag27-train-p2-b4std,flag.jobs.run_head,--configs configs/p2b4/std_lin_p95.yaml configs/p2b4/std_lin_e20.yaml configs/p2b4/std_lin_d256.yaml --jobs 4,cpu
+2026-09-26T02:37:54Z,shakhoyatshujon/flag27-train-p2-b4gen,flag.jobs.run_head,--configs configs/p2b4/gen_lin_adv03.yaml configs/p2b4/gen_lin_adv1.yaml configs/p2b4/gen_align_adv.yaml --jobs 4,cpu
+2026-09-26T02:48:45Z,shakhoyatshujon/flag27-train-p2-b5,flag.jobs.run_head,--configs configs/p2b5/std_lin_scored.yaml configs/p2b5/gen_linadv_scored.yaml --jobs 4,cpu
+2026-09-26T06:02:55Z,shakhoyatshujon/flag27-train-p2-b6std,flag.jobs.run_head,--configs configs/p2b6/std_a_linear.yaml configs/p2b6/std_b_align.yaml configs/p2b6/std_c_mlp.yaml --jobs 4,cpu
+2026-09-26T06:03:01Z,shakhoyatshujon/flag27-train-p2-b6gen,flag.jobs.run_head,--configs configs/p2b6/gen_a_adv03.yaml configs/p2b6/gen_b_adv05.yaml configs/p2b6/gen_c_alignadv.yaml --jobs 4,cpu

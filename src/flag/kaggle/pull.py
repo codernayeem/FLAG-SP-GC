@@ -63,6 +63,16 @@ def pull(name: str, wait: bool = False, poll_s: int = 60) -> str:
             dst = REPO_ROOT / "features" / enc.name
             shutil.copytree(enc, dst, dirs_exist_ok=True)
             print(f"features/{enc.name} updated")
+    for sub in ("runs", "docs/sweeps", "docs/ablations"):
+        src = out / sub
+        if src.exists():
+            shutil.copytree(src, REPO_ROOT / sub, dirs_exist_ok=True)
+            print(f"{sub} merged")
+    from flag import results
+
+    added = results.merge_file(out / "docs" / "RESULTS.md") + results.sync()
+    if added:
+        print(f"docs/RESULTS.md: {added} rows added")
     log_quota(ref, state)
     print(f"outputs: {out}")
     return state

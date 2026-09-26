@@ -1,0 +1,11 @@
+# ArcFace r50 alone with a linear projection and lighter input dropout
+face_encoders: [arcface_r50]
+voice_encoders: [ecapa_provided]
+arch: linear
+p_in: 0.5
+cls_loss: ce
+w_mse: 0.5
+epochs: 40
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]

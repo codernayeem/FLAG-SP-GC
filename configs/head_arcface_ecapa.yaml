@@ -1,0 +1,10 @@
+# New face encoders (ArcFace r50 + AdaFace IR-101 + genderage/age) with the provided ECAPA voices.
+face_encoders: [arcface_r50, adaface_ir101, face_attr]
+voice_encoders: [ecapa_provided]
+arch: mlp
+p_in: 0.8
+cls_loss: ce
+w_mse: 0.5
+epochs: 40
+run:
+  final_seeds: [0, 1, 2]

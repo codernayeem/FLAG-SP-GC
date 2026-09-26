@@ -1,0 +1,11 @@
+# VGGFace fc7 + WeSpeaker r293 + SpeechBrain ECAPA voices
+face_encoders: [vggface_fc7]
+voice_encoders: [wespeaker_r293, ecapa_sb]
+arch: mlp
+p_in: 0.8
+cls_loss: ce
+w_mse: 0.5
+epochs: 40
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]
