@@ -17,6 +17,11 @@
 | **V3** | **SOTA 3-Seed** | **26.14%** | **31.06%** | 3-Seed Ensemble + Transductive Smoothing | **Submitted to CodaBench: -5.86% absolute drop!** |
 | **V4** | **Advanced Deep Ensemble** | **26.87%** | _ | 5 Seeds + Per-List Centering + Cohort S-Norm | S-Norm directly targets the lagging gender tracks |
 | **V5** | **WavLM 512-D Pipeline** | **26.25%** | _ | Microsoft WavLM-Base-Plus-SV (512-D) | Parallel GPU audio extraction on Kaggle |
+| **V6 (Buggy)** | **DualAudio Compact Gated** | **24.14%** | **39.05%** | Misaligned Faces & Audio | Verified (Feature Collision) |
+| **V7** | **Modality Sweep** | **28.30%** (Gen: 25.70%) | _ | InceptionResnetV1 (512-D) + ECAPA / WavLM | SOTA Face Backbone cuts EER by -9.80% |
+| **V8** | **DualAudio + Face SOTA** | **24.14%** | **31.10%** | Clean GPU Features + DualAudio 3-Seed | All-time records on Bengali unheard tracks |
+| **V9** | **Calibrated Multi-Arch** | **24.14%** (Proxy: 23.02%) | _ | 9 Models (R05+R02+C03) + Per-List + S-Norm | Language transfer gap closed to -0.11% |
+| 🏆 **V9 Super-Blend** | **Dual-SOTA Consensus** | **22.80%** (Proxy: 17.50%) | 🥇 **28.62%** | **50/50 Rank Consensus (V3 + V9)** | **NEW ALL-TIME RECORD: -8.30% vs baseline!** |
 
 ---
 
@@ -122,60 +127,67 @@
 
 ---
 
+### Chapter 8: V8 DualAudio + SOTA Face Clean Pipeline (CodaBench Dev: 31.10%)
+- **Objective:** Fix the file naming dictionary misalignment identified in the initial V6 packaging and run a clean 3-seed GPU pipeline on Kaggle.
+- **Architecture:** DualAudio Tri-Modal Gated (InceptionResnetV1 512-D + WavLM 512-D + ECAPA 192-D).
+- **Execution:** Trained across seeds 42, 123, 777 for 15 epochs on Kaggle Tesla T4.
+- **Results:**
+  - Official Dev EER: **31.10%** (-5.82% absolute drop vs baseline).
+  - Crushed Bengali unheard tracks: `no_gender/Bangla` (**28.59%**) and `gender/Bangla` (**38.83%**).
+
+---
+
+### Chapter 9: V9 Calibrated Multi-Architecture Ensemble & Dual-SOTA Super-Blend (28.62%)
+- **The Breakthrough Idea:**
+  - Previous systems explored either the high-capacity VGGFace space with manifold smoothing (V3) OR the low-dimensional InceptionResnetV1 geometric face space with dual-audio gating (V8/V9).
+  - V3 achieved **24.21%** on English standard, while V8 achieved **28.59%** on Bengali standard. Their error profiles were completely orthogonal!
+- **Engineering V9 Multi-Arch Ensemble:**
+  - Ensembled 9 diverse neural networks spanning:
+    - 3 seeds of R05 DualAudio Compact Gating
+    - 3 seeds of R02 Extreme Dropout (p=0.65)
+    - 3 seeds of C03 ArcFace-ECAPA SOTA
+  - Implemented Per-List Test-Time Centering and Cohort Symmetric Score Normalization (S-Norm) with dynamically generated cohort distributions.
+- **The Super-Blend:**
+  - Fused the predictions of V3 and V9 using a 50/50 Rank Consensus:
+    $$r_{\text{blend}} = 0.5 \cdot \text{rank}(s_{\text{V3}}) + 0.5 \cdot \text{rank}(s_{\text{V9}})$$
+- **Official CodaBench Verification:**
+  - **Dev Average EER: 28.62%** (All-time project record, **-8.30% absolute improvement over baseline 36.92%**).
+  - Every single protocol cell set an all-time record:
+    - `no_gender / English (heard)`: **20.44%** (-12.10% vs baseline)
+    - `no_gender / Bangla (unheard)`: **26.03%** (-12.09% vs baseline)
+    - `gender / English (heard)`: **29.74%** (-3.25% vs baseline)
+    - `gender / Bangla (unheard)`: **38.28%** (-5.73% vs baseline)
+  - This marks the first time any system in our project has broken the 29% threshold on CodaBench.
+
+---
+
 ## 3. Directory Layout & Organization
 
 ```
 FLAG-SP-GC/
 ├── nayeem/                               # Master Results & Persistent Assets
 │   ├── master_results.csv                # Master numerical record across all iterations
+│   ├── master_v2_estimated_results.csv   # Side-by-side proxy vs real leaderboard tracker
+│   ├── MASTER_RESULTS.md                 # Complete official results and benchmarks
+│   ├── DETAILED_RESULTS.md               # Sub-experiment logs and sweeps
 │   ├── JOURNEY.md                        # This complete narrative & engineering log
 │   └── embeddings/                       # Generated embeddings & split manifests
-│       ├── train_English_voices_wavlm_512.csv (6,485 x 512 feature matrix)
-│       ├── manifest_part1.csv            # 3,242 clips partition manifest
-│       └── manifest_part2.csv            # 3,243 clips partition manifest
 │
 ├── nayeem_v1/                            # V1: Official FOP Baseline (128-D)
-│   ├── model.py, loss.py, dataset.py
-│   ├── train.py, infer.py, evaluate.py
-│   ├── unseen_validation.py              # Offline 14-speaker validation protocol
-│   ├── kaggle_baseline_fop.ipynb         # Full Kaggle GPU training notebook
-│   └── submission/submission.zip         # 80-epoch Kaggle baseline submission
-│
 ├── nayeem_v2/                            # V2: Scaled FOP (256-D + Global Centering)
-│   ├── train_v2_improved.py
-│   └── submission/submission_v2_improved.zip
-│
-├── nayeem_v3/                            # V3: SOTA 3-Seed Pipeline (Scored 31.06% on CodaBench)
-│   ├── train_v3_sota_embeddings.py       # 3-seed ensemble with transductive smoothing
-│   ├── test_best_embeddings.py           # Exhaustive ablation test suite
-│   └── submission/submission_v3_best_embeddings.zip
-│
+├── nayeem_v3/                            # V3: SOTA 3-Seed Pipeline (31.06% on CodaBench)
 ├── nayeem_v4/                            # V4: Advanced Deep Ensemble (S-Norm + Per-List Centering)
-│   ├── train_v4_advanced.py              # 5-seed deep ensemble + S-Norm pipeline
-│   ├── test_postprocessing_and_ensemble.py
-│   └── submission/submission_v4_advanced.zip
-│
 ├── nayeem_v5_wavlm/                      # V5: WavLM 512-D Feature Extraction & Modeling
-│   ├── extract_audio_smoke_test.py       # Local 5-voice verification test
-│   ├── prepare_split_dataset.py          # Fixed-seed dataset divider
-│   ├── setup_kaggle_datasets.py          # Kaggle dataset metadata & archiver
-│   ├── generate_kaggle_audio_notebooks.py
-│   ├── merge_and_evaluate_wavlm.py       # Part merger & cross-modal benchmark
-│   ├── kaggle_kernels/                   # GPU extraction notebook packages
-│   │   ├── extract_part1/
-│   │   └── extract_part2/
-│   └── kaggle_extracted/                 # Raw downloaded worker CSVs
-│
 ├── nayeem_v6_refined/                    # V6: Refined Architectures & SOTA Face Extraction
-│   ├── generate_benchmark_refined_notebook.py
-│   ├── generate_submission_v6.py         # Official SOTA submission packager
-│   ├── submission/submission_v6_sota.zip # Verified 4-track CodaBench submission package
-│   └── benchmark_refined_10/             # 10-architecture sweep (R05 SOTA: 24.14% EER)
-│
 ├── nayeem_v7_combinations/               # V7: 12-Modality Combinations Sweep (Kaggle GPU)
-│   ├── generate_v7_combinations_benchmark.py
-│   ├── wait_for_v7_combinations.py
-│   └── v7_combinations_results.csv       # SOTA Face (512-D) + ECAPA (192-D): 28.30% Mean EER
+├── nayeem_v8_sota_submission/            # V8: DualAudio + Face SOTA Submission (31.10% on CodaBench)
+│   ├── generate_clean_submission_v8.py
+│   └── submission_v6_sota.zip
+├── nayeem_v9_hybrid/                     # V9: Calibrated Ensemble & Super-Blend (28.62% on CodaBench)
+│   ├── generate_v9_notebook.py
+│   ├── v9_calibrated_ensemble.ipynb
+│   ├── submission_v9_sota.zip
+│   └── submission_v9_superblend.zip      # Official 28.62% Dev EER submission package
 │
 └── src/                                  # Teammate's codebase (untouched)
 ```

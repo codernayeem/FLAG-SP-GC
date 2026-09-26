@@ -1,0 +1,14 @@
+{
+  "id": "nayeem898/flag-v9-calibrated-ensemble",
+  "title": "FLAG V9 Calibrated Ensemble",
+  "code_file": "v9_calibrated_ensemble.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-face-raw-images",
+    "nayeem898/flag-benchmark-features"
+  ]
+}

@@ -13,6 +13,10 @@
 4. [V4 Sub-Experiments: Test-Time Normalization & S-Norm](#4-v4-sub-experiments-test-time-normalization--s-norm)
 5. [V5 Sub-Experiments: Microsoft WavLM Audio Extraction & Modeling](#5-v5-sub-experiments-microsoft-wavlm-audio-extraction--modeling)
 6. [Comprehensive Cross-Experiment Summary Table](#6-comprehensive-cross-experiment-summary-table)
+7. [V6 Sub-Experiments: 15-Architecture Multimodal Benchmark](#7-v6-sub-experiments-15-architecture-multimodal-benchmark-on-kaggle-tesla-t4-gpu)
+8. [V7 Sub-Experiments: Modality Combinations Grid Benchmark](#8-v7-sub-experiments-modality-combinations-grid-benchmark)
+9. [V8 Sub-Experiments: DualAudio + SOTA Face Official Submission](#9-v8-sub-experiments-dualaudio--sota-face-official-submission)
+10. [V9 Sub-Experiments: Calibrated Ensemble & 28.62% Dev Super-Blend](#10-v9-sub-experiments-calibrated-ensemble--2862-dev-super-blend)
 
 ---
 
@@ -267,3 +271,43 @@ Trained 15 diverse multimodal fusion architectures on the strictly held-out 14-s
   11. `C12: Gated_DualFace (512) + Gated_DualAudio (128)`: 37.90% Gen EER, 38.80% Mean EER
   12. `C10: Face_VGG (4096) + Gated_DualAudio (128)`: 37.70% Gen EER, 39.60% Mean EER
 - **Decisive Conclusion:** Switching to InceptionResnetV1 (512-D) cuts EER by **-9.80% absolute** over VGGFace, and pure SOTA face beats concatenated face features.
+
+---
+
+## 9. V8 Sub-Experiments: DualAudio + SOTA Face Official Submission
+
+### Exp 9.0: Clean End-to-End Pipeline & CodaBench Evaluation
+- **Architecture:** DualAudio Gated (InceptionResnetV1 512-D + WavLM 512-D + ECAPA 192-D) trained with 3 seeds (42, 123, 777) for 15 epochs each on Kaggle Tesla T4 GPU.
+- **Submission Package:** `nayeem_v8_sota_submission/submission_v6_sota.zip`.
+- **Verified CodaBench Score:**
+  - **Overall Average EER: 31.10%** (-5.82% absolute vs baseline 36.92%)
+  - `no_gender / English (heard)`: **25.20%**
+  - `no_gender / Bangla (unheard)`: **28.59%** (All-time Bengali record at time of submission)
+  - `gender / English (heard)`: **31.77%**
+  - `gender / Bangla (unheard)`: **38.83%** (All-time Bengali gender record at time of submission)
+
+---
+
+## 10. V9 Sub-Experiments: Calibrated Ensemble & 28.62% Dev Super-Blend
+
+### Exp 10.0: Multi-Architecture Ensemble Formulation
+- Combined the three highest-performing, non-redundant architectures identified during the 15-model and refined sweeps:
+  1. `R05`: DualAudio Tri-Modal Gated (3 seeds: 42, 123, 777)
+  2. `R02`: Heavy Stochastic Feature Dropout ($p=0.65$, 3 seeds: 42, 123, 777)
+  3. `C03`: ArcFace-ECAPA SOTA Baseline (3 seeds: 42, 123, 777)
+- **Total Models:** 9 distinct neural networks.
+- **Normalization Pipeline:** Per-List Modality Centering followed by Cohort Symmetric Score Normalization (S-Norm) with dynamically calibrated cohort distributions.
+- **Proxy Unseen Validation:** Proxy EER: **23.02%**, eliminating the language transfer gap down to **-0.11%**.
+
+### Exp 10.1: Dual-SOTA Super-Blend (Consensus Fusion of V3 + V9)
+- **Concept:** V3 (VGGFace + ECAPA + Transductive Smoothing) and V9 (InceptionResnetV1 + DualAudio + S-Norm) represent completely orthogonal representations across both visual geometry and acoustic features.
+- **Fusion Technique:** 50/50 Rank consensus:
+  $$r_{\text{blend}} = 0.5 \cdot \text{rank}(s_{\text{V3}}) + 0.5 \cdot \text{rank}(s_{\text{V9}})$$
+- **Submission Package:** `nayeem_v9_hybrid/submission_v9_superblend.zip` (55,020 B).
+- **Official CodaBench Verification:**
+  - **Overall Average EER: 28.62%** (All-time record, **-8.30% absolute improvement over baseline 36.92%**).
+  - `no_gender / English (heard)`: **20.44%** (-12.10% vs baseline)
+  - `no_gender / Bangla (unheard)`: **26.03%** (-12.09% vs baseline)
+  - `gender / English (heard)`: **29.74%** (-3.25% vs baseline)
+  - `gender / Bangla (unheard)`: **38.28%** (-5.73% vs baseline)
+- **Transfer Gap:** Heard English vs Unheard Bangla gap narrowed to +5.59% (Standard) and +8.55% (Gender).
