@@ -1,0 +1,14 @@
+{
+  "id": "nayeem898/flag-v12-domain-adaptation",
+  "title": "FLAG V12 Domain Adaptation",
+  "code_file": "v12_domain_adaptation.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-face-raw-images",
+    "nayeem898/flag-benchmark-features"
+  ]
+}

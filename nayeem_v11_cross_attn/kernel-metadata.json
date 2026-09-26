@@ -1,0 +1,14 @@
+{
+  "id": "nayeem898/flag-v11-cross-attention-ensemble",
+  "title": "FLAG V11 Cross Attention Ensemble",
+  "code_file": "v11_cross_attention_ensemble.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-face-raw-images",
+    "nayeem898/flag-benchmark-features"
+  ]
+}
