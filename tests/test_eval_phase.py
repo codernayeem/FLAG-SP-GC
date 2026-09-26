@@ -5,7 +5,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
-
 from flag import config, ledger
 from flag.config import LIST_KEYS, submission_filename
 from flag.eval_phase import check, lists, manifest, pipeline

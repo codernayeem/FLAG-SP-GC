@@ -12,7 +12,7 @@ TASKS = {
     "report": [sys.executable, "-m", "flag.data.report"],
     "provided": [sys.executable, "-m", "flag.data.provided"],
     "baseline": [sys.executable, "-m", "flag.baseline_fop"],
-    "lint": [sys.executable, "-m", "ruff", "check", "src", "tests"],
+    "lint": [sys.executable, "-m", "ruff", "check", "skt", "tests"],
     "validate": [sys.executable, "-m", "flag.validation"],
     # Eval lists dir and frozen manifest from FLAG_EVAL_DIR / FLAG_PIPELINE.
     "eval-submit": [

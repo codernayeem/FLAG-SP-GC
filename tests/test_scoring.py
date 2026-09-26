@@ -5,7 +5,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-
 from flag import config
 from flag.features import cache
 from flag.models import bank

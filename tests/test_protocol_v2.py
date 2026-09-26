@@ -1,8 +1,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-from test_validation import _OracleSystem, _rows
-
 from flag.features import cache
 from flag.models import bank
 from flag.validation.evaluate import (
@@ -13,6 +11,7 @@ from flag.validation.evaluate import (
     seen_holdout,
 )
 from flag.validation.pairs import make_folds
+from test_validation import _OracleSystem, _rows
 
 
 class _Recorder(_OracleSystem):
@@ -122,3 +121,38 @@ def test_results_merge_file_adds_only_new_keys(tmp_path, monkeypatch):
     assert results.merge_file(other / "RESULTS.md") == 1
     text = (tmp_path / "local" / "RESULTS.md").read_text(encoding="utf-8")
     assert text.count("<!--key:k1-->") == 1 and "<!--key:k2-->" in text
+
+
+def test_split_external_holds_out_only_non_english_of_held_ids():
+    from flag.data.external_train import split_external
+
+    recs = []
+    for i in range(10):
+        for lang in ("English", "Urdu"):
+            for j in range(4):
+                recs.append({"split": "ext_mavv1", "identity": f"e{i}", "lang": lang, "row": j})
+    rows = pd.DataFrame(recs)
+    extra, unheard = split_external(rows, seed=0)
+    held = set(unheard.identity)
+    assert len(held) == 2
+    assert set(unheard.lang) == {"Urdu"}
+    assert not held & set(extra.identity)
+
+
+def test_external_rows_join_training_but_never_the_unheard_ids():
+    from flag.validation.evaluate import _run_fold
+
+    rows = _rows(n_ids=20, per_id=40)
+    ext = _rows(n_ids=6, per_id=20, seed=1).assign(
+        split="ext_mavv1", identity=lambda d: "x" + d.identity, row_id=lambda d: d.row_id + 10_000
+    )
+    ext["voice_sha1"] = "x" + ext.voice_sha1
+    ext["face_sha1"] = "x" + ext.face_sha1
+    unheard = ext[ext.identity.isin(["xid000", "xid001"])]
+    extra = ext[~ext.identity.isin(unheard.identity)]
+    sys_ = _Recorder()
+    sys_.ident = pd.concat([rows, ext]).set_index("row_id").identity
+    folds = make_folds(rows, n_folds=4)
+    _run_fold(sys_, pd.concat([rows, ext]), 0, folds[0], 0, unheard, 0.1, extra)
+    assert set(extra.identity) <= set(sys_.train.identity)
+    assert not set(unheard.identity) & set(sys_.train.identity)

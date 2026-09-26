@@ -58,8 +58,12 @@ def config_hash(cfg: HeadConfig, run_opts: dict) -> str:
     return hashlib.sha1(blob.encode()).hexdigest()[:8]
 
 
-def rows_with_ids() -> pd.DataFrame:
+def rows_with_ids(external: bool = False) -> pd.DataFrame:
     idx = load_index()
+    if external:
+        from flag.data.external_train import load_external_rows
+
+        idx = pd.concat([idx, load_external_rows()], ignore_index=True)
     return idx.assign(row_id=np.arange(len(idx)))
 
 
@@ -77,7 +81,7 @@ def make_system(cfg: HeadConfig, run_opts: dict):
 def dev_similarities(
     rows: pd.DataFrame, cfg: HeadConfig, seeds: list[int], pipeline=None
 ) -> pd.DataFrame:
-    train = rows[rows.split == "train"]
+    train = rows[(rows.split == "train") | rows.split.str.startswith("ext_")]
     heads = [fit_head(train, HeadConfig(**{**asdict(cfg), "seed": s})) for s in seeds]
     out = []
     for (track, lang), pairs in official_lists(rows).items():
@@ -115,13 +119,27 @@ def run(
 ) -> Path:
     cfg, run_opts = load_config(config_path)
     save_oof = save_oof or bool(run_opts.get("save_oof", False))
-    rows = rows_with_ids()
+    use_ext = bool(run_opts.get("external", False))
+    rows = rows_with_ids(external=use_ext)
+    extra = unheard = None
+    if use_ext:
+        from flag.data.external_train import split_external
+
+        extra, unheard = split_external(rows)
     fold_seeds = list(run_opts.get("fold_seeds", [fold_seed]))
     system, pipeline = make_system(cfg, run_opts)
     t0 = time.time()
     results = []  # folds of several fold seeds pooled: less split noise, tighter CI
     for fs in fold_seeds:
-        results += fold_results(system, rows, load_folds(fs), seed=fs, n_jobs=jobs)
+        results += fold_results(
+            system,
+            rows,
+            load_folds(fs),
+            seed=fs,
+            n_jobs=jobs,
+            unheard_rows=unheard,
+            extra_train=extra,
+        )
     cv = cv_table(results, seed=fold_seeds[0])
     cv_time = time.time() - t0
     h = config_hash(cfg, run_opts)
@@ -141,6 +159,7 @@ def run(
         "fold_seed": fold_seed,
         "fold_seeds": fold_seeds,
         "protocol": PROTOCOL,
+        "external": use_ext,
         "scoring": pipeline.label() if pipeline is not None else "cosine",
         "local": {
             c: None if pd.isna(pooled[c]) else round(float(pooled[c]), 3) for c in ALL_CONDITIONS

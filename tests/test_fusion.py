@@ -5,8 +5,6 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
-from test_validation import _rows
-
 from flag.fusion.__main__ import fuse_runs, resolve_norm
 from flag.fusion.core import fuse, normalise, rank01, zscore
 from flag.fusion.data import CVList, align_oof, subset
@@ -14,6 +12,7 @@ from flag.fusion.fit import fit_weights, nested_cv, simplex_grid
 from flag.fusion.select import apply_to_dev, fit_fusion
 from flag.validation.evaluate import cv_table, evaluate, fold_results, oof_frame
 from flag.validation.pairs import make_folds
+from test_validation import _rows
 
 CONDS = ("Std-En", "Gen-En")
 

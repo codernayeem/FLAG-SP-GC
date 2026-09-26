@@ -24,7 +24,7 @@ from flag.kaggle.common import (
 from flag.ledger import git_sha
 
 CODE_FILES = ["pyproject.toml", "requirements-kaggle.txt", "README.md"]
-CODE_DIRS = ["src", "configs"]
+CODE_DIRS = ["skt", "configs"]
 DATA_DIRS = ["dev_set", "train_set"]
 DATA_FILES = ["meta_file_train_set.csv"]
 
@@ -52,7 +52,7 @@ def stage_code() -> Path:
 def sync_code() -> str:
     folder = stage_code()
     sha = git_sha()
-    (folder / "src" / "flag" / "_build_sha.txt").write_text(sha)
+    (folder / "skt" / "flag" / "_build_sha.txt").write_text(sha)
     return publish_folder(folder, CODE_DATASET, "flag27 code", f"code at {sha}")
 
 

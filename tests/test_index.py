@@ -1,5 +1,4 @@
 import pytest
-
 from flag.config import get_paths
 from flag.data.index import build_index, files_table, parse_dev_line, parse_train_line
 

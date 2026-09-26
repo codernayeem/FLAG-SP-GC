@@ -3,7 +3,6 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
-
 from flag import compose
 from flag.validation.evaluate import ALL_CONDITIONS
 
@@ -69,3 +68,34 @@ def test_make_system_uses_pipeline_when_configured():
     assert isinstance(sys_plain, HeadSystem) and pipe is None
     sys_pipe, pipe = make_system(HeadConfig(), {"scoring": ["cosine", "as_norm_train_cohort"]})
     assert isinstance(sys_pipe, PipelineSystem) and "as_norm_train_cohort" in pipe.label()
+
+
+def test_team_fusion_rank_average_is_monotone_invariant_and_per_list(monkeypatch):
+    from flag import config
+    from flag.config import LIST_KEYS
+    from flag.team_fusion import fuse
+
+    monkeypatch.setattr(config, "TRANSDUCTIVE_TIER_A", True)
+    rng = np.random.default_rng(0)
+    ids = [f"p{i}" for i in range(50)]
+    a = {k: pd.Series(rng.normal(size=50), index=ids) for k in LIST_KEYS}
+    b = {k: np.exp(s) * 3 for k, s in a.items()}  # monotone transform of a
+    fused = fuse([a, b], [1, 1], "rank")
+    for k in LIST_KEYS:
+        assert (np.argsort(fused[k].to_numpy()) == np.argsort(a[k].to_numpy())).all()
+    monkeypatch.setattr(config, "TRANSDUCTIVE_TIER_A", False)
+    with pytest.raises(PermissionError):
+        fuse([a, b], [1, 1], "rank")
+
+
+def test_read_similarities_inverts_the_submission_sign(tmp_path):
+    from flag.config import LIST_KEYS
+    from flag.submit import read_similarities, write_zip
+
+    ids = ["x", "y", "z"]
+    sims = {k: pd.Series([0.9, 0.1, 0.5], index=ids) for k in LIST_KEYS}
+    order = {k: ids for k in LIST_KEYS}
+    z = write_zip(sims, tmp_path / "s.zip", order, sign=-1)
+    back = read_similarities(z, sign=-1)
+    for k in LIST_KEYS:
+        np.testing.assert_allclose(back[k].to_numpy(), [0.9, 0.1, 0.5], atol=1e-6)

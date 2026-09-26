@@ -39,14 +39,14 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - No manual labelling or manual inspection-driven decisions on dev/eval samples. Everything touching dev/eval inputs must be fully automatic and identical for every pair.
 - Never link dataset subjects to external identity sources. Do not run celebrity recognition, reverse image search, name lookup, or anything that maps a face/voice to a real-world identity.
 - Do not redistribute raw data or features publicly. Kaggle datasets holding them stay PRIVATE.
-- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled cohorts, within-modality neighbour smoothing): default False until the organisers answer; code must support both settings.
+- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled cohorts, within-modality neighbour smoothing): **True since 2026-09-26 by USER DECISION** (the teammate's V3 submission, 31.06 dev, already uses same-modality kNN smoothing). Always keep a no-Tier-A backup system for the eval phase (eval plan E3) in case the organisers object. Code must support both settings.
 - `TRANSDUCTIVE_TIER_B` (anything that uses the pair-list co-occurrence structure, e.g. cluster-to-cluster assignment from which faces and voices appear together in trials): FORBIDDEN. Do not implement it. If you notice a change that would make scores depend on which other pairs are in the list beyond Tier A, stop and flag it.
 - Never use dev CodaBench feedback to tune more than a handful of high-level switches. Hyperparameters are chosen on local CV.
-- `ALLOW_EXTERNAL_DATA = False` (config). USER DECISION 2026-09-26: external datasets (P05: MAV-Celeb v1/v3, VoxCeleb) are FUTURE WORK. Never download, train on, or evaluate with them unless the user explicitly asks in the conversation, even if the organisers allow it. The code stays as is, gated.
+- `ALLOW_EXTERNAL_DATA = True` since 2026-09-26 by USER DECISION ("do whatever it takes", then "use it now"): MAV-Celeb v1 (English-Urdu) and v3 (English-German) from the organisers' own Drive, train splits only (their test labels are hidden). VoxCeleb stays out unless the user asks. Every external source goes into docs/declarations.md; keep one system trained without external data as a fallback.
 - The evaluation plan PDF (5 pages, read in full on 2026-09-26) does NOT answer any of the three email questions (Bengali-pretrained encoders, label-free use of test inputs, external data). Its only system rule is "A pretrained encoder for faces or voices is allowed", plus the mandatory 2-page description and working code link. The email is still needed.
 
 ## Engineering invariants
-- Python package `flag/` (src layout), configs in `configs/*.yaml`, experiments are `python -m flag.run <config>`.
+- Python package `flag/` lives in `skt/flag/` (team layout: `skt/` = Shakhoyat, `nayeem*/` = Nayeem; pyproject `where = ["skt"]`), configs in `configs/*.yaml`, experiments are `python -m flag.run <config>`.
 - Features are cached as float16 `.npy` + a parquet index, one row per unique file content (sha1, representative path, emb_row), one folder per encoder: `features/<encoder_name>/{index.parquet,emb.npy,meta.json}` (voice encoders also `windows.npy` + `windows.parquet`). meta.json records checkpoint id, preprocessing, date, code git sha. Look up by sha1 (`flag.features.cache.lookup`, `flag.models.bank.block`).
 - Every experiment writes `runs/<timestamp>_<confighash>/` with config, git sha, local CV table (4 EERs + overall + bootstrap 95% CI), and dev predictions.
 - Seeds fixed; deterministic where possible.
@@ -121,7 +121,7 @@ Lessons:
 - Outputs of an ERRORED kernel are not attached as kernel sources; resume from a dataset instead (`flag.kaggle.sync resume`, `push --resume-from dataset:<name>`). Still open: the dataset resume reported `resumed: 0` (parts not found); investigate before relying on it.
 
 ### Decisions made along the way
-- src layout `src/flag/`; `python -m flag.tasks <target>` mirrors every Makefile target (no make on this Windows box).
+- package folder `skt/flag/` (was `src/flag/`, renamed 2026-09-26 to match the team layout); `python -m flag.tasks <target>` mirrors every Makefile target (no make on this Windows box).
 - Duplicate check on provided voice features uses cosine >= 0.99, not exact equality (jitter above).
 - Local trial lists: positives are the original same-segment (face, voice) rows; voices pooled to a 0.82 unique ratio; positive rate 0.5 (true dev rate unknown).
 - Fusion CLI default normalises with fixed statistics from local CV; per-list z-score/rank are Tier A and refuse while the switch is off.

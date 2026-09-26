@@ -25,10 +25,12 @@ ALLOW_BENGALI_PRETRAINED: bool = False
 
 # External identities (MAV-Celeb v1/v3, VoxCeleb2). Future work by user decision (2026-09-26):
 # enable only when the user explicitly asks, even if the organisers allow it.
-ALLOW_EXTERNAL_DATA: bool = False
+ALLOW_EXTERNAL_DATA: bool = True  # user decision 2026-09-26: use MAV-Celeb v1/v3 now
 
 # Tier A: per-list normalisation, AS-norm with unlabelled cohorts, same-modality smoothing.
-TRANSDUCTIVE_TIER_A: bool = False
+TRANSDUCTIVE_TIER_A: bool = (
+    True  # user decision 2026-09-26 (teammate V3 already uses it); keep a no-Tier-A backup
+)
 
 # Tier B: anything using pair-list co-occurrence structure. FORBIDDEN, never enable.
 TRANSDUCTIVE_TIER_B: bool = False

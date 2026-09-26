@@ -30,7 +30,7 @@ subprocess.run(
     check=True,
 )
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "-e", code], check=True)
-sys.path.insert(0, f"{code}/src")
+sys.path.insert(0, f"{code}/skt")
 
 if "__DATA_DATASET__":
     os.environ["FLAG_DATA"] = find_input("__DATA_DATASET__")

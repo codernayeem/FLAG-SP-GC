@@ -27,7 +27,7 @@ def link_features(out: Path) -> list[str]:
     found = []
     for meta in Path("/kaggle/input").rglob("meta.json"):
         d = meta.parent
-        if not (d / "emb.npy").exists():
+        if not (d / "emb.npy").exists() and not (d / "index_external.parquet").exists():
             continue
         enc = json.loads(meta.read_text()).get("encoder", d.name)
         dst = root / enc
@@ -65,6 +65,10 @@ def main(argv: list[str] | None = None) -> int:
     save_folds(paths.work / "folds.json", index[index.split == "train"])
 
     code_root = Path(__file__).resolve().parents[3]
+    if any("face_finetune: true" in (code_root / c).read_text() for c in a.configs):
+        from flag.models.train import vggface_top
+
+        vggface_top()  # download the VGG-Face weights once, before parallel fold workers start
     from flag.run import run
 
     for cfg in a.configs:
