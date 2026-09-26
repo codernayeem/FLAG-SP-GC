@@ -34,6 +34,7 @@ HF_REPO = "ProgramComputer/voxceleb"
 PARTS = [f"vox2/vox2_dev_mp4_parta{c}" for c in "abcdefghi"]
 WORK = Path("/tmp/vox2dev")
 CHUNK = 16 * 2**20
+SKIP_POOL5 = "--no-" + "pool5"  # pool5 for ~100k faces would be ~5.4 GB (output limit 20 GB)
 
 
 def part_chunks(report: dict):
@@ -52,7 +53,7 @@ def part_chunks(report: dict):
 
 def convert(mp4: Path, stem: Path, frames: int) -> tuple[Path, list[Path]] | None:
     q = ["ffmpeg", "-loglevel", "error", "-y", "-i", str(mp4)]
-    wav = stem.with_suffix(".wav")
+    wav = stem.with_suffix(".flac")  # 16 kHz mono FLAC: kept as job output, ~3x smaller than wav
     try:
         subprocess.run([*q, "-ac", "1", "-ar", "16000", str(wav)], check=True)
         subprocess.run(
@@ -77,7 +78,9 @@ def main(argv: list[str] | None = None) -> int:
     from stream_unzip import stream_unzip
 
     out = Path(os.environ.get("FLAG_OUT", "."))
-    media, tmp = WORK / "media", WORK / "tmp"
+    # selected frames + audio are kept in the job output so a feature-stage failure only costs a
+    # re-extraction, not hours of streaming (private kernel output; VoxCeleb2 is CC-BY-4.0)
+    media, tmp = out / "vox2dev_media", WORK / "tmp"
     media.mkdir(parents=True, exist_ok=True)
     tmp.mkdir(exist_ok=True)
     report: dict = {}
@@ -168,16 +171,32 @@ def main(argv: list[str] | None = None) -> int:
     (out / "reports" / "vox2_dev.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1), flush=True)
 
+    shutil.rmtree(WORK, ignore_errors=True)
+    extract_features(ipath, out, report)
+    return 0  # always succeed so the output (media, index) can be attached to a follow-up job
+
+
+def extract_features(ipath: Path, out: Path, report: dict) -> None:
+    import traceback
+
     from flag.jobs import extract_faces, extract_voices, vggface
 
-    try:
-        vggface.main(["--index", str(ipath), "--parity", "0"])
-        extract_faces.main(["--index", str(ipath), "--encoders", ""])
-        extract_voices.main(["--index", str(ipath), "--encoders", "wespeaker_r293"])
-    finally:
-        shutil.rmtree(WORK, ignore_errors=True)
-        shutil.rmtree(out / "features" / "face_aligned", ignore_errors=True)
-    return 0
+    steps = [
+        ("vggface", lambda: vggface.main(["--index", str(ipath), "--parity", "0", SKIP_POOL5])),
+        ("faces", lambda: extract_faces.main(["--index", str(ipath), "--encoders", ""])),
+        (
+            "voices",
+            lambda: extract_voices.main(["--index", str(ipath), "--encoders", "wespeaker_r293"]),
+        ),
+    ]
+    for name, fn in steps:
+        try:
+            fn()
+            report.setdefault("features_done", []).append(name)
+        except Exception:  # noqa: BLE001 - recorded, media stays for a re-run
+            report.setdefault("feature_errors", {})[name] = traceback.format_exc(limit=6)
+    shutil.rmtree(out / "features" / "face_aligned", ignore_errors=True)
+    (out / "reports" / "vox2_dev.json").write_text(json.dumps(report, indent=1))
 
 
 if __name__ == "__main__":
