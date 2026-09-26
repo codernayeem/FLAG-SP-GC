@@ -1,0 +1,12 @@
+# Linear projections (lowest capacity), input dropout 0.9, the FAME 2026 winner's head shape
+face_encoders: [vggface_fc7]
+voice_encoders: [wespeaker_r293]
+arch: linear
+p_in: 0.9
+emb_dim: 192
+cls_loss: ce
+w_mse: 0.5
+epochs: 30
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]
