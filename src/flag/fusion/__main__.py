@@ -68,6 +68,7 @@ def fuse_runs(
     n_boot: int = 500,
     seed: int = 0,
     tier_a: bool = TRANSDUCTIVE_TIER_A,
+    track: str = "all",
 ) -> dict:
     run_dirs = [Path(d) for d in run_dirs]
     names = [d.name for d in run_dirs]
@@ -75,6 +76,14 @@ def fuse_runs(
         raise SystemExit(f"run directory names must be unique: {names}")
     norm = resolve_norm(norm, tier_a)
     lists = align_oof({d.name: load_oof(d, rerun_missing, jobs) for d in run_dirs})
+    # Std-Seen measures memorisation; never fit weights on it. --track restricts fitting to one
+    # track's lists so a per-track system (flag.compose) gets weights tuned for its own lists.
+    lists = [tl for tl in lists if tl.condition != "Std-Seen"]
+    if track != "all":
+        prefix = {"std": "Std-", "gen": "Gen-"}[track]
+        lists = [tl for tl in lists if tl.condition.startswith(prefix)]
+    if not lists:
+        raise SystemExit(f"no local-CV lists left for track {track!r}")
     groups = fit_fusion(
         lists, names, norm, per_condition, methods=methods, seed=seed, n_boot=n_boot
     )
@@ -96,8 +105,41 @@ def fuse_runs(
         "groups": groups,
         "accepted": all(g["acceptance"]["accepted"] for g in groups.values()),
     }
+    report["track"] = track
     (out / "fusion.json").write_text(json.dumps(report, indent=1))
+    write_compose_inputs(out, run_dirs, groups, track)
     return report
+
+
+def write_compose_inputs(out: Path, run_dirs: list[Path], groups: dict, track: str) -> None:
+    """summary.json + cv.csv (pooled nested-CV EER per condition) so flag.compose and
+    flag.results can use a fused system like any run. No bootstrap CI for fused systems."""
+    import numpy as np
+
+    from flag.validation.evaluate import ALL_CONDITIONS, overall_score
+
+    src = run_dirs[0] / "summary.json"
+    first = json.loads(src.read_text()) if src.exists() else {}
+    nested = {}
+    for g in groups.values():
+        nested.update({k: v for k, v in g["cv"]["selected_nested"].items() if k != "overall"})
+    row = {"fold": "pooled", **{c: nested.get(c, np.nan) for c in ALL_CONDITIONS}}
+    cv = pd.DataFrame([row, {"fold": "ci_low"}, {"fold": "ci_high"}])
+    cv["overall"] = cv.apply(overall_score, axis=1)
+    cv.to_csv(out / "cv.csv", index=False)
+    pooled = cv.set_index("fold").loc["pooled"]
+    summary = {
+        "config": f"fusion[{track}] " + " + ".join(d.name for d in run_dirs),
+        "kind": "fusion",
+        "fold_seeds": first.get("fold_seeds"),
+        "protocol": first.get("protocol"),
+        "local": {
+            c: None if pd.isna(pooled[c]) else round(float(pooled[c]), 3) for c in ALL_CONDITIONS
+        },
+        "local_overall": round(float(pooled["overall"]), 3),
+        "git_sha": git_sha(),
+    }
+    (out / "summary.json").write_text(json.dumps(summary, indent=1))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -111,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--jobs", type=int, default=5)
     ap.add_argument("--n-boot", type=int, default=500)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--track", choices=("all", "std", "gen"), default="all")
     a = ap.parse_args(argv)
     rep = fuse_runs(
         a.runs,
@@ -122,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         a.jobs,
         a.n_boot,
         a.seed,
+        track=a.track,
     )
     for key, g in rep["groups"].items():
         acc = g["acceptance"]
