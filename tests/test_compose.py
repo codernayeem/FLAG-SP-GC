@@ -57,3 +57,15 @@ def test_compose_dev_requires_both_tracks():
     )
     with pytest.raises(ValueError):
         compose.compose_dev(only_std, only_std)
+
+
+def test_make_system_uses_pipeline_when_configured():
+    from flag.models.head import HeadConfig
+    from flag.models.train import HeadSystem
+    from flag.run import make_system
+    from flag.scoring.pipeline import PipelineSystem
+
+    sys_plain, pipe = make_system(HeadConfig(), {})
+    assert isinstance(sys_plain, HeadSystem) and pipe is None
+    sys_pipe, pipe = make_system(HeadConfig(), {"scoring": ["cosine", "as_norm_train_cohort"]})
+    assert isinstance(sys_pipe, PipelineSystem) and "as_norm_train_cohort" in pipe.label()

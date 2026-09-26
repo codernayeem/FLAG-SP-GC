@@ -63,12 +63,29 @@ def rows_with_ids() -> pd.DataFrame:
     return idx.assign(row_id=np.arange(len(idx)))
 
 
-def dev_similarities(rows: pd.DataFrame, cfg: HeadConfig, seeds: list[int]) -> pd.DataFrame:
+def make_system(cfg: HeadConfig, run_opts: dict):
+    """HeadSystem (cosine) or, when the config has run.scoring, a PipelineSystem."""
+    steps = run_opts.get("scoring")
+    if not steps:
+        return HeadSystem(cfg), None
+    from flag.scoring.pipeline import PipelineSystem, ScoringPipeline
+
+    pipe = ScoringPipeline(list(steps))
+    return PipelineSystem(cfg, pipe), pipe
+
+
+def dev_similarities(
+    rows: pd.DataFrame, cfg: HeadConfig, seeds: list[int], pipeline=None
+) -> pd.DataFrame:
     train = rows[rows.split == "train"]
     heads = [fit_head(train, HeadConfig(**{**asdict(cfg), "seed": s})) for s in seeds]
     out = []
     for (track, lang), pairs in official_lists(rows).items():
-        sims = np.mean([h.similarity(pairs.face_sha1, pairs.voice_sha1) for h in heads], axis=0)
+        if pipeline is None:
+            per_head = [h.similarity(pairs.face_sha1, pairs.voice_sha1) for h in heads]
+        else:  # the track is list metadata: gender lists come from the gender/ folder
+            per_head = [pipeline.score(h, train, pairs, track == "gender") for h in heads]
+        sims = np.mean(per_head, axis=0)
         out.append(
             pd.DataFrame(
                 {"track": track, "lang": lang, "pair_id": pairs.pair_id, "similarity": sims}
@@ -83,10 +100,9 @@ def load_folds(fold_seed: int) -> list[list[str]]:
 
 def oof_for_config(config_path: str | Path, fold_seed: int = 0, jobs: int = 5) -> pd.DataFrame:
     """Out-of-fold local-CV similarities for a config, without writing a run directory."""
-    cfg, _ = load_config(config_path)
-    res = fold_results(
-        HeadSystem(cfg), rows_with_ids(), load_folds(fold_seed), fold_seed, None, jobs
-    )
+    cfg, run_opts = load_config(config_path)
+    system, _ = make_system(cfg, run_opts)
+    res = fold_results(system, rows_with_ids(), load_folds(fold_seed), fold_seed, None, jobs)
     return oof_frame(res)
 
 
@@ -101,10 +117,11 @@ def run(
     save_oof = save_oof or bool(run_opts.get("save_oof", False))
     rows = rows_with_ids()
     fold_seeds = list(run_opts.get("fold_seeds", [fold_seed]))
+    system, pipeline = make_system(cfg, run_opts)
     t0 = time.time()
     results = []  # folds of several fold seeds pooled: less split noise, tighter CI
     for fs in fold_seeds:
-        results += fold_results(HeadSystem(cfg), rows, load_folds(fs), seed=fs, n_jobs=jobs)
+        results += fold_results(system, rows, load_folds(fs), seed=fs, n_jobs=jobs)
     cv = cv_table(results, seed=fold_seeds[0])
     cv_time = time.time() - t0
     h = config_hash(cfg, run_opts)
@@ -124,6 +141,7 @@ def run(
         "fold_seed": fold_seed,
         "fold_seeds": fold_seeds,
         "protocol": PROTOCOL,
+        "scoring": pipeline.label() if pipeline is not None else "cosine",
         "local": {
             c: None if pd.isna(pooled[c]) else round(float(pooled[c]), 3) for c in ALL_CONDITIONS
         },
@@ -132,7 +150,7 @@ def run(
     }
     if do_dev:
         seeds = run_opts.get("final_seeds", [0, 1, 2])
-        dev = dev_similarities(rows, cfg, seeds)
+        dev = dev_similarities(rows, cfg, seeds, pipeline)
         dev.to_parquet(d / "dev_scores.parquet", index=False)
         summary["final_seeds"] = seeds
     (d / "summary.json").write_text(json.dumps(summary, indent=1))

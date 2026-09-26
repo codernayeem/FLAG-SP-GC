@@ -78,7 +78,7 @@ def _method_from_config(cfg_path: Path) -> tuple[str, str]:
     text = cfg_path.read_text(encoding="utf-8") if cfg_path.exists() else ""
     comment = next((ln.lstrip("# ").strip() for ln in text.splitlines() if ln.startswith("#")), "")
     raw = yaml.safe_load(text) or {}
-    raw.pop("run", None)
+    scoring = (raw.pop("run", None) or {}).get("scoring")
     keys_ = [
         "face_encoders",
         "voice_encoders",
@@ -91,6 +91,8 @@ def _method_from_config(cfg_path: Path) -> tuple[str, str]:
         "epochs",
     ]
     method = "head " + ", ".join(f"{k}={raw[k]}" for k in keys_ if k in raw)
+    if scoring:
+        method += "; scoring: " + " > ".join(map(str, scoring))
     return method, comment
 
 
