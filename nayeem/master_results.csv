@@ -1,0 +1,6 @@
+Version,Name,Local_Unseen_EER,CodaBench_Dev_EER,Std_En_EER,Std_Bn_EER,Gen_En_EER,Gen_Bn_EER,Method_Summary,Key_Comment
+V1,Official FOP Baseline,31.41%,36.92%,32.54%,38.12%,32.99%,44.01%,FOP 128-D + Gated Fusion + OPL (alpha=2.0) + Raw Euclidean distance,Baseline from Saeed et al. ICASSP 2022
+V2,Improved Scaled FOP,27.14%,_,_,_,_,_,FOP 256-D + Global Training Set Mean Centering + Cosine Distance,Doubled bottleneck capacity; global centering aligned modality centers
+V3,SOTA 3-Seed Ensemble,26.14%,31.06%,24.21%,29.02%,31.36%,39.65%,3-Seed Ensemble (42 123 777) + Transductive k-NN Smoothing (k=2 a=0.2) + Cosine Distance,Submitted to CodaBench: Slashed Dev EER from 36.92% to 31.06% (-5.86% absolute)
+V4,Advanced Deep Ensemble,26.87%,_,_,_,_,_,5-Seed Ensemble + Per-List Test Centering + Transductive Smoothing + Cohort S-Norm,Per-List centering neutralizes Bengali shift; S-Norm eliminates hubness
+V5,WavLM 512-D 3-Seed Ensemble,26.25%,_,_,_,_,_,Microsoft WavLM-Base-Plus-SV (512-D) + 3-Seed Ensemble + Smoothing + S-Norm,Upgraded voice encoder from ECAPA 192-D to WavLM 512-D via 2 Kaggle GPU workers
