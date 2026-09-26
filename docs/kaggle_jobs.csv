@@ -42,3 +42,4 @@ pushed_utc,kernel,module,args,gpu
 2026-09-26T12:19:18Z,shakhoyatshujon/flag27-skt-v5-gen,flag.jobs.run_head,--configs configs/skt_v5/gen_ext_aam.yaml --jobs 2,t4
 2026-09-26T12:25:04Z,shakhoyatshujon/flag27-skt-v5-std,flag.jobs.run_head,--configs configs/skt_v5/std_ext_aam.yaml configs/skt_v5/std_ext_ce.yaml --jobs 4,cpu
 2026-09-26T12:25:11Z,shakhoyatshujon/flag27-skt-v5-gen,flag.jobs.run_head,--configs configs/skt_v5/gen_ext_aam.yaml --jobs 4,cpu
+2026-09-26T13:03:14Z,shakhoyatshujon/flag27-skt-v5-abl,flag.jobs.run_head,--configs configs/skt_v5/abl_v3std_ext.yaml configs/skt_v5/abl_v5ce_noext.yaml --jobs 4,cpu

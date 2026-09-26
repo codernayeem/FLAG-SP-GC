@@ -56,3 +56,13 @@ Details per run: `docs/RESULTS.md`. Day logs: `docs/log/`. Rules and state: `CLA
 - flag27-vox2test finished: 118 identities, 7,644 pairs, 0 Bengali clips. Merged into vggface_fc7, face_attr, face_quality, wespeaker_r293 plus `_external` (pool5 skipped). Uploaded as private datasets.
 - SKT-V5 (winner recipe: shared AAM or CE classifier, input dropout 0.9, fc7 + face_attr + r293) is training on Kaggle T4: kernels flag27-flag27-skt-v5-std (AAM and CE) and flag27-flag27-skt-v5-gen.
 - flag27-vox2dev (~6k identities) is still queued. It is the main lever from the research; V5 will be retrained once it lands.
+- SKT-V5 results:
+  - Std CE: Std-En 23.45, Std-Shift 28.87.
+  - Gen AAM: Gen-En 30.09, Gen-Shift 35.32.
+  - Compared with SKT-V3 (Std-En 22.89, Std-Shift 26.44; Gen-En 31.04, Gen-Shift 34.47), std is worse and gen is mixed.
+  - The estimator puts the composite p010 at 34.4, against p005 (SKT-V3) at 31.6 estimated (29.97 real). **p010 is not to be uploaded.**
+  - The new Std-Un and Gen-Un columns (held-out VoxCeleb2 ids, mostly Welsh and English speech) come out at 10-20. They look far easier than Bengali and are not trusted for decisions.
+- Ablation job flag27-skt-v5-abl:
+  - V3 std config + external identities.
+  - The V5 CE config without external identities.
+  - It separates "118 extra ids" from "recipe change".
