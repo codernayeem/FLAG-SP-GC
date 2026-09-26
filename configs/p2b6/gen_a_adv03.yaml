@@ -1,0 +1,14 @@
+# Fusion batch: gender side, linear + adversary 0.3 (out-of-fold scores saved)
+face_encoders: [vggface_fc7]
+voice_encoders: [wespeaker_r293]
+arch: linear
+p_in: 0.9
+emb_dim: 192
+cls_loss: ce
+w_mse: 0.5
+w_gender_adv: 0.3
+epochs: 30
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]
+  save_oof: true
