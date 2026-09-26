@@ -49,6 +49,10 @@ class HeadConfig:
     ft_l2sp: float = 1e-3
     ft_dropout: float = 0.0
     device: str = "auto"  # auto | cpu | cuda
+    # two-stage schedule (FAME 2026 winner): pretrain on all rows incl. external identities for
+    # pretrain_epochs, then fine-tune on the challenge rows only (fresh classifier, towers kept)
+    pretrain_epochs: int = 0
+    finetune_lr: float = 0.0  # 0 = lr
     extra: dict = field(default_factory=dict, hash=False, compare=False)
 
 

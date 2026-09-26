@@ -66,3 +66,12 @@ Details per run: `docs/RESULTS.md`. Day logs: `docs/log/`. Rules and state: `CLA
   - V3 std config + external identities.
   - The V5 CE config without external identities.
   - It separates "118 extra ids" from "recipe change".
+- Ablation result (std lists):
+  - V3 + external: Std-En 24.55, Std-Shift 29.70.
+  - V5 recipe without external: 23.38 / 26.72.
+  - V3 alone: 22.89 / 26.44.
+  - **Mixing the 118 VoxCeleb2 ids into training costs 1.7-3.3 points.** The recipe change itself is neutral.
+- SKT-V6 (flag27-skt-v6):
+  - It follows the FAME'26 winner's schedule instead of mixing: pretrain 20 epochs on v4 + external, then fine-tune 30 epochs on v4 only. Towers and standardisers are kept; the classifier is new.
+  - Configs: std at lr 1e-3 and 3e-4, gen at 1e-3.
+  - Code: `HeadConfig.pretrain_epochs`, `finetune_lr`, `train._fit_stage(init=...)`; tests in tests/test_pretrain.py.
