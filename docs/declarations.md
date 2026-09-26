@@ -26,12 +26,15 @@ Columns: what, where from, training data (and whether it contains Bengali speech
 | MAV-Celeb v1 (English-Urdu), train split | Organisers' Google Drive linked from https://mavceleb.github.io/dataset/fame-2026/competition.html and https://github.com/mavceleb/mavceleb_baseline (raw: folder 1OJyjXJULErvrvzLQmpJn5v8rRo0n_fod, file mavceleb_v1_train.zip; splits: folder 1MEHtEVh9lSa9hNZxjEfNJnE3qrpm_PKw) | Extra training identities; labelled other-language (Urdu) validation | Research use under the MAV-Celeb terms, **verify** | 2026-09-26 (user decision) | Test splits not used (labels hidden). Identities prefixed `mavv1_`. Capped at 60 pairs per identity and language. |
 | MAV-Celeb v3 (English-German), train split | Same folders, file mavceleb_v3_tran.zip | as above (German) | as above | 2026-09-26 | Prefixed `mavv3_`. |
 
+| VoxCeleb2 test (118 identities) | https://huggingface.co/datasets/ProgramComputer/voxceleb (vox2/vox2_test_mp4.zip) | Extra training identities (faces from video frames, 16 kHz audio) | CC-BY-4.0 (dataset card) | 2026-09-26 (user decision) | Clips labelled Bengali by speechbrain/lang-id-voxlingua107-ecapa are dropped; <= 12 videos x 2 clips x 3 frames per identity. Prefixed `vox2test_`. |
+
 Identity overlap with MAV-Celeb v4 (the FLAG 2027 English-Bengali split) is not documented by the organisers: **unverified**. The v4 identities are English-Bengali celebrities and v1/v3 are English-Urdu/German, so overlap is unlikely but not ruled out.
 
 ## Pretrained weights added for external-data extraction and fine-tuning
 
 | Name | Source | Use |
 |---|---|---|
+| VoxLingua107 ECAPA language ID | https://huggingface.co/speechbrain/lang-id-voxlingua107-ecapa | Only to DROP Bengali clips from external data (its training data includes Bengali; it never produces features for our model) |
 | VGG-Face (VGG-16) Keras weights `vgg_face_weights.h5` | https://github.com/serengil/deepface_models/releases/download/v1.0/vgg_face_weights.h5 (the file name the organiser extractor expects) | Torch port (`skt/flag/features/vggface.py`); fc7 parity with the provided features is checked by `flag.jobs.vggface` |
 
 ## Third-party code

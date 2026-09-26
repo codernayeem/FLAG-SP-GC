@@ -1,12 +1,13 @@
-"""Kaggle job (P05 stage B): VoxCeleb2 test (118 identities) -> frames, 16 kHz wavs, index.
+"""Kaggle GPU job: VoxCeleb2 test (118 identities) -> frames + 16 kHz audio -> index -> features.
 
-Gated by config.ALLOW_EXTERNAL_DATA. Source: https://huggingface.co/datasets/ProgramComputer/voxceleb
-(vox2_test_mp4.zip, CC-BY-4.0). Disk: the zip is ~8.9 GB, so members are streamed one video at a
-time: extract to tmp, take 1 frame per second (like MAV-Celeb) and the 16 kHz mono audio, delete.
-Language filter: speechbrain VoxLingua107 ECAPA spoken-language ID; clips detected as Bengali are
-dropped so Bengali stays unheard. Counts go to reports/vox2_test.json.
+Source: https://huggingface.co/datasets/ProgramComputer/voxceleb, vox2/vox2_test_mp4.zip (8.3 GB,
+CC-BY-4.0). Gated by config.ALLOW_EXTERNAL_DATA (user decision 2026-09-26: "go aggressively").
+Everything raw stays in /tmp (never exported). Per identity at most --max-videos videos and
+--clips-per-video clips; per clip --frames frames (1 per second) paired with the clip audio, like
+MAV-Celeb. Clips that VoxLingua107 LID labels Bengali are dropped so Bengali stays unheard.
+Then: VGG-Face fc7/pool5 (torch port), insightface detection + gender/age, WeSpeaker r293.
 
-    python -m flag.jobs.fetch_vox2_test [--max-videos-per-id 20] [--frames-per-video 3]
+    python -m flag.jobs.fetch_vox2_test [--max-videos 12] [--clips-per-video 2] [--frames 3]
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -27,78 +29,61 @@ from flag.data.index import INDEX_COLUMNS, sha1_file
 HF_REPO = "ProgramComputer/voxceleb"
 HF_FILE = "vox2/vox2_test_mp4.zip"
 LID = "speechbrain/lang-id-voxlingua107-ecapa"
-BENGALI = {"bn", "bn: Bengali", "Bengali"}
+WORK = Path("/tmp/vox2test")
+
+
+def is_bengali(label: str) -> bool:
+    return str(label).split(":")[0].strip().lower() in {"bn", "bengali"}
 
 
 def main(argv: list[str] | None = None) -> int:
     require_external_allowed()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--max-videos-per-id", type=int, default=20)
-    ap.add_argument("--frames-per-video", type=int, default=3)
-    args = ap.parse_args(argv)
+    ap.add_argument("--max-videos", type=int, default=12)
+    ap.add_argument("--clips-per-video", type=int, default=2)
+    ap.add_argument("--frames", type=int, default=3)
+    a = ap.parse_args(argv)
     out = Path(os.environ.get("FLAG_OUT", "."))
-    root, tmp = out / "vox2_test", out / "tmp"
-    root.mkdir(parents=True, exist_ok=True)
+    media = WORK / "media"
+    tmp = WORK / "tmp"
+    media.mkdir(parents=True, exist_ok=True)
     tmp.mkdir(exist_ok=True)
+    report: dict = {}
 
     from huggingface_hub import hf_hub_download
     from speechbrain.inference.classifiers import EncoderClassifier
 
-    zpath = hf_hub_download(HF_REPO, HF_FILE, repo_type="dataset", local_dir=str(out / "dl"))
-    lid = EncoderClassifier.from_hparams(source=LID, savedir=str(out / "lid"))
-    rows, dropped, per_id = [], 0, {}
+    zpath = hf_hub_download(HF_REPO, HF_FILE, repo_type="dataset", local_dir=str(WORK / "dl"))
+    lid = EncoderClassifier.from_hparams(source=LID, savedir=str(WORK / "lid"))
+    rows, dropped, langs = [], 0, {}
+    per_id: dict[str, dict[str, int]] = {}
     with zipfile.ZipFile(zpath) as zf:
-        for m in [n for n in zf.namelist() if n.endswith(".mp4")]:
+        members = sorted(n for n in zf.namelist() if n.endswith(".mp4"))
+        report["mp4_in_zip"] = len(members)
+        for m in members:
             parts = Path(m).parts  # .../idXXXXX/<video>/<clip>.mp4
             ident, video = parts[-3], parts[-2]
-            if (
-                per_id.get(ident, set())
-                and len(per_id[ident]) >= args.max_videos_per_id
-                and video not in per_id[ident]
-            ):
+            vids = per_id.setdefault(ident, {})
+            if video not in vids and len(vids) >= a.max_videos:
                 continue
-            per_id.setdefault(ident, set()).add(video)
+            if vids.get(video, 0) >= a.clips_per_video:
+                continue
+            vids[video] = vids.get(video, 0) + 1
             mp4 = Path(zf.extract(m, tmp))
-            stem = root / ident / f"{video}_{Path(m).stem}"
+            stem = media / ident / f"{video}_{Path(m).stem}"
             stem.parent.mkdir(parents=True, exist_ok=True)
             wav = stem.with_suffix(".wav")
-            subprocess.run(
-                [
-                    "ffmpeg",
-                    "-loglevel",
-                    "error",
-                    "-y",
-                    "-i",
-                    str(mp4),
-                    "-ac",
-                    "1",
-                    "-ar",
-                    "16000",
-                    str(wav),
-                ],
-                check=True,
-            )
-            lang = lid.classify_file(str(wav))[3][0]
-            if lang in BENGALI or str(lang).startswith("bn"):
+            q = ["ffmpeg", "-loglevel", "error", "-y", "-i", str(mp4)]
+            subprocess.run([*q, "-ac", "1", "-ar", "16000", str(wav)], check=True)
+            lang = str(lid.classify_file(str(wav))[3][0])
+            langs[lang] = langs.get(lang, 0) + 1
+            if is_bengali(lang):
                 dropped += 1
                 wav.unlink()
                 mp4.unlink()
                 continue
             subprocess.run(
-                [
-                    "ffmpeg",
-                    "-loglevel",
-                    "error",
-                    "-y",
-                    "-i",
-                    str(mp4),
-                    "-vf",
-                    "fps=1",
-                    "-frames:v",
-                    str(args.frames_per_video),
-                    f"{stem}_%02d.jpg",
-                ],
-                check=True,
+                [*q, "-vf", "fps=1", "-frames:v", str(a.frames), f"{stem}_%02d.jpg"], check=True
             )
             mp4.unlink()
             for k, jpg in enumerate(sorted(stem.parent.glob(f"{stem.name}_*.jpg"))):
@@ -106,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
                     {
                         "split": "ext_vox2test",
                         "track": "train",
-                        "lang": str(lang),
+                        "lang": lang.split(":")[-1].strip() or "unknown",
                         "pair_id": f"vox2test:{ident}:{video}:{Path(m).stem}:{k}",
                         "row_in_list": len(rows),
                         "voice_path": wav.as_posix(),
@@ -120,17 +105,31 @@ def main(argv: list[str] | None = None) -> int:
     df = pd.DataFrame(rows)
     digest = {p: sha1_file(Path(p)) for p in pd.concat([df.voice_path, df.face_path]).unique()}
     df["voice_sha1"], df["face_sha1"] = df.voice_path.map(digest), df.face_path.map(digest)
-    (out / "data").mkdir(exist_ok=True)
-    df[INDEX_COLUMNS].to_parquet(out / "data" / "index_external.parquet", index=False)
-    report = {
-        "pairs": len(df),
-        "identities": df.identity.nunique(),
-        "dropped_bengali_clips": dropped,
-        "languages": df.drop_duplicates("voice_sha1").lang.value_counts().head(20).to_dict(),
-    }
+    (out / "data").mkdir(parents=True, exist_ok=True)
+    ipath = out / "data" / "index_external.parquet"
+    df[INDEX_COLUMNS].to_parquet(ipath, index=False)
+    report.update(
+        {
+            "pairs": len(df),
+            "identities": int(df.identity.nunique()),
+            "clips": int(df.voice_sha1.nunique()),
+            "dropped_bengali_clips": dropped,
+            "top_languages": dict(sorted(langs.items(), key=lambda kv: -kv[1])[:15]),
+        }
+    )
     (out / "reports").mkdir(exist_ok=True)
     (out / "reports" / "vox2_test.json").write_text(json.dumps(report, indent=1))
-    print(json.dumps(report, indent=1))
+    print(json.dumps(report, indent=1), flush=True)
+
+    from flag.jobs import extract_faces, extract_voices, vggface
+
+    try:
+        vggface.main(["--index", str(ipath), "--parity", "0"])
+        extract_faces.main(["--index", str(ipath), "--encoders", ""])
+        extract_voices.main(["--index", str(ipath), "--encoders", "wespeaker_r293"])
+    finally:
+        shutil.rmtree(WORK, ignore_errors=True)  # raw media is never exported
+        shutil.rmtree(out / "features" / "face_aligned", ignore_errors=True)
     return 0
 
 
