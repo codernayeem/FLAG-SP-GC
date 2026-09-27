@@ -1,0 +1,17 @@
+# SKT-V6: SKT-V3 gender lists: linear head + gender adversary 0.3, Tier A scoring (per-list whitening > neighbour smoothing > cosine) + two-stage schedule: pretrain 20 epochs on v4 + external ids, then fine-tune 30 epochs on v4 only (finetune_lr 0.001)
+face_encoders: [vggface_fc7]
+voice_encoders: [wespeaker_r293]
+arch: linear
+p_in: 0.9
+emb_dim: 192
+cls_loss: ce
+w_mse: 0.5
+w_gender_adv: 0.3
+epochs: 30
+pretrain_epochs: 20
+finetune_lr: 0.001
+run:
+  fold_seeds: [0, 1, 2]
+  final_seeds: [0, 1, 2]
+  external: true
+  scoring: [per_list_whiten, neighbour_smoothing, cosine]

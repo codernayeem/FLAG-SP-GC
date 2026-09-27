@@ -5,7 +5,7 @@ How it works:
    in each dev list the top 50% of pairs by its similarity are labelled "match". The true dev
    positive rate is exactly 50% in every list (CodaBench detailed results).
 2. Proxy EER is a candidate's EER against those pseudo-labels, per cell.
-3. Calibration: per cell, a least-squares line real_dev_EER = a * proxy + b, fitted on submissions
+3. Calibration: per cell, a line real_dev_EER = labeller_real + a * proxy (through the anchor), fitted on submissions
    whose real per-cell dev EERs are known (excluding the labeller). Leave-one-out error is reported.
 
 Ethics and rules:
@@ -46,6 +46,9 @@ KNOWN = {
     "nayeem_v1": ("nayeem_v1/submission/submission.zip", [32.54, 38.12, 32.99, 44.01]),
     "nayeem_v3": ("nayeem_v3/submission/submission_v3_best_embeddings.zip", [24.21, 29.02, 31.36, 39.65]),
     "nayeem_v8": ("nayeem_v8_sota_submission/submission_v6_sota.zip", [25.20, 28.59, 31.77, 38.83]),
+    # blind estimate before adding: 30.29 (real 28.45); the proxy labels it was tuned on said 17.17
+    "nayeem_v10_superblend": ("nayeem_v10_disentangled/submission_v10_superblend.zip", [20.63, 26.17, 29.53, 37.47]),
+    "skt_p009": ("subs/p009_team_fusion_p006_n10sb.zip", [20.83, 25.75, 28.31, 36.24]),
 }
 
 
@@ -64,6 +67,12 @@ def pseudo_labels(labeller: Path) -> dict:
 def proxy_eers(zip_path: Path, labels: dict) -> list[float]:
     sims = read_similarities(zip_path)
     return [100 * eer(labels[k].to_numpy(), sims[k].reindex(labels[k].index).to_numpy()) for k in LIST_KEYS]
+
+
+def _anchored_fit(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
+    """Line through the anchor (x[0], y[0]) = (0, labeller real EER); slope by least squares."""
+    d = y[1:] - y[0]
+    return float(x[1:] @ d / (x[1:] @ x[1:])), float(y[0])
 
 
 def calibration(labeller: Path) -> dict:
@@ -85,12 +94,12 @@ def calibration(labeller: Path) -> dict:
     for c, cell in enumerate(CELLS):
         x = np.array([0.0] + [r["proxy"][c] for r in rows])
         y = np.array([anchor["real"][c]] + [r["real"][c] for r in rows])
-        a, b = np.polyfit(x, y, 1)
+        a, b = _anchored_fit(x, y)
         fits[cell] = (float(a), float(b))
         errs = []
         for i in range(1, len(x)):
             m = np.arange(len(x)) != i
-            ai, bi = np.polyfit(x[m], y[m], 1)
+            ai, bi = _anchored_fit(x[m], y[m])
             errs.append(abs(ai * x[i] + bi - y[i]))
         loo[cell] = float(np.mean(errs))
     overall_real = np.array([np.mean(r["real"]) for r in rows])

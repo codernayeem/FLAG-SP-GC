@@ -56,3 +56,30 @@ Details per run: `docs/RESULTS.md`. Day logs: `docs/log/`. Rules and state: `CLA
 - flag27-vox2test finished: 118 identities, 7,644 pairs, 0 Bengali clips. Merged into vggface_fc7, face_attr, face_quality, wespeaker_r293 plus `_external` (pool5 skipped). Uploaded as private datasets.
 - SKT-V5 (winner recipe: shared AAM or CE classifier, input dropout 0.9, fc7 + face_attr + r293) is training on Kaggle T4: kernels flag27-flag27-skt-v5-std (AAM and CE) and flag27-flag27-skt-v5-gen.
 - flag27-vox2dev (~6k identities) is still queued. It is the main lever from the research; V5 will be retrained once it lands.
+- SKT-V5 results:
+  - Std CE: Std-En 23.45, Std-Shift 28.87.
+  - Gen AAM: Gen-En 30.09, Gen-Shift 35.32.
+  - Compared with SKT-V3 (Std-En 22.89, Std-Shift 26.44; Gen-En 31.04, Gen-Shift 34.47), std is worse and gen is mixed.
+  - The estimator puts the composite p010 at 34.4, against p005 (SKT-V3) at 31.6 estimated (29.97 real). **p010 is not to be uploaded.**
+  - The new Std-Un and Gen-Un columns (held-out VoxCeleb2 ids, mostly Welsh and English speech) come out at 10-20. They look far easier than Bengali and are not trusted for decisions.
+- Ablation job flag27-skt-v5-abl:
+  - V3 std config + external identities.
+  - The V5 CE config without external identities.
+  - It separates "118 extra ids" from "recipe change".
+- Ablation result (std lists):
+  - V3 + external: Std-En 24.55, Std-Shift 29.70.
+  - V5 recipe without external: 23.38 / 26.72.
+  - V3 alone: 22.89 / 26.44.
+  - **Mixing the 118 VoxCeleb2 ids into training costs 1.7-3.3 points.** The recipe change itself is neutral.
+- SKT-V6 (flag27-skt-v6):
+  - It follows the FAME'26 winner's schedule instead of mixing: pretrain 20 epochs on v4 + external, then fine-tune 30 epochs on v4 only. Towers and standardisers are kept; the classifier is new.
+  - Configs: std at lr 1e-3 and 3e-4, gen at 1e-3.
+  - Code: `HeadConfig.pretrain_epochs`, `finetune_lr`, `train._fit_stage(init=...)`; tests in tests/test_pretrain.py.
+- p009 (p006 + Nayeem V10 super-blend) got 27.78 on real dev (ng_en 20.83, ng_bn 25.75, g_en 28.31, g_bn 36.24). That ties p006 (27.68). V10 helps ng_en but costs on the gender cells.
+- SKT-V6 local results:
+  - std_pt (pretrain 20 epochs with external ids, then fine-tune 30 epochs on v4 at lr 1e-3): Std-En 22.37, Std-Shift 25.72. SKT-V3 std: 22.89 / 26.44. The two-stage schedule turns the -1.7/-3.3 loss from mixing into a +0.5/+0.7 gain.
+  - Low-lr fine-tune: 22.58 / 26.58.
+  - gen_pt is worse (Gen-En 33.55), so gen stays SKT-V3.
+- Packages:
+  - p011 = V6 std + V3 gen, estimated 31.97 (p005: 31.66, a tie within noise).
+  - p012 = p006 with the V6 std swapped in. Its gender cells are identical to p006, so a dev upload isolates the pretraining effect on the no_gender cells.

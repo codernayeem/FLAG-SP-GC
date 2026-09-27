@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -97,15 +97,37 @@ def _batches(rows: pd.DataFrame, cfg: HeadConfig, rng: np.random.Generator, n_st
 
 
 def fit_head(train: pd.DataFrame, cfg: HeadConfig) -> TrainedHead:
+    is_ext = (
+        train.split.astype(str).str.startswith("ext_").to_numpy()
+        if "split" in train
+        else np.zeros(len(train), bool)
+    )
+    if not cfg.pretrain_epochs or not is_ext.any() or is_ext.all():
+        return _fit_stage(train, cfg)
+    if cfg.face_finetune:
+        raise ValueError("pretrain_epochs with face_finetune is not supported")
+    pre = _fit_stage(train, replace(cfg, epochs=cfg.pretrain_epochs, pretrain_epochs=0))
+    ft = replace(cfg, pretrain_epochs=0, lr=cfg.finetune_lr or cfg.lr)
+    return _fit_stage(train[~is_ext], ft, init=pre)
+
+
+def _fit_stage(
+    train: pd.DataFrame, cfg: HeadConfig, init: TrainedHead | None = None
+) -> TrainedHead:
+    """One training run. init: a pretrained head whose standardisers and towers are reused
+    (the classifier is new, since the identity set changes)."""
     rng = np.random.default_rng(cfg.seed)
     torch.manual_seed(cfg.seed)
     train = train.reset_index(drop=True)
     dev = resolve_device(cfg)
-    if cfg.face_finetune:
+    if init is not None:
+        fs, vs = init.face_std, init.voice_std
+    elif cfg.face_finetune:
         fs = Standardiser(["vggface_pool5"], passthrough=True).fit(train.face_sha1)
+        vs = Standardiser(list(cfg.voice_encoders)).fit(train.voice_sha1)
     else:
         fs = Standardiser(list(cfg.face_encoders)).fit(train.face_sha1)
-    vs = Standardiser(list(cfg.voice_encoders)).fit(train.voice_sha1)
+        vs = Standardiser(list(cfg.voice_encoders)).fit(train.voice_sha1)
     xf = torch.from_numpy(fs.transform(train.face_sha1)).to(dev)
     xv = torch.from_numpy(vs.transform(train.voice_sha1)).to(dev)
     labels = torch.from_numpy(pd.factorize(train.identity, sort=True)[0].astype(np.int64)).to(dev)
@@ -123,6 +145,9 @@ def fit_head(train: pd.DataFrame, cfg: HeadConfig) -> TrainedHead:
             mean, std = z.mean(0), z.std(0) + 1e-6
         face_module = FinetuneFaceTower(top, mean, std, cfg)
     model = CrossModalHead(xf.shape[1], xv.shape[1], n_class, cfg, face_module).to(dev)
+    if init is not None:
+        for part in ("face", "voice", "gender"):
+            getattr(model, part).load_state_dict(getattr(init.model, part).state_dict())
     if cfg.face_finetune:
         enc_params = list(model.face.top.parameters())
         enc_ids = {id(p) for p in enc_params}
@@ -137,7 +162,7 @@ def fit_head(train: pd.DataFrame, cfg: HeadConfig) -> TrainedHead:
     else:
         opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
     steps_per_epoch = max(1, len(train) // (cfg.P * cfg.K))
-    total = steps_per_epoch * cfg.epochs
+    total = max(1, steps_per_epoch * cfg.epochs)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: 0.5 * (1 + math.cos(math.pi * min(s, total) / total))
     )

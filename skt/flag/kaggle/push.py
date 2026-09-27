@@ -94,8 +94,11 @@ def push(
     (folder / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
     (folder / "launcher.py").write_text(render_launcher(module, list(job_args), data, resume_from))
     if not dry_run:
-        print(kaggle("kernels", "push", "-p", str(folder)))
-        new = not JOBS_LOG.exists()
+        out = kaggle("kernels", "push", "-p", str(folder))
+        print(out)
+        if "error" in out.lower():  # the CLI exits 0 on e.g. "Maximum batch GPU session count"
+            raise RuntimeError(f"kaggle kernels push failed for {meta['id']}: {out.strip()}")
+        new =not JOBS_LOG.exists()
         with open(JOBS_LOG, "a", newline="") as fh:
             w = csv.writer(fh)
             if new:
