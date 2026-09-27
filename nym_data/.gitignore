@@ -1,0 +1,6 @@
+# Ignore heavy raw media assets and packaging archives
+augmented/
+temp_*/
+*.zip
+*.tar
+*.tar.gz

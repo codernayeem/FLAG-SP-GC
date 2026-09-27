@@ -1,14 +1,11 @@
-# ---- Challenge data & Augmented media (Stored on Google Drive) ----
+# ---- Challenge data & Augmented media ----
 /Dataset/
-/dataset/
 /dev_set.zip
 /train_set.zip
 /meta_file_train_set.csv
 /competition resource/FLAG_2027/ground_truth/
-nym_data/augmented/
-nym_data/temp_*/
-nym_data/*.zip
 *flag_all_faces.zip
+
 
 
 
@@ -62,7 +59,9 @@ Thumbs.db
 wandb/
 
 # ---- Redundant duplicate dataset folders ----
+kaggle_dev_splits/
 nayeem/kaggle_benchmark_dataset/
+
 
 
 # ---- Build artifacts ----
