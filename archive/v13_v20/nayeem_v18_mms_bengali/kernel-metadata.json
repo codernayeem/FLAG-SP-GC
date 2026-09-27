@@ -1,0 +1,14 @@
+{
+  "id": "nayeem898/flag-v18-language-adversarial",
+  "title": "FLAG V18 Language Adversarial",
+  "code_file": "v18_language_adversarial.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-face-raw-images",
+    "nayeem898/flag-benchmark-features"
+  ]
+}
