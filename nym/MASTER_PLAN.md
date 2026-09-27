@@ -52,16 +52,15 @@ FLAG-SP-GC/
 │   │   ├── arcface_r100.parquet          # ArcFace Glint360k ResNet-100 (512-D)
 │   │   └── adaface_embeddings.parquet    # AdaFace IR-101 (512-D)
 │   ├── voice/                            # Extracted voice embeddings (.parquet / .csv)
-│   │   ├── ecapa_embeddings.parquet      # SpeechBrain ECAPA-TDNN (192-D)
-│   │   ├── wespeaker_embeddings.parquet  # WeSpeaker ResNet-293 LM (256-D)
-│   │   ├── wavlm_embeddings.parquet      # WavLM-Large-SV (512-D)
-│   │   └── wavlm_ecapa_hybrid.parquet    # WavLM -> ECAPA pooling (192-D)
+│   │   ├── ecapa/                        # SpeechBrain ECAPA-TDNN (192-D)
+│   │   ├── wavlm/                        # WavLM-Large-SV (512-D)
+│   │   └── wespeaker/                    # WeSpeaker ResNet-293 LM (256-D)
 │   └── pairs/                            # Verification Pair Banks & Folds
 │       ├── train_positives.csv           # 12,970 genuine pairs (natural + cross-utterance)
 │       ├── train_hard_negatives.csv      # 1,024 hard same-gender imposter pairs
 │       └── kfold_splits/                 # 5-fold speaker-disjoint CV splits (56 train / 14 val)
 ├── nym_v0/                               # Phase 0: Foundation Tools & Feature Extraction Suite
-│   ├── notebooks/                        # 8 modular Kaggle/Colab extraction notebooks
+│   ├── notebooks/                        # 7 modular Kaggle/Colab extraction notebooks
 │   ├── scripts/                          # Automated deployment, runners, and monitors
 │   ├── augment_faces_local.py            # Local face augmentation engine (19,455 items)
 │   ├── augment_audio_local.py            # Local voice augmentation engine (19,455 items)
@@ -133,13 +132,12 @@ To eliminate single-model bias, 4 face models and 4 voice models extract high-de
 
 *(Note: The competition organizers also provided a raw 4096-D VGGFace fc7 baseline in the dataset, retained as a 5th reference).*
 
-#### 4 Voice Specialists (Acoustic Physiology & Phonetics)
+#### 3 Voice Specialists (Acoustic Physiology & Phonetics)
 | Notebook | Specialist Model | Pretraining / Weights | Dim | Core Specialization |
 |---|---|---|:---:|---|
 | `5_voice_ecapa_speechbrain.ipynb` | ECAPA-TDNN | VoxCeleb 1+2 (SpeechBrain) | **192-D** | Squeeze-and-excitation temporal pooling; vocal tract geometry. |
 | `6_voice_wespeaker_resnet293.ipynb` | WeSpeaker ResNet-293 LM | VoxCeleb (WeSpeaker ONNX) | **256-D** | Ultra-deep ResNet; current SOTA speaker verification. |
 | `7_voice_wavlm_sv.ipynb` | WavLM Large SV | Microsoft WavLM Large | **512-D** | Self-supervised masked speech model; fine phoneme/pitch cues. |
-| `8_voice_wavlm_ecapa_hybrid.ipynb` | WavLM $\to$ ECAPA Hybrid | WavLM + ECAPA pooling | **192-D** | Blends transformer self-attention with channel statistics pooling. |
 
 *Audio Extraction Protocol*: Extracted both over the full utterance and across overlapping 6-second window slices with mean and standard deviation pooling, mitigating silence and transient noise.
 
@@ -152,7 +150,7 @@ To eliminate single-model bias, 4 face models and 4 voice models extract high-de
 │                   PHASED VERIFICATION ROADMAP                          │
 │                                                                        │
 │  [Phase 1: Multi-Specialist Verifier (nym_v1)]                         │
-│  • 16-D Cross-Similarity Matrix (4 Face × 4 Voice)                     │
+│  • 12-D Cross-Similarity Matrix (4 Face × 3 Voice)                     │
 │  • Zero-Deep-Training Ridge / Logistic Regression Baseline             │
 │                               │                                        │
 │                               ▼                                        │

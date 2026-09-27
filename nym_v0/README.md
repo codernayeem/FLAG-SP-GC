@@ -39,8 +39,7 @@ nym_v0/
 │   ├── 4_face_adaface.ipynb
 │   ├── 5_voice_ecapa_speechbrain.ipynb
 │   ├── 6_voice_wespeaker_resnet293.ipynb
-│   ├── 7_voice_wavlm_sv.ipynb
-│   └── 8_voice_wavlm_ecapa_hybrid.ipynb
+│   └── 7_voice_wavlm_sv.ipynb
 └── scripts/                       # Internal utilities & generators
     ├── generate_all_modular_notebooks.py
     └── monitor_kaggle_extractions.py
@@ -68,11 +67,10 @@ Every model is isolated into a standalone notebook with **high-throughput GPU sa
 | **1** | [`1_face_inception_resnet.ipynb`](file:///f:/FLAG-SP-GC/nym_v0/notebooks/1_face_inception_resnet.ipynb) | InceptionResNet-V1 | Face | 512-D (VGGFace2 pretrained) |
 | **2** | [`2_face_arcface_buffalo.ipynb`](file:///f:/FLAG-SP-GC/nym_v0/notebooks/2_face_arcface_buffalo.ipynb) | InsightFace ArcFace | Face | 512-D (ResNet-50 w600k backbone) |
 | **3** | [`3_face_arcface_r100.ipynb`](file:///f:/FLAG-SP-GC/nym_v0/notebooks/3_face_arcface_r100.ipynb) | ArcFace Glint360k | Face | 512-D (Deep ResNet-100, 17M faces / 360K IDs) |
-| **4** | [`4_face_adaface.ipynb`](file:///f:/FLAG-SP-GC/nym_v0/notebooks/4_face_adaface.ipynb) | AdaFace IR-101 | Face | 512-D (Quality-adaptive margin) |
+| **4** | [`4_face_adaface.ipynb`](file:///f:/FLAG-SP-GC/nym_v0/notebooks/4_face_adaface.ipynb) | AdaFace IR-50 | Face | 512-D (Quality-adaptive margin) |
 | **5** | [`5_voice_ecapa_speechbrain.ipynb`](file:///f:/FLAG-SP-GC/nym_v0/notebooks/5_voice_ecapa_speechbrain.ipynb) | SpeechBrain ECAPA | Voice | 192-D (Full + 6s Slices Mean/Std pooling) |
 | **6** | [`6_voice_wespeaker_resnet293.ipynb`](file:///f:/FLAG-SP-GC/nym_v0/notebooks/6_voice_wespeaker_resnet293.ipynb) | WeSpeaker ResNet-293 LM | Voice | 256-D (Full + 6s Slices Mean/Std pooling) |
 | **7** | [`7_voice_wavlm_sv.ipynb`](file:///f:/FLAG-SP-GC/nym_v0/notebooks/7_voice_wavlm_sv.ipynb) | Microsoft WavLM-SV | Voice | 512-D (Full + 6s Slices Mean/Std pooling) |
-| **8** | [`8_voice_wavlm_ecapa_hybrid.ipynb`](file:///f:/FLAG-SP-GC/nym_v0/notebooks/8_voice_wavlm_ecapa_hybrid.ipynb) | WavLM $\to$ ECAPA Hybrid | Voice | 192-D (Acoustic-phonetic pooling) |
 
 
 
