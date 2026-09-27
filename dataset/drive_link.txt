@@ -4,5 +4,10 @@ train_set.zip: https://drive.google.com/file/d/1zMhI7afifY7HiU6kHRg22e2YzNSk_Q3R
 
 meta_file_train_set.csv: https://drive.google.com/file/d/1TLaDoCW5Eh18uhPSu-BhEiGxbL6kNwWJ/view?usp=drive_link
 
+augmented_faces.zip: https://drive.google.com/file/d/1xqoviR9QyKY8whuI8eNpFJ0f-nuN-4RA/view?usp=sharing
+
+augmented_voices.zip: https://drive.google.com/file/d/1UFMrMS9YuorlMRNKLcbL9QLMuSHroT5H/view?usp=drive_link
 
 use gdown as cli to download.
+
+

@@ -1,9 +1,16 @@
-# ---- Challenge data (never commit, never redistribute) ----
+# ---- Challenge data & Augmented media (Stored on Google Drive) ----
 /Dataset/
+/dataset/
 /dev_set.zip
 /train_set.zip
 /meta_file_train_set.csv
 /competition resource/FLAG_2027/ground_truth/
+nym_data/augmented/
+nym_data/temp_*/
+nym_data/*.zip
+*flag_all_faces.zip
+
+
 
 # ---- Generated artefacts ----
 /data/
@@ -53,14 +60,12 @@ Thumbs.db
 *.tmp
 *.log
 wandb/
-# ---- Large temporary packaging archives (>100MB, hard limit by GitHub) ----
-*flag_all_faces.zip
-kaggle_dev_splits/
 
-# ---- Redundant duplicate dataset folders (primary preserved in nayeem/embeddings/) ----
+# ---- Redundant duplicate dataset folders ----
 nayeem/kaggle_benchmark_dataset/
-nayeem_v6_refined/extract_face_embeddings_kaggle/output/
+
 
 # ---- Build artifacts ----
 skt/flag/_build_sha.txt
+
 
