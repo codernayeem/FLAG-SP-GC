@@ -8,8 +8,8 @@ This ledger records validation and test performance across all iterations of the
 
 | Model | Architecture / Method | 5-Fold CV EER | Dev Avg EER | No-Gender En | No-Gender Bn | Gender En | Gender Bn | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **V16 Optimal Transport** | Legacy Reference Baseline | - | 27.70% | 19.64% (real) | 26.46% (real) | 30.14% (real) | 38.96% (real) | Official CodaBench |
-| **V20 Mutual Reciprocity** | Legacy Transductive Peak | - | 27.29% | 18.32% | 25.61% | 28.65% | 36.59% | Archived |
+| **V16 Optimal Transport** | Legacy Reference Baseline | - | 28.80% | 19.64% (real) | 26.46% (real) | 30.14% (real) | 38.96% (real) | Official CodaBench |
+| **V20 Mutual Reciprocity** | Legacy Transductive Peak | - | **27.79%** | **18.45% (real)** | **26.03% (real)** | **28.92% (real)** | **37.74% (real)** | **Official CodaBench SOTA** |
 | **`nym_v0`** | 8 Modular Specialist Extractions | N/A | N/A | - | - | - | - | **Running on Kaggle GPU** |
 | **`nym_v1`** | Multi-Specialist Pairwise Score Matrix | *Pending* | *Pending* | - | - | - | - | Staged |
 | **`nym_v2`** | Deep Pairwise Contrastive Metric Learning | *Pending* | *Pending* | - | - | - | - | Planned |

@@ -25,6 +25,8 @@
 | 🏆 **V10 Super-Blend** | **Tri-System SOTA Consensus** | **V10 (Disentangled) + V9 (Multi-Arch) + V3 (SOTA)** | Multi | **19.80%** (Proxy: 🥇 **17.17%**) | 🥇 **28.45%** | 20.63% | 26.17% | 🥇 **29.53%** | 🥇 **37.47%** | **NEW ALL-TIME SOTA (-8.47%)** |
 | **V11** | **Cross-Attention Ensemble** | InceptionResnetV1 (512-D) + WavLM + ECAPA | Multi | **22.72%** (V3 Proxy: **23.12%**) | **_** | _ | _ | _ | _ | Asym Cross-Attn + Sub-Center ArcFace |
 | **V12** | **Domain Adaptation DANN** | InceptionResnetV1 (512-D) + WavLM + ECAPA | 128-D | **23.89%** (V3 Proxy: **25.32%**) | **_** | _ | _ | _ | _ | Cross-Lingual Domain Adversary |
+| **V16** | **Optimal Transport (Sinkhorn)** | Multi-Arch Superblend + Sinkhorn Matching | Multi | **3.23%** (Proxy) | **28.80%** | **19.64%** | 26.46% | 30.14% | 38.96% | Verified CodaBench |
+| 🏆 **V20** | **Mutual Reciprocity** | Transductive Consensus + Reciprocal Ranking | Multi | **1.57%** (Proxy) | 🏆 **27.79%** | 🥇 **18.45%** | 🥇 **26.03%** | 🥇 **28.92%** | 🥇 **37.74%** | **OFFICIAL CODABENCH SOTA (-9.13%)** |
 
 ---
 
