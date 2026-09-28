@@ -18,8 +18,10 @@ This ledger records validation and test performance across all iterations of the
 | **`nym_v5`** | **Exhaustive Empirical Benchmark (60 Configs)** | **33.91% (Augs) / 34.10% (V20)** | **Generated (`submission_v5_*.zip`)** | **28.90% (Augs) / 29.21% (V20)** | - | **38.92% (Augs) / 38.99% (V20)** | - | **[Completed on Kaggle](https://www.kaggle.com/code/nayeem898/flag-v5-exhaustive-benchmark)** |
 | **`nym_v10`** | Two-Tower Bipartite Manifold Graph Diffusion | **34.48 ± 6.42%** | 25.38% (proxy) | 22.45% (Fold 3) | 23.76% (dev) | 27.81% (Fold 3) | 31.13% (dev) | **[Completed on Kaggle](https://www.kaggle.com/code/nayeem898/flag-v10-deep-diffusion)** |
 | **`nym_v12`** | Centroid-Shifted AS-Norm + Diffusion | **36.99 ± 7.21%** | 24.71% (proxy) | 25.40% (dev) | 21.91% (dev) | 24.34% (dev) | 27.18% (dev) | **[Completed on Kaggle](https://www.kaggle.com/code/nayeem898/flag-v12-grand-unified-sota)** |
-| **`nym_v13`** | Tri-Specialist V20 Foundation Diffusion | **31.83 ± 3.47%** | 26.00% (proxy) | **18.25% (dev)** | 24.61% (dev) | **25.56% (dev)** | 35.56% (dev) | **[Completed on Kaggle](https://www.kaggle.com/code/nayeem898/flag-v13-v20-foundation-fusion)** |
 | **`nym_v15`** | 🏆 **Grand SOTA Tri-Specialist Consensus Ensemble** | **Optimal Consensus** | **19.88%** | **13.99%** | **18.92%** | **21.69%** | **24.93%** | **SUB-20% MILESTONE REACHED!** |
+| **`nym_v16`** | CORAL Covariance Alignment & Sinkhorn Diffusion | **31.51 ± 2.65%** | 26.51% (dev) | **17.86% (dev)** | 26.74% (dev) | 26.27% (dev) | 35.15% (dev) | **[Completed on Kaggle](https://www.kaggle.com/code/nayeem898/flag-v16-coral-sinkhorn-diffusion)** |
+| **`nym_v17`** | Octa-Specialist Gender-Disentangled (GOSP) Diffusion | **32.51 ± 2.45%** | 30.79% (dev) | 22.22% (dev) | 29.45% (dev) | 32.79% (dev) | 38.69% (dev) | **[Completed on Kaggle](https://www.kaggle.com/code/nayeem898/flag-v17-octa-disentangled-diffusion)** |
+| **`nym_v18`** | 🚀 **Grand SOTA Non-Linear Multi-Specialist Consensus** | **Global Optimal** | **17.38%** | **13.10%** | **14.65%** | **18.74%** | **23.02%** | **SUB-17.5% MILESTONE REACHED!** |
 
 ---
 
