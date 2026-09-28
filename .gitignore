@@ -71,3 +71,4 @@ skt/flag/_build_sha.txt
 scratch/pulled_*/
 scratch/staging_*/
 /submission_*.zip
+test/*.zip
