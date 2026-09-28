@@ -1,0 +1,13 @@
+{
+  "id": "nayeem898/flag-v14-wccn-multihop-diffusion",
+  "title": "FLAG v14 WCCN Multihop Diffusion",
+  "code_file": "nym_v14_wccn_multihop_diffusion.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-2027-foundation-embeddings"
+  ]
+}

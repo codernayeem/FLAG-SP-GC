@@ -1,0 +1,13 @@
+{
+  "id": "nayeem898/flag-v10-deep-diffusion",
+  "title": "FLAG v10 Deep Diffusion",
+  "code_file": "nym_v10_deep_diffusion.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-2027-foundation-embeddings"
+  ]
+}

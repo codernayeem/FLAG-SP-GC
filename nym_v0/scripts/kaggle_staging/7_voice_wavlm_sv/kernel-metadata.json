@@ -1,0 +1,11 @@
+{
+  "id": "nayeem898/flag-voice-wavlm-sv",
+  "title": "FLAG Voice WavLM SV",
+  "code_file": "7_voice_wavlm_sv.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": []
+}

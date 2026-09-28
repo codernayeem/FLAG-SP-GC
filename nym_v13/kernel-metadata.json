@@ -1,0 +1,13 @@
+{
+  "id": "nayeem898/flag-v13-v20-foundation-fusion",
+  "title": "FLAG v13 V20 Foundation Fusion",
+  "code_file": "nym_v13_v20_foundation_fusion.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-2027-foundation-embeddings"
+  ]
+}

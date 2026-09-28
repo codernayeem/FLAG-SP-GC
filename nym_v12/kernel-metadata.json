@@ -1,0 +1,13 @@
+{
+  "id": "nayeem898/flag-v12-grand-unified-sota",
+  "title": "FLAG v12 Grand Unified SOTA",
+  "code_file": "nym_v12_grand_unified_sota.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-2027-foundation-embeddings"
+  ]
+}

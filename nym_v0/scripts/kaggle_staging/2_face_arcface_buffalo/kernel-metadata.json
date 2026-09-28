@@ -1,0 +1,11 @@
+{
+  "id": "nayeem898/flag-face-arcface-buffalo",
+  "title": "FLAG Face ArcFace Buffalo",
+  "code_file": "2_face_arcface_buffalo.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": []
+}

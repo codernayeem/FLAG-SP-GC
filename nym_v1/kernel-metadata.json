@@ -1,0 +1,13 @@
+{
+  "id": "nayeem898/flag-v1-multi-specialist-verifier",
+  "title": "FLAG v1 Multi-Specialist Verifier",
+  "code_file": "nym_v1_multispecialist_verifier.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nayeem898/flag-2027-foundation-embeddings"
+  ]
+}
