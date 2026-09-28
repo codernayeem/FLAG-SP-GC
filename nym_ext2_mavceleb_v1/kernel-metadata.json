@@ -1,0 +1,11 @@
+{
+  "id": "nayeem898/flag-ext2-mavceleb-v1-clean-extraction",
+  "title": "FLAG EXT2 MAVCeleb v1 Clean Extraction",
+  "code_file": "nym_ext2_mavceleb_v1.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": []
+}
