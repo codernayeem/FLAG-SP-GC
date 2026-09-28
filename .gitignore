@@ -67,4 +67,7 @@ nayeem/kaggle_benchmark_dataset/
 # ---- Build artifacts ----
 skt/flag/_build_sha.txt
 
-
+# ---- Scratch temporary staging and pull directories ----
+scratch/pulled_*/
+scratch/staging_*/
+/submission_*.zip

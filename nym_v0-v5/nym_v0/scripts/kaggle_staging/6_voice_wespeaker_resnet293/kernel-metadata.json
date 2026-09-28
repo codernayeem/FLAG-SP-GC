@@ -7,5 +7,10 @@
   "is_private": "true",
   "enable_gpu": "true",
   "enable_internet": "true",
-  "dataset_sources": []
+  "dataset_sources": [
+    "nayeem898/flag-train-voices-part1",
+    "nayeem898/flag-train-voices-part2",
+    "nayeem898/flag-dev-voices-english",
+    "nayeem898/flag-dev-voices-bangla"
+  ]
 }
