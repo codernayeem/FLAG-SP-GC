@@ -13,3 +13,9 @@ if ! pgrep -f "^\.venv/bin/python -m tailor\.run_all" >/dev/null; then
   setsid nohup .venv/bin/python -m tailor.run_all >> tailor_data/logs/run_all.stdout 2>&1 < /dev/null &
   echo "run_all resumed"
 fi
+# keep the Claude project memory's status block current (every 10 min)
+MEM="$HOME/.claude/projects/-home-vscode-FLAG-SP-GC/memory/tailor-embedding-extraction.md"
+if [ -f "$MEM" ] && ! pgrep -f "^\.venv/bin/python -m tailor\.status" >/dev/null; then
+  setsid nohup .venv/bin/python -m tailor.status --memory "$MEM" --loop 600 >> tailor_data/logs/status.stdout 2>&1 < /dev/null &
+  echo "status updater started"
+fi
