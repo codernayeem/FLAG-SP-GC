@@ -362,7 +362,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=0, help="pilot: evenly spread sample of N items")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--batch", type=int, default=256)
-    ap.add_argument("--part", type=int, default=2048, help="items per part file")
+    ap.add_argument("--part", type=int, default=512, help="items per part file (small: WSL restarts lose at most one part)")
     ap.add_argument("--inflight", type=int, default=768, help="max decoded items waiting for the GPU")
     a = ap.parse_args(argv)
     os.environ.setdefault("FLAG_SB_SAVEDIR", os.path.expanduser("~/.cache/tailor_models/sb_ecapa"))
