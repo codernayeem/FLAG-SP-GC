@@ -246,6 +246,8 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
     say(f"[{which}] {len(wanted)} items, {len(wanted) - len(todo)} done or dropped, {len(todo)} to do")
     if not len(todo):
         return
+    if (manifest.loader == "file_shift").any() and shutil.which("ffmpeg") is None:
+        raise RuntimeError("ffmpeg not found: the codec degradation needs it")
     models, meta = load_models(which, external)
     (root / f"encoders_meta_{which}.json").write_text(json.dumps(meta, indent=1, default=str))
     rows = todo.to_dict("records")
