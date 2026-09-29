@@ -1,0 +1,403 @@
+"""Extract every encoder for one source, resumably, in two GPU passes.
+
+    python -m tailor.extract <source> [--pass all|voice|face|finalize] [--limit N] [--workers 12]
+
+Face and voice models never share a process: together they overfill the 12 GB card, and WSL then
+pages GPU memory to system RAM (3-5x slower). `--pass all` runs, each in its own subprocess:
+  voice     language ID first for external sources (top-1 Bengali -> the item is dropped, face and
+            voice), then every voice encoder
+  face      every face encoder, skipping items the voice pass dropped
+  finalize  parts -> flag.features.cache layout per encoder:
+            features/<source>/<encoder>/{index.parquet, emb.npy (float16), meta.json[, windows.*]}
+            plus items_face.parquet, items_voice.parquet, dropped.parquet, errors.parquet
+
+CPU worker processes read and decode items (image, wav, or the needed stream of an mp4 zip member),
+hash the bytes (sha1), resize images, and run VAD + windowing + fbank. Parts are written every
+--part items to features/<source>/_parts_<pass>/<k>/ and skipped on restart.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import multiprocessing as mp
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from tailor import paths, sources
+
+# Without expandable segments the caching allocator fragments over the many segment shapes and
+# reserves more than the card holds; WSL then pages GPU memory to system RAM and calls stall.
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+WATCHDOG_S = 600  # no decoded item for this long -> abort (a lost task would otherwise hang imap)
+
+_ZIPS: dict[str, zipfile.ZipFile] = {}
+PASSES = ("voice", "face")
+
+
+# ---------------------------------------------------------------------------------------------
+# Worker side
+# ---------------------------------------------------------------------------------------------
+def _init_worker() -> None:
+    import torch
+
+    torch.set_num_threads(1)
+    os.environ["OMP_NUM_THREADS"] = "1"
+
+
+def _read_bytes(row: dict) -> bytes:
+    if row["loader"] == "zip":
+        z = _ZIPS.get(row["container"])
+        if z is None:
+            z = _ZIPS[row["container"]] = zipfile.ZipFile(row["container"])
+        return z.read(row["ref"])
+    with open(row["ref"], "rb") as fh:
+        return fh.read()
+
+
+def load_item(job: tuple[dict, str]) -> dict:
+    """Worker: decode what one pass needs from one manifest row. Never raises."""
+    from tailor.media import (
+        canonical_segments,
+        decode_mp4,
+        face_prep,
+        fbank,
+        load_audio_bytes,
+        load_image_bytes,
+    )
+
+    row, which = job
+    out = {"uid": row["uid"], "error": ""}
+    try:
+        data = _read_bytes(row)
+        out["sha1"] = row.get("sha1") or hashlib.sha1(data).hexdigest()
+        rgb = wav = None
+        if row["modality"] == "av":
+            dec = decode_mp4(data, want_face=which == "face", want_voice=which == "voice")
+            rgb, wav, out["n_frames"] = dec.get("rgb"), dec.get("wav"), dec.get("n_frames", 0)
+        elif which == "face":
+            rgb = load_image_bytes(data)
+        else:
+            wav = load_audio_bytes(data)
+        if wav is not None:
+            if row["loader"] == "file_shift":
+                from flag.features.voice import degrade
+
+                wav, out["shift"] = degrade(wav, out["sha1"])
+            segs, st = canonical_segments(wav)
+            out.update(st)
+            out["wav"], out["segs"], out["fbank"] = wav, segs, [fbank(x) for x in segs]
+        if rgb is not None:
+            out["img_h"], out["img_w"] = rgb.shape[:2]
+            out["face"] = face_prep(rgb)
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"{type(e).__name__}: {e}"
+        for k in ("face", "wav", "segs", "fbank"):
+            out.pop(k, None)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Part store
+# ---------------------------------------------------------------------------------------------
+class PartStore:
+    def __init__(self, root: Path, which: str):
+        self.dir = root / f"_parts_{which}"
+        self.dir.mkdir(parents=True, exist_ok=True)
+
+    def parts(self) -> list[Path]:
+        return sorted(p for p in self.dir.iterdir() if p.is_dir() and (p / "DONE").exists())
+
+    def done_uids(self) -> set[str]:
+        done: set[str] = set()
+        for p in self.parts():
+            done.update(pd.read_parquet(p / "uids.parquet").uid)
+        return done
+
+    def table(self, kind: str) -> pd.DataFrame:
+        tabs = [pd.read_parquet(p / f"{kind}.parquet") for p in self.parts() if (p / f"{kind}.parquet").exists()]
+        return pd.concat(tabs, ignore_index=True) if tabs else pd.DataFrame(columns=["uid"])
+
+    def write(self, rows: list[dict], out: dict, dropped: list, errors: list, uids: list) -> None:
+        k = len(list(self.dir.iterdir()))
+        d = self.dir / f"{k:06d}"
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir()
+        if rows:
+            pd.DataFrame(rows).to_parquet(d / "items.parquet", index=False)
+            for n, (emb, wins) in out.items():
+                dt = np.float32 if n in ("face_attr", "face_quality") else np.float16
+                np.save(d / f"e_{n}.npy", np.asarray(emb, dt))
+                if wins:
+                    np.save(d / f"w_{n}.npy", np.concatenate(wins).astype(np.float16))
+        if dropped:
+            pd.DataFrame(dropped).to_parquet(d / "dropped.parquet", index=False)
+        if errors:
+            pd.DataFrame(errors).to_parquet(d / "errors.parquet", index=False)
+        pd.DataFrame({"uid": uids}).to_parquet(d / "uids.parquet", index=False)
+        (d / "DONE").write_text("ok")
+
+
+class PartBuffer:
+    """Accumulates process() results until a part is written."""
+
+    def __init__(self):
+        self.rows: list = []
+        self.out: dict[str, tuple[list, list]] = {}
+        self.dropped: list = []
+        self.errors: list = []
+        self.uids: list = []
+
+    def add(self, res: dict) -> None:
+        self.rows += res["rows"]
+        self.dropped += res["dropped"]
+        self.errors += res["errors"]
+        self.uids += res["uids"]
+        for n, (emb, wins) in res["out"].items():
+            e, w = self.out.setdefault(n, ([], []))
+            e.append(emb)
+            w.extend(wins)
+
+    def flush(self, store: PartStore) -> dict:
+        out = {n: (np.concatenate(e), w) for n, (e, w) in self.out.items()}
+        store.write(self.rows, out, self.dropped, self.errors, self.uids)
+        counts = {"items": len(self.rows), "dropped": len(self.dropped), "errors": len(self.errors)}
+        self.__init__()
+        return counts
+
+
+# ---------------------------------------------------------------------------------------------
+# GPU side
+# ---------------------------------------------------------------------------------------------
+def is_bengali(label: str) -> bool:
+    return label.split(":")[0].strip().lower() in {"bn", "bengali"}
+
+
+def process(batch: list[dict], which: str, models: dict, external: bool) -> dict:
+    from tailor.encoders import TIMER
+
+    errors = [{"uid": b["uid"], "error": b["error"], "pass": which} for b in batch if b["error"]]
+    ok = [b for b in batch if not b["error"]]
+    rows, out, dropped = [], {}, []
+    if which == "voice":
+        lid_of: dict[str, tuple[str, float]] = {}
+        if external and ok:
+            for b, r in zip(ok, TIMER("lid", models["lid"], [b["wav"] for b in ok]), strict=True):
+                lid_of[b["uid"]] = r
+            dropped = [{"uid": b["uid"], "sha1": b["sha1"], "lid": lid_of[b["uid"]][0], "p_bn": lid_of[b["uid"]][1]}
+                       for b in ok if is_bengali(lid_of[b["uid"]][0])]
+            ok = [b for b in ok if not is_bengali(lid_of[b["uid"]][0])]
+        if ok:
+            out = models["voice"](ok)
+            for b in ok:
+                lab, pbn = lid_of.get(b["uid"], ("", float("nan")))
+                rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b["dur"], "speech": b["speech"],
+                             "n_win": b["n_win"], "lid": lab, "p_bn": pbn, "shift": b.get("shift", "")})
+    else:
+        if ok:
+            emb = models["face"]([b["face"] for b in ok])
+            out = {n: (e, []) for n, e in emb.items()}
+            for b in ok:
+                rows.append({"uid": b["uid"], "sha1": b["sha1"], "img_h": b["img_h"], "img_w": b["img_w"],
+                             "n_frames": b.get("n_frames", 0), "aligned": b["face"]["aligned"]})
+    return {"rows": rows, "out": out, "dropped": dropped, "errors": errors, "uids": [b["uid"] for b in batch]}
+
+
+def load_models(which: str, external: bool) -> tuple[dict, dict]:
+    from tailor.encoders import FaceGPU, LangId, VoiceGPU, cap_gpu_memory
+
+    cap_gpu_memory()
+    if which == "face":
+        f = FaceGPU()
+        return {"face": f}, f.meta
+    v = VoiceGPU()
+    seg = ("16 kHz mono; Silero VAD (fallback to full clip if < 1 s speech); clips <= 6 s whole "
+           "(centre-trimmed to a multiple of 0.1 s), else 3 s windows / 1.5 s hop; "
+           "clip = L2(mean of L2 segment embeddings)")
+    meta = {k: ({"preprocessing": seg, **m} if k != "ecapa_org" else dict(m)) for k, m in v.meta.items()}
+    models = {"voice": v}
+    if external:
+        models["lid"] = LangId()
+    return models, meta
+
+
+def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
+    root = paths.features(source)
+    store = PartStore(root, which)
+    external = bool(manifest.external.any())
+    wanted = manifest[manifest.modality.isin({"face": ("face", "av"), "voice": ("voice", "av")}[which])]
+    skip = store.done_uids()
+    if which == "face" and external:
+        # items the voice pass already dropped (Bengali) are skipped; the passes may also run
+        # concurrently, in which case finalize removes dropped items from the face tables
+        skip |= set(PartStore(root, "voice").table("dropped").uid)
+    todo = wanted[~wanted.uid.isin(skip)]
+    say(f"[{which}] {len(wanted)} items, {len(wanted) - len(todo)} done or dropped, {len(todo)} to do")
+    if not len(todo):
+        return
+    models, meta = load_models(which, external)
+    (root / f"encoders_meta_{which}.json").write_text(json.dumps(meta, indent=1, default=str))
+    rows = todo.to_dict("records")
+    sem = threading.BoundedSemaphore(a.inflight)  # Pool.imap consumes its input eagerly
+
+    def feed():
+        for r in rows:
+            sem.acquire()
+            yield (r, which)
+
+    stats = {"items": 0, "dropped": 0, "errors": 0}
+    batch: list[dict] = []
+    pb = PartBuffer()
+    n, t = 0, time.time()
+    with mp.get_context("spawn").Pool(a.workers, initializer=_init_worker) as pool:
+        it = pool.imap_unordered(load_item, feed(), chunksize=1)  # >1 returns a plain generator (no timeout)
+        while n < len(rows):
+            try:
+                item = it.next(timeout=WATCHDOG_S)
+            except mp.TimeoutError as e:
+                raise RuntimeError(f"no item from the workers for {WATCHDOG_S} s; aborting (restart resumes)") from e
+            batch.append(item)
+            n += 1
+            if len(batch) >= a.batch or n == len(rows):
+                pb.add(process(batch, which, models, external))
+                for _ in batch:
+                    sem.release()
+                batch = []
+            if len(pb.uids) >= a.part or n == len(rows):
+                for k, v in pb.flush(store).items():
+                    stats[k] += v
+                from tailor.encoders import TIMER
+
+                rate = n / max(time.time() - t, 1e-9)
+                tt = {k: round(v) for k, v in sorted(TIMER.t.items(), key=lambda kv: -kv[1])}
+                say(f"[{which}] {n}/{len(rows)}, {rate:.1f}/s, eta {(len(rows) - n) / max(rate, 1e-9) / 3600:.2f} h, {stats}, gpu_s={tt}")
+
+
+def finalize(source: str, manifest: pd.DataFrame) -> dict:
+    """Parts of both passes -> flag cache layout per encoder + item tables."""
+    from flag.features import cache
+    from flag.ledger import git_sha
+
+    root = paths.features(source)
+    info = manifest.drop(columns=["loader", "ref", "container", "sha1", "modality"], errors="ignore")
+    report: dict = {"source": source}
+    dropped = set(PartStore(root, "voice").table("dropped").uid)
+    if bool(manifest.external.any()):
+        need = set(manifest.uid[manifest.modality.isin(("voice", "av"))])
+        missing = need - PartStore(root, "voice").done_uids()
+        if missing:
+            raise RuntimeError(f"{source}: voice pass (language ID) incomplete, {len(missing)} items missing")
+    for which in PASSES:
+        store = PartStore(root, which)
+        parts = store.parts()
+        if not parts:
+            continue
+        mfile = root / f"encoders_meta_{which}.json"
+        meta = json.loads(mfile.read_text()) if mfile.exists() else {}
+        items = store.table("items")
+        if not len(items):
+            continue
+        items["_part_row"] = np.arange(len(items))
+        items = items[~items.uid.isin(dropped)].reset_index(drop=True)  # Bengali (LID) never kept
+        items = items.merge(info, on="uid", how="left", suffixes=("", "_m"))
+        items.drop(columns="_part_row").to_parquet(root / f"items_{which}.parquet", index=False)
+        keep = (~items.sha1.duplicated()).to_numpy()  # one row per content (dev copies share it)
+        report[f"{which}_items"], report[f"{which}_unique_sha1"] = len(items), int(keep.sum())
+        extra = [c for c in ("identity", "split", "lists", "gender", "aug", "video", "clip", "lang_folder",
+                             "lid", "p_bn", "dur", "n_win", "aligned") if c in items]
+        idx = pd.concat([items.loc[keep, ["sha1", "uid"]].rename(columns={"uid": "path"}).reset_index(drop=True),
+                         items.loc[keep, extra].reset_index(drop=True)], axis=1)
+        rows_in_parts = items._part_row.to_numpy()
+        n_part_rows = len(store.table("items"))
+        names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")})
+        for n in names:
+            arr = np.concatenate([np.load(p / f"e_{n}.npy") for p in parts if (p / f"e_{n}.npy").exists()])
+            if len(arr) != n_part_rows:
+                raise RuntimeError(f"{source}/{n}: {len(arr)} rows vs {n_part_rows} part rows")
+            emb = arr[rows_in_parts[keep]]  # one copy; parts are already float16 (attrs float32)
+            del arr
+            m = {**meta.get(n, {}), "source": source, "git_sha": git_sha(), "tailor": "tailor_v0"}
+            d = cache.write(n, idx, emb, m, root)
+            del emb
+            wins = [p / f"w_{n}.npy" for p in parts if (p / f"w_{n}.npy").exists()]
+            if wins:
+                w = np.concatenate([np.load(x) for x in wins])
+                all_nwin = store.table("items").n_win.to_numpy().astype(int)
+                if len(w) != all_nwin.sum():
+                    raise RuntimeError(f"{source}/{n}: window count mismatch")
+                own_part = np.repeat(np.arange(len(all_nwin)), all_nwin)  # part row of each window
+                pos = np.full(len(all_nwin), -1)
+                pos[rows_in_parts] = np.arange(len(items))
+                own = pos[own_part]  # item row of each window, -1 if the item was dropped
+                sel = own >= 0
+                sel[sel] = keep[own[sel]]
+                np.save(d / "windows.npy", w[sel])
+                pd.DataFrame({"sha1": items.sha1.to_numpy()[own[sel]]}).to_parquet(d / "windows.parquet", index=False)
+            report[f"{n}_rows"] = int(keep.sum())
+    for kind in ("dropped", "errors"):
+        df = pd.concat([PartStore(root, w).table(kind) for w in PASSES], ignore_index=True)
+        df.to_parquet(root / f"{kind}.parquet", index=False)
+        report[kind] = len(df)
+    (root / "extract_report.json").write_text(json.dumps(report, indent=1, default=str))
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("source", choices=sources.ALL_SOURCES)
+    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "finalize"])
+    ap.add_argument("--limit", type=int, default=0, help="pilot: evenly spread sample of N items")
+    ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--batch", type=int, default=256)
+    ap.add_argument("--part", type=int, default=2048, help="items per part file")
+    ap.add_argument("--inflight", type=int, default=768, help="max decoded items waiting for the GPU")
+    a = ap.parse_args(argv)
+    os.environ.setdefault("FLAG_SB_SAVEDIR", os.path.expanduser("~/.cache/tailor_models/sb_ecapa"))
+
+    if a.which == "all":  # each pass in a fresh process so GPU memory is released in between
+        base = [sys.executable, "-m", "tailor.extract", a.source, "--limit", str(a.limit), "--workers",
+                str(a.workers), "--batch", str(a.batch), "--part", str(a.part), "--inflight", str(a.inflight)]
+        for w in ("voice", "face", "finalize"):
+            rc = subprocess.run([*base, "--pass", w]).returncode
+            if rc:
+                return rc
+        return 0
+
+    t0 = time.time()
+    manifest = sources.build(a.source)
+    if a.limit:
+        step = max(1, len(manifest) // a.limit)
+        manifest = manifest.iloc[::step].iloc[: a.limit].reset_index(drop=True)
+    root = paths.features(a.source)
+    root.mkdir(parents=True, exist_ok=True)
+    manifest.to_parquet(root / "manifest.parquet", index=False)
+    log = open(paths.logs() / f"extract_{a.source}.log", "a")
+
+    def say(msg: str) -> None:
+        line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} [{a.source}] {msg}"
+        print(line, flush=True)
+        log.write(line + "\n")
+        log.flush()
+
+    if a.which in PASSES:
+        run_pass(a.source, a.which, manifest, a, say)
+    else:
+        rep = finalize(a.source, manifest)
+        rep["minutes"] = round((time.time() - t0) / 60, 1)
+        say(f"finalized: {json.dumps(rep)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -72,3 +72,6 @@ scratch/pulled_*/
 scratch/staging_*/
 /submission_*.zip
 test/*.zip
+
+# ---- tailor: raw media, features, local venv ----
+/tailor_data/

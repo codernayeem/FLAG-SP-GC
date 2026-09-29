@@ -153,9 +153,12 @@ class EcapaSpeechBrain:
         import torch
         from speechbrain.inference.speaker import EncoderClassifier
 
+        import os
+
         self.torch = torch
+        savedir = os.environ.get("FLAG_SB_SAVEDIR", "/kaggle/working/sb_ecapa")
         self.enc = EncoderClassifier.from_hparams(
-            source=ECAPA_SB, savedir="/kaggle/working/sb_ecapa", run_opts={"device": device}
+            source=ECAPA_SB, savedir=savedir, run_opts={"device": device}
         )
         self.meta = {
             "checkpoint": f"hf:{ECAPA_SB}",

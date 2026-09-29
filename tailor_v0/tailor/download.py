@@ -1,0 +1,173 @@
+"""Resumable downloads of every raw archive, in priority order, with integrity checks.
+
+    python -m tailor.download [--only NAME ...] [--list]
+
+Hugging Face files are checked against the sha256 the Hub publishes (LFS oid). Google Drive files
+are checked by size (Drive publishes no hash). The link here is ~10 MB/s whatever the number of
+connections, so files are fetched one at a time with `curl -C -` (resume) until complete.
+
+Sources (all recorded in docs/declarations.md):
+  challenge   organiser Drive links in dataset/drive_link.txt (train_set.zip, dev_set.zip)
+  nym aug     augmented_faces.zip / augmented_voices.zip (nym_v0 recipes), same file
+  MAV-Celeb   organiser Drive folder 1OJyjXJULErvrvzLQmpJn5v8rRo0n_fod, train splits only
+  VoxCeleb2   https://huggingface.co/datasets/ProgramComputer/voxceleb (CC-BY-4.0): test mp4 and
+              the joined dev zips vox2_mp4_1..6 (joined by the uploader; they carry a central
+              directory, so members can be read directly)
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import time
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+from tailor import paths
+
+HF_REPO = "ProgramComputer/voxceleb"
+HF_RESOLVE = f"https://huggingface.co/datasets/{HF_REPO}/resolve/main/"
+HF_TREE = f"https://huggingface.co/api/datasets/{HF_REPO}/tree/main/"
+DRIVE = "https://drive.usercontent.google.com/download?id={}&export=download&confirm=t"
+
+
+@dataclass(frozen=True)
+class Item:
+    name: str  # local file name under raw/<group>/
+    group: str
+    url: str
+    size: int | None = None  # known size (Drive); HF sizes come from the API
+    hf_path: str | None = None
+
+
+def drive(name: str, group: str, file_id: str, size: int) -> Item:
+    return Item(name, group, DRIVE.format(file_id), size)
+
+
+def hf(path: str) -> Item:
+    return Item(Path(path).name, "vox2", HF_RESOLVE + path, None, path)
+
+
+ITEMS: list[Item] = [
+    drive("train_set.zip", "challenge", "1yL5XSO3EXdLnvq9UUfR-ry-4TFNVHZRx", 1428601179),
+    drive("dev_set.zip", "challenge", "1C2-U3CdKJEFRGHdSQL7MrnsnvujHI86b", 989881860),
+    drive("augmented_faces.zip", "nym_aug", "1xqoviR9QyKY8whuI8eNpFJ0f-nuN-4RA", 271837641),
+    drive("augmented_voices.zip", "nym_aug", "1UFMrMS9YuorlMRNKLcbL9QLMuSHroT5H", 3996561785),
+    drive("mavceleb_v3_tran.zip", "mavceleb", "1ZH3JVBEMtEmfKc24EZ7R1ZWXf4hZIkgq", 1693351345),
+    drive("mavceleb_v1_train.zip", "mavceleb", "1TwjKmLp4zCYc0Cs_WmWBkOFuhlbVe8Iw", 11301778303),
+    hf("vox2/vox2_meta.csv"),
+    hf("vox2/vox2_test_mp4.zip"),
+    *[hf(f"vox2/vox2_mp4_{k}.zip") for k in range(1, 7)],
+]
+
+
+def hf_listing() -> dict[str, dict]:
+    with urllib.request.urlopen(HF_TREE + "vox2", timeout=60) as r:
+        return {f["path"]: f for f in json.load(r)}
+
+
+def served_size(url: str) -> int | None:
+    """Content-Length of what the CDN actually serves (after redirects)."""
+    out = subprocess.run(["curl", "-sIL", url], capture_output=True, text=True).stdout
+    sizes = [int(ln.split(":", 1)[1]) for ln in out.splitlines() if ln.lower().startswith("content-length:")]
+    return sizes[-1] if sizes else None
+
+
+def zip_check(path: Path) -> int:
+    """Open the zip (central directory must parse); returns the number of entries."""
+    import zipfile
+
+    with zipfile.ZipFile(path) as zf:
+        return len(zf.infolist())
+
+
+def sha256_file(path: Path, chunk: int = 1 << 24) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        while block := fh.read(chunk):
+            h.update(block)
+    return h.hexdigest()
+
+
+def fetch(item: Item, meta: dict | None, log) -> dict:
+    dst = paths.raw() / item.group / item.name
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    size = item.size if item.size is not None else (meta or {}).get("size")
+    sha = ((meta or {}).get("lfs") or {}).get("oid")
+    note = ""
+    if item.hf_path:
+        # vox2_mp4_1.zip: the Hub listing says 26.99 GB (stale LFS pointer) while the CDN serves the
+        # real 49.998 GB joined zip (the six served sizes add up to the split dev parts). Trust the
+        # served size; the listed sha256 then describes another object and cannot be used.
+        real = served_size(item.url)
+        if real is not None and real != size:
+            note = f"listing size {size} is stale; served size {real} used; sha256 not checkable, zip CRCs checked on read"
+            size, sha = real, None
+    ok_marker = dst.with_suffix(dst.suffix + ".ok")
+    if ok_marker.exists() and dst.exists() and dst.stat().st_size == size:
+        return {"name": item.name, "status": "already verified"}
+    t0 = time.time()
+    tries = 0
+    while not (dst.exists() and size is not None and dst.stat().st_size >= size):
+        tries += 1
+        cmd = ["curl", "-sSL", "--fail", "-C", "-", "--retry", "20", "--retry-all-errors",
+               "--retry-delay", "5", "--speed-limit", "100000", "--speed-time", "120",
+               "-o", str(dst), item.url]
+        rc = subprocess.run(cmd).returncode
+        have = dst.stat().st_size if dst.exists() else 0
+        log(f"{item.name}: curl rc={rc}, {have / 1e9:.2f}/{(size or 0) / 1e9:.2f} GB, try {tries}")
+        if size is None and rc == 0:
+            break
+        if tries > 200:
+            raise RuntimeError(f"{item.name}: gave up after {tries} tries")
+        if rc != 0:
+            time.sleep(10)
+    have = dst.stat().st_size
+    if size is not None and have != size:
+        raise RuntimeError(f"{item.name}: size {have} != expected {size}")
+    if sha:
+        got = sha256_file(dst)
+        if got != sha:
+            raise RuntimeError(f"{item.name}: sha256 {got} != published {sha}")
+    entries = zip_check(dst) if dst.suffix == ".zip" else None
+    ok_marker.write_text(json.dumps({"size": have, "sha256": sha, "url": item.url, "zip_entries": entries, "note": note}))
+    return {"name": item.name, "status": "ok", "gb": round(have / 1e9, 2), "zip_entries": entries,
+            "minutes": round((time.time() - t0) / 60, 1), "sha256_checked": bool(sha), "note": note}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="*", default=None)
+    ap.add_argument("--list", action="store_true")
+    a = ap.parse_args(argv)
+    items = [i for i in ITEMS if not a.only or i.name in a.only]
+    listing = hf_listing() if any(i.hf_path for i in items) else {}
+    if a.list:
+        for i in items:
+            m = listing.get(i.hf_path or "", {})
+            print(f"{i.group:10s} {i.name:28s} {(i.size or m.get('size', 0)) / 1e9:7.2f} GB")
+        return 0
+    logf = paths.logs() / "download.log"
+
+    def log(msg: str) -> None:
+        line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
+        print(line, flush=True)
+        with open(logf, "a") as fh:
+            fh.write(line + "\n")
+
+    status = []
+    for i in items:
+        log(f"start {i.group}/{i.name}")
+        res = fetch(i, listing.get(i.hf_path) if i.hf_path else None, log)
+        log(f"done {json.dumps(res)}")
+        status.append(res)
+        (paths.reports() / "download_status.json").write_text(json.dumps(status, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
