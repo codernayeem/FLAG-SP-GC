@@ -20,7 +20,7 @@ Face crops
     vox1test: the annotation gives a face box per frame (X Y W H, 25 fps frame numbers) in a frame that is
       360 px high (verified against SCRFD detections); boxes are scaled by frame_height/360. The crop is
       a square of 2.0 x max(W, H) centred on the box of the middle frame, resized to 224x224.
-    voxblink2: vb2_meta carries per-frame face boxes (same layout as VoxCeleb1, pixels of the <=720p
+    voxblink2: vb2_meta carries per-frame face boxes (7 header lines + `frame x y w h`, pixels of the <=720p
       download), so the same 2.0x loose square crop is used. If the box does not fit the fetched frame the
       middle frame is saved whole with the short side resized to 224 (note='full_frame'); SCRFD
       downstream then finds the face. Language = majority Whisper label of the speaker (official asr_res).
@@ -325,6 +325,9 @@ class Resolver:
                 out["audio"] = (f["url"], h)
         if out["video"] is None:
             raise VideoFail("no_format", "no video format")
+        hs = [f.get("height") for f in (info.get("formats") or []) if f.get("vcodec", "none") != "none"
+              and f.get("height") and f["height"] <= 720]
+        out["ref_h"] = max(hs) if hs else 720  # height of the stream the VoxBlink2 authors annotated (bv<=720p)
         return out
 
 
@@ -620,21 +623,25 @@ def select_diverse(cands: list[Vb2Utt], n_english: int = 5000, per_turn: int = 2
 META_DIR = paths.raw() / "youtube" / "_meta"
 VB2_FPS = 25.0  # the official downloader re-encodes to 25 fps, meta frame numbers refer to that
 VB2_MAX_PER_SPEAKER = 10
-VB2_ENGLISH_SPEAKERS = 6000  # candidate pool only; the selection then takes 5,000 utterances
+VB2_ENGLISH_SPEAKERS = 0  # user decision: VoxBlink2 contributes NO English (neither speakers nor utterances)
 
 
 def parse_vb2_meta(text: str):
-    """VoxBlink2 meta/<spk>/<ytid>/<utt>.txt: the official cropper skips 7 header lines and then reads
-    `frame<TAB>x<TAB>y<TAB>w<TAB>h` rows (same layout as VoxCeleb1). Returns (start_s, end_s, middle box)."""
+    """VoxBlink2 meta/<spk>/<ytid>/<utt>.txt (verified on the real file): 7 header lines (Identity, Reference,
+    `Start and Duration:<TAB>s<TAB>d`, KBPS, blank, `FRAME X Y W H`, blank) then `frame x y w h` rows, frame =
+    zero-padded index at 25 fps of the downloaded video (first 60 s, <=720p). Like the official cropper:
+    start = first_frame/25, end = last_frame/25 (the header Start is NOT used, it can differ from the first
+    frame). Box pixels are those of the downloaded video at its native height, not 360-high.
+    Returns (start_s, end_s, middle box)."""
     rows = []
-    for line in text.splitlines():
+    for line in text.splitlines()[7:]:
         p = line.split()
         if len(p) == 5 and all(re.fullmatch(r"-?\d+", v) for v in p):
             rows.append(tuple(int(v) for v in p))
     if not rows:
         raise ValueError("no frame rows")
     f, x, y, w, h = rows[len(rows) // 2]
-    return rows[0][0] / VB2_FPS, (rows[-1][0] + 1) / VB2_FPS, (x, y, w, h)
+    return rows[0][0] / VB2_FPS, rows[-1][0] / VB2_FPS, (x, y, w, h)
 
 
 def speaker_languages(meta_dir: Path) -> pd.Series:
@@ -660,7 +667,7 @@ def speaker_languages(meta_dir: Path) -> pd.Series:
 
 def build_candidates(meta_dir: Path | None = None, seed: int = 0, log=None) -> Path:
     """Join vb2_meta.tar.gz (timestamps, face boxes) with the Whisper language of asr_res. Keeps at most
-    VB2_MAX_PER_SPEAKER utterances per speaker and VB2_ENGLISH_SPEAKERS English speakers (seeded);
+    VB2_MAX_PER_SPEAKER utterances per speaker and VB2_ENGLISH_SPEAKERS English speakers (0 = none);
     Bengali speakers/utterances are dropped here already. The meta tar is streamed in one pass."""
     import tarfile
 
@@ -684,7 +691,8 @@ def build_candidates(meta_dir: Path | None = None, seed: int = 0, log=None) -> P
                 continue
             if per_spk[spk] >= VB2_MAX_PER_SPEAKER:
                 continue
-            if str(utt_lang.get((spk, ytid, utt), sl)).lower() in BANNED_LANGS:
+            ul = str(utt_lang.get((spk, ytid, utt), sl)).lower()
+            if ul in BANNED_LANGS or (ul == "en" and not VB2_ENGLISH_SPEAKERS):
                 continue
             try:
                 st, en_, box = parse_vb2_meta(tf.extractfile(m).read().decode("utf-8", "replace"))
@@ -717,10 +725,13 @@ def _vb2_row(u, status, reason="", face="", voice="", secs=0.0, note=""):
             "secs": round(secs, 2), "note": note, "ts": _now()}
 
 
-def vb2_face(im, box):
-    """Loose 224 crop around the official box when it fits the frame; otherwise the whole frame with the
-    short side resized to 224 (SCRFD downstream finds the face). Returns (image, note)."""
+def vb2_face(im, box, ref_h: int = 720):
+    """Loose 224 crop around the official box (pixels of the ref_h-high annotated stream, scaled to the
+    fetched stream) when it fits the frame; otherwise the whole frame with the short side resized to 224
+    (SCRFD downstream finds the face). Returns (image, note)."""
     if box is not None:
+        s = im.height / ref_h
+        box = tuple(v * s for v in box)
         x, y, w, h = box
         if w > 8 and h > 8 and x >= 0 and y >= 0 and x + w <= im.width and y + h <= im.height:
             return im.crop(square_crop_box(box, im.width, im.height)).resize((FACE_SIZE, FACE_SIZE)), ""
@@ -734,7 +745,7 @@ def full_frame_224(im):
     return im.resize((max(FACE_SIZE, round(w * s)), max(FACE_SIZE, round(h * s))))
 
 
-def run_vb2(limit, dry_run, workers=1, log=None, n_english=5000):
+def run_vb2(limit, dry_run, workers=1, log=None, n_english=0):
     log = log or _log("voxblink2")
     cands = load_vb2_candidates()
     utts = select_diverse(cands, n_english=n_english, limit=limit)
@@ -784,7 +795,7 @@ def run_vb2(limit, dry_run, workers=1, log=None, n_english=5000):
                     if ca is None:
                         raise VideoFail("no_format", "no audio stream")
                     y = grab_audio(ca, u.start, u.end)
-                    im, note = vb2_face(grab_frame(cv, (u.start + u.end) / 2), u.box)
+                    im, note = vb2_face(grab_frame(cv, (u.start + u.end) / 2), u.box, info.get("ref_h", 720))
                     stem = vb2_stem(u.language, u.speaker, u.ytid, u.start)
                     write_wav(stem.with_suffix(".wav"), y)
                     save_jpg(im, stem.with_suffix(".jpg"))
@@ -844,7 +855,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--workers", type=int, default=1, help="concurrent videos (max 3)")
-    ap.add_argument("--english", type=int, default=5000, help="voxblink2: English utterance cap")
+    ap.add_argument("--english", type=int, default=0, help="voxblink2: English utterance cap (0 = no English)")
     ap.add_argument("--finalize", action="store_true", help="only rewrite index.parquet / extract vox1 wavs")
     ap.add_argument("--build-candidates", action="store_true", help="voxblink2: build candidate table from _meta")
     a = ap.parse_args(argv)

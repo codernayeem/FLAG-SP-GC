@@ -160,23 +160,26 @@ def test_write_wav_roundtrip(tmp_path):
     assert sr == 16000 and len(z) == 16000 and np.abs(z - y).max() < 1e-3
 
 
-VB2_TXT = "Identity : id1\nReference : abc\nOffset : 0\nFV Conf : 1\nASD Conf : 1\n\nFRAME X Y W H\n" + "".join(
-    f"{n}\t10\t20\t60\t70\n" for n in range(100, 150))
+VB2_TXT = ("Identity:\tid014705\nReference:\ta2f3IsxTkWw\nStart and Duration:\t4.340\t2.770\nKBPS:\t470.179\n\n"
+           "FRAME\tX\tY\tW\tH\n\n" + "".join(f"{n:06d}\t440\t52\t239\t338\n" for n in range(108, 178)))
 
 
 def test_parse_vb2_meta():
-    st, en, box = Y.parse_vb2_meta(VB2_TXT)
-    assert st == pytest.approx(4.0) and en == pytest.approx(6.0) and box == (10, 20, 60, 70)
+    st, en, box = Y.parse_vb2_meta(VB2_TXT)  # real format: 7 header lines, frames at 25 fps, official cropper
+    assert st == pytest.approx(108 / 25) and en == pytest.approx(177 / 25) and box == (440, 52, 239, 338)
 
 
 def test_vb2_face_crop_and_fallback():
     from PIL import Image
 
     im = Image.new("RGB", (640, 360))
-    out, note = Y.vb2_face(im, (100, 100, 50, 60))
+    out, note = Y.vb2_face(im, (100, 100, 50, 60), ref_h=360)
     assert out.size == (224, 224) and note == ""
-    out, note = Y.vb2_face(im, (600, 300, 100, 100))  # box outside the frame
+    out, note = Y.vb2_face(im, (600, 300, 100, 100), ref_h=360)  # box outside the frame
     assert out.size == (224 * 640 // 360, 224) and note == "full_frame"
+    # box annotated on a 720-high stream, fetched at 360: scaled by 0.5, fits
+    out, note = Y.vb2_face(im, (400, 200, 200, 200), ref_h=720)
+    assert out.size == (224, 224) and note == ""
 
 
 def test_build_candidates_from_synthetic_tars(tmp_path):
@@ -199,7 +202,7 @@ def test_build_candidates_from_synthetic_tars(tmp_path):
                 add(tf, f"meta/{spk}/{vid}/{u}.txt", VB2_TXT)
     Y.build_candidates(tmp_path)
     df = pd.read_parquet(tmp_path / "vb2_candidates.parquet")
-    assert set(df.speaker) == {"id1", "id3"}  # Bengali speaker dropped
-    assert set(df[df.speaker == "id1"].language) == {"de"} and len(df) == 4
+    assert set(df.speaker) == {"id1"}  # Bengali and English speakers dropped (no English from VoxBlink2)
+    assert set(df[df.speaker == "id1"].language) == {"de"} and len(df) == 2
     c = Y.load_vb2_candidates(tmp_path)
-    assert c[0].box == (10, 20, 60, 70)
+    assert c[0].box == (440, 52, 239, 338)
