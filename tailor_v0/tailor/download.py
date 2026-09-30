@@ -66,6 +66,8 @@ ITEMS: list[Item] = [
     hf("vox1/vox1_meta.csv"),
     hf("vox1/vox1_test_txt.zip"),
     hf("vox1/vox1_test_wav.zip"),
+    # VoxBlink2 official annotations (timestamps + face boxes), authors' Drive; media via tailor.youtube
+    drive("vb2_meta.tar.gz", "youtube/_meta", "1oYpxR7Bn_wKj2Ma6dBx_n5dznBybfubc", 10631777123),
     *[hf(f"vox2/vox2_mp4_{k}.zip") for k in range(1, 7)],
 ]
 
