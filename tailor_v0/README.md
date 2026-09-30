@@ -40,7 +40,7 @@ rule is conservative: it drops some English clips too. P(Bengali) is kept for ev
 | `ecapa_sb` | 192 | canonical segments; speechbrain spkrec-ecapa-voxceleb |
 | `ecapa_sb_pool` | 6144 | same model, pooled statistics (asp_bn output); no per-window file |
 | `wavlm_sv` | 512 | canonical segments; microsoft/wavlm-base-plus-sv, fp16 (cosine vs fp32 >= 0.999998) |
-| `ecapa_org` | 192 | organiser recipe: whole clip, no VAD, padded batches with relative lengths. Parity with the organiser features: cosine min 0.998, median 0.99994 |
+| `ecapa_org` | 192 | organiser recipe: whole clip, no VAD, padded batches with relative lengths, **not L2-normalised** (norms about 80 to 220, as in the organiser features; normalise before use). Parity with the organiser features: cosine min 0.998, median 0.99994 |
 
 Canonical voice segments: 16 kHz mono, Silero VAD (full clip if under 1 s of speech remains). Clips
 of 6 s or less are embedded whole, centre-trimmed to a multiple of 0.1 s (at most 0.1 s removed, so
