@@ -42,7 +42,14 @@ def ready(source: str) -> bool:
 
 def finished(source: str) -> bool:
     rep = paths.features(source) / "extract_report.json"
-    return rep.exists() and json.loads(rep.read_text()).get("complete", False)
+    if not rep.exists():
+        return False
+    r = json.loads(rep.read_text())
+    if not r.get("complete", False):
+        return False
+    if source in ("vox1test", "voxblink2"):
+        return False  # keep revisiting: new YouTube fetches grow the manifest
+    return True
 
 
 def log(msg: str) -> None:
@@ -84,7 +91,9 @@ def run_source(source: str, workers: int, inflight: int, only: str | None = None
         rep["sanity_eer"] = sanity(source)
     except Exception as e:  # noqa: BLE001 - sanity is informative only
         rep["sanity_eer"] = f"{type(e).__name__}: {e}"
-    rep["complete"] = True
+    grew = rep.get("face_items", 0) + rep.get("voice_items", 0) > 0
+    rep["complete"] = grew  # an empty result (e.g. voxblink2 before its metadata download finishes)
+    # is retried, not marked done, so growing YouTube-fetched sources get picked up automatically
     rep["hours"] = round((time.time() - t0) / 3600, 2)
     rep_path.write_text(json.dumps(rep, indent=1, default=str))
     with open(paths.reports() / "run_all.jsonl", "a") as fh:
