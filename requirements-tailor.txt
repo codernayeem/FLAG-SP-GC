@@ -32,3 +32,6 @@ pillow==12.3.0
 gdown==6.4.0
 ziglang==0.16.0
 cython==3.3.0
+# attribute models (tailor.attributes): MiVOLO remote code needs the `mivolo` package:
+#   uv pip install "setuptools<81"; git clone https://github.com/WildChlamydia/MiVOLO (commit 37475e3f8818b5f22448003feec3e64b01bfb188)
+#   uv pip install --no-deps --no-build-isolation ./MiVOLO    (timm 1.0.30 incompatibilities are shimmed at runtime)
