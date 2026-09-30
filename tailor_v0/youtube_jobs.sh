@@ -8,5 +8,5 @@ $PY -m tailor.youtube vox1test --workers 2
 $PY -m tailor.youtube vox1test --finalize
 until [ -f tailor_data/raw/youtube/_meta/vb2_meta.tar.gz.ok ]; do sleep 600; done
 [ -f tailor_data/raw/youtube/_meta/vb2_candidates.parquet ] || $PY -m tailor.youtube voxblink2 --build-candidates
-$PY -m tailor.youtube voxblink2 --workers 2 --english 5000
+$PY -m tailor.youtube voxblink2 --workers 2 --english    0
 $PY -m tailor.youtube voxblink2 --finalize
