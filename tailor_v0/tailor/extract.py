@@ -322,7 +322,10 @@ def finalize(source: str, manifest: pd.DataFrame) -> dict:
                          items.loc[keep, extra].reset_index(drop=True)], axis=1)
         rows_in_parts = items._part_row.to_numpy()
         n_part_rows = len(store.table("items"))
-        names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")})
+        from tailor.encoders import FACE_OUTPUTS, VOICE_OUTPUTS
+
+        # only the current encoder set (older parts may hold discarded encoders, e.g. vggface_fc7)
+        names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")} & set(FACE_OUTPUTS + VOICE_OUTPUTS))
         for n in names:
             arr = np.concatenate([np.load(p / f"e_{n}.npy") for p in parts if (p / f"e_{n}.npy").exists()])
             if len(arr) != n_part_rows:

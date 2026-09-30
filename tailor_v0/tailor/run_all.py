@@ -24,12 +24,16 @@ NEEDS = {
     "nym_aug_faces": ["nym_aug/augmented_faces.zip"],
     "nym_aug_voices": ["nym_aug/augmented_voices.zip"],
     "mavv1": ["mavceleb/mavceleb_v1_train.zip"],
+    "mavv2": ["mavceleb/mavceleb_v2_complete.zip"],
     "mavv3": ["mavceleb/mavceleb_v3_tran.zip"],
+    "vox1test": [],  # YouTube-fetched incrementally (tailor.youtube); rerun later for new items
+    "voxblink2": [],
     "vox2test": ["vox2/vox2_test_mp4.zip"],
     **{f"vox2dev_{k}": [f"vox2/vox2_mp4_{k}.zip"] for k in range(1, 7)},
 }
-ORDER = ["challenge", "train_shift", "nym_aug_faces", "nym_aug_voices", "mavv3", "mavv1", "vox2test",
-         *[f"vox2dev_{k}" for k in range(1, 7)]]
+RETRY_FAILED_S = 1800
+ORDER = ["challenge", "train_shift", "nym_aug_faces", "nym_aug_voices", "mavv3", "mavv1", "mavv2", "vox2test",
+         "vox1test", "voxblink2", *[f"vox2dev_{k}" for k in range(1, 7)]]
 
 
 def ready(source: str) -> bool:
@@ -48,10 +52,12 @@ def log(msg: str) -> None:
         fh.write(line + "\n")
 
 
-def run_source(source: str, workers: int, inflight: int) -> dict:
+def run_source(source: str, workers: int, inflight: int, only: str | None = None) -> dict | None:
     man = sources.build(source)
     mods = set(man.modality)
     passes = [w for w, m in (("voice", {"voice", "av"}), ("face", {"face", "av"})) if mods & m]
+    if only:
+        passes = [w for w in passes if w == only]
     base = [sys.executable, "-m", "tailor.extract", source, "--workers", str(workers), "--inflight", str(inflight)]
     t0 = time.time()
     # sequential: run concurrently, the face pass's ONNX Runtime arena ran out of GPU memory
@@ -64,6 +70,8 @@ def run_source(source: str, workers: int, inflight: int) -> dict:
             break
     if any(rcs.values()):
         raise RuntimeError(f"{source}: pass exit codes {rcs}")
+    if only:
+        return None  # a single pass: no finalize
     rc = subprocess.run([*base, "--pass", "finalize"], stdout=open(paths.logs() / f"{source}_finalize.out", "a"),
                         stderr=subprocess.STDOUT).returncode
     if rc:
@@ -89,17 +97,28 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sources", nargs="*", default=ORDER)
     ap.add_argument("--workers", type=int, default=6, help="CPU workers per pass (two passes run at once)")
     ap.add_argument("--inflight", type=int, default=384, help="decoded items waiting for the GPU, per pass")
+    ap.add_argument("--only-pass", choices=["voice", "face"], help="run just this pass for every source (no finalize)")
     a = ap.parse_args(argv)
     todo = [s for s in a.sources if not finished(s)]
     log(f"run_all start: {todo}")
+    failed_at: dict[str, float] = {}
     while todo:
-        src = next((s for s in todo if ready(s)), None)
+        now = time.time()
+        src = next((s for s in todo if ready(s) and now - failed_at.get(s, 0) > RETRY_FAILED_S), None)
         if src is None:
             time.sleep(60)
             continue
         log(f"{src}: start")
-        rep = run_source(src, a.workers, a.inflight)
-        log(f"{src}: done in {rep['hours']} h; " + json.dumps({k: v for k, v in rep.items() if k.endswith(("_items", "dropped", "errors"))}))
+        try:
+            rep = run_source(src, a.workers, a.inflight, a.only_pass)
+        except Exception as e:  # noqa: BLE001 - one broken source must not stop the others
+            log(f"{src}: FAILED ({type(e).__name__}: {e}); retry in {RETRY_FAILED_S // 60} min")
+            failed_at[src] = time.time()
+            continue
+        if rep is None:
+            log(f"{src}: {a.only_pass} pass done")
+        else:
+            log(f"{src}: done in {rep['hours']} h; " + json.dumps({k: v for k, v in rep.items() if k.endswith(("_items", "dropped", "errors"))}))
         todo.remove(src)
     log("run_all: all sources complete")
     return 0

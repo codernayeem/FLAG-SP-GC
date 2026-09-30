@@ -128,6 +128,6 @@ def face_prep(rgb: np.ndarray) -> dict:
     im = Image.fromarray(rgb)
     return {
         "bgr": np.ascontiguousarray(rgb[:, :, ::-1]),  # loose image for SCRFD + genderage
-        "vgg": np.asarray(im.resize((224, 224)), np.uint8),  # organiser load_img resize
+        "r224": np.asarray(im.resize((224, 224)), np.uint8),  # SE-ResNet-50 input (PIL default filter)
         "fn": np.asarray(im.resize((160, 160), Image.BILINEAR), np.uint8),  # torchvision Resize
     }

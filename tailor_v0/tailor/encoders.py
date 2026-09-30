@@ -3,18 +3,17 @@
 Inputs come prepared by the CPU workers (tailor.media): aligned 112 crops, 224/160 resized loose
 images, voice segments and their fbank features. Recipes (identical for every split):
 
-  vggface_fc7    organiser recipe: loose image, PIL RGB resize 224, BGR minus VGG means, fc7 ReLU
+  senet50_vggface2  VGGFace2 SE-ResNet-50 (keras-vggface v2.0 weights, torch port): loose image PIL
+                 resize 224, BGR minus VGGFace2 means, 2048-d average pool, L2
   facenet        nym recipe: loose image, PIL resize (160,160) bilinear, (x-0.5)/0.5,
                  InceptionResnetV1 (facenet-pytorch 'vggface2'), L2; fp32
   arcface_r50    SKT recipe: SCRFD 5-point norm_crop 112, insightface buffalo_l w600k_r50, flip TTA
   arcface_r100   same, antelopev2 glintr100
   adaface_ir101  same crop, CVLFace AdaFace IR-101 WebFace12M, flip TTA
   adaface_ir50   same crop, CVLFace AdaFace IR-50 WebFace4M, flip TTA
-  face_attr      insightface buffalo_l genderage on the detected box: (p_male, age)   [CPU worker]
-  face_quality   det_score, box_size, blur_lapvar, yaw_proxy                         [CPU worker]
   wespeaker_r293/_r34  the pinned WeSpeaker ONNX graphs converted to torch (onnx2torch, same
                  weights), run in fp16; input = kaldi fbank of each canonical segment
-  ecapa_sb (+ecapa_sb_pool 6144), fp32; wavlm_sv, fp16
+  ecapa_sb, fp32; wavlm_sv, fp16
                  segments: VAD, <= 6 s whole (0.1 s quantised), else 3 s / 1.5 s windows;
                  clip = L2(mean of L2 segment embeddings)
   ecapa_org      organiser recipe (yangwang825/ecapa-tdnn-vox2): whole clip, no VAD, padded batches
@@ -31,8 +30,8 @@ from collections import defaultdict
 
 import numpy as np
 
-FACE_OUTPUTS = ("vggface_fc7", "facenet", "arcface_r50", "arcface_r100", "adaface_ir101", "adaface_ir50", "face_attr", "face_quality")
-VOICE_OUTPUTS = ("wespeaker_r293", "wespeaker_r34", "ecapa_sb", "ecapa_sb_pool", "wavlm_sv", "ecapa_org")
+FACE_OUTPUTS = ("senet50_vggface2", "facenet", "arcface_r50", "arcface_r100", "adaface_ir101", "adaface_ir50")
+VOICE_OUTPUTS = ("wespeaker_r293", "wespeaker_r34", "ecapa_sb", "wavlm_sv", "ecapa_org")
 
 ADAFACE_IR50 = ("minchul/cvlface_adaface_ir50_webface4m", "60a65befbcf7e19284c4f3ac730f56867ed29594")
 ECAPA_ORG = ("yangwang825/ecapa-tdnn-vox2", "c605f57148d4e910d4241eec714d7bc948220adb")
@@ -126,13 +125,15 @@ class AdaFaceCVL:
 
 
 class FaceGPU:
+    """Encoder set (user decision 2026-09-30): AdaFace, ArcFace, FaceNet, VGGFace2 SE-ResNet-50.
+    SCRFD detection + 5-point alignment feeds ArcFace/AdaFace; FaceNet and SE-ResNet-50 take the
+    loose crop."""
+
     def __init__(self):
-        import torch
-        import urllib.request
-
-        from facenet_pytorch import InceptionResnetV1
-
         from concurrent.futures import ThreadPoolExecutor
+
+        import torch
+        from facenet_pytorch import InceptionResnetV1
 
         from flag.features.face import (
             ADAFACE_REPO,
@@ -140,20 +141,14 @@ class FaceGPU:
             INSIGHTFACE_RELEASE,
             AdaFaceRecognizer,
             Aligner,
-            GenderAge,
             InsightFaceRecognizer,
         )
-        from flag.features.vggface import WEIGHTS_URL, load_vggface
+        from tailor.senet50 import SENet50Face
 
         self.torch = torch
-        self.aligner, self.ga = Aligner(), GenderAge()
+        self.aligner = Aligner()
         self.pool = ThreadPoolExecutor(6)  # ORT releases the GIL: overlap per-image detection
-        h5 = os.path.join(cache_dir(), "vgg_face_weights.h5")
-        if not os.path.exists(h5):
-            urllib.request.urlretrieve(WEIGHTS_URL, h5 + ".part")
-            os.replace(h5 + ".part", h5)
-        trunk, top = load_vggface(h5)
-        self.vgg = torch.nn.Sequential(trunk, top).to(DEVICE).eval()
+        self.senet = SENet50Face(DEVICE)
         self.facenet = InceptionResnetV1(pretrained="vggface2").eval().to(DEVICE)
         self.rec = {
             "arcface_r50": InsightFaceRecognizer("buffalo_l", "w600k_r50"),
@@ -163,58 +158,41 @@ class FaceGPU:
         }
         crop = "SCRFD det_10g on 2x upscale of 56px-padded image; norm_crop 112 (5-point); flip TTA"
         self.meta = {
-            "vggface_fc7": {"checkpoint": WEIGHTS_URL, "training_data": "VGG Face dataset", "preprocessing": "organiser load_img: PIL RGB resize 224 (PIL default filter), RGB->BGR, minus VGG-Face means; fc7 after ReLU; fp32"},
+            "senet50_vggface2": dict(self.senet.meta),
             "facenet": {"checkpoint": FACENET_WEIGHTS, "training_data": "VGGFace2", "preprocessing": "nym recipe: loose image PIL resize (160,160) bilinear, (x-0.5)/0.5; L2; fp32"},
             "arcface_r50": {"checkpoint": "insightface buffalo_l/w600k_r50.onnx", "source": INSIGHTFACE_RELEASE.format("buffalo_l"), "training_data": "WebFace600K", "preprocessing": crop},
             "arcface_r100": {"checkpoint": "insightface antelopev2/glintr100.onnx", "source": INSIGHTFACE_RELEASE.format("antelopev2"), "training_data": "Glint360K", "preprocessing": crop},
             "adaface_ir101": {"checkpoint": f"hf:{ADAFACE_REPO}@{ADAFACE_REVISION}", "training_data": "WebFace12M", "preprocessing": crop},
             "adaface_ir50": {"checkpoint": f"hf:{ADAFACE_IR50[0]}@{ADAFACE_IR50[1]}", "training_data": "WebFace4M", "preprocessing": crop},
-            "face_attr": {"checkpoint": "insightface buffalo_l/genderage.onnx", "columns": ["p_male", "age"]},
-            "face_quality": {"detector": "buffalo_l det_10g", "columns": ["det_score", "box_size", "blur_lapvar", "yaw_proxy"]},
         }
 
     def _detect(self, bgr: np.ndarray) -> dict:
-        from flag.features.face import quality
-
         det = self.aligner(bgr)
-        q = quality(det)
-        return {
-            "crop": det.aligned,
-            "attr": np.array(self.ga(bgr, det.bbox), np.float32),
-            "qual": np.nan_to_num(np.array([q["det_score"], q["box_size"], q["blur_lapvar"], q["yaw_proxy"]], np.float32)),
-            "aligned": bool(det.ok),
-        }
+        return {"crop": det.aligned, "aligned": bool(det.ok)}
 
     def __call__(self, items: list[dict]) -> dict[str, np.ndarray]:
         """Adds 'aligned' to each item; returns encoder -> (B, d)."""
-        from flag.features.vggface import BGR_MEANS
-
         torch = self.torch
         dets = TIMER("detect", lambda: list(self.pool.map(self._detect, [it["bgr"] for it in items])))
         for it, d in zip(items, dets, strict=True):
             it.update(d)
         out: dict[str, np.ndarray] = {}
-        vgg = np.stack([it["vgg"] for it in items]).astype(np.float32)[..., ::-1] - BGR_MEANS
-        fn = np.stack([it["fn"] for it in items]).astype(np.float32) / 255.0
+        r224 = np.stack([it["r224"] for it in items])
+        fn = (np.stack([it["fn"] for it in items]).astype(np.float32) / 255.0 - 0.5) / 0.5
         crops = np.stack([it["crop"] for it in items])
-        fn = (fn - 0.5) / 0.5
-        v, f = [], []
-        torch.cuda.synchronize()
-        import time as _t
+        out["senet50_vggface2"] = TIMER("senet50", lambda: np.concatenate([self.senet(r224[i : i + 64]) for i in range(0, len(items), 64)]))
 
-        t0 = _t.time()
-        with torch.no_grad():
-            for i in range(0, len(items), 64):
-                x = torch.from_numpy(vgg[i : i + 64].transpose(0, 3, 1, 2).copy()).to(DEVICE)
-                v.append(self.vgg(x).float().cpu().numpy())
-                x = torch.from_numpy(fn[i : i + 64].transpose(0, 3, 1, 2).copy()).to(DEVICE)
-                f.append(self.facenet(x).float().cpu().numpy())
-        out["vggface_fc7"], out["facenet"] = np.concatenate(v), l2n(np.concatenate(f))
-        TIMER.t["vgg+facenet"] += _t.time() - t0
+        def facenet():
+            f = []
+            with torch.no_grad():
+                for i in range(0, len(items), 64):
+                    x = torch.from_numpy(fn[i : i + 64].transpose(0, 3, 1, 2).copy()).to(DEVICE)
+                    f.append(self.facenet(x).float().cpu().numpy())
+            return l2n(np.concatenate(f))
+
+        out["facenet"] = TIMER("facenet", facenet)
         for n, r in self.rec.items():
             out[n] = TIMER(n, lambda r=r: np.concatenate([r(crops[i : i + 128]) for i in range(0, len(crops), 128)]))
-        out["face_attr"] = np.stack([it["attr"] for it in items])
-        out["face_quality"] = np.stack([it["qual"] for it in items])
         return out
 
 
@@ -398,7 +376,6 @@ class VoiceGPU:
             "wespeaker_r293": self.r293.meta,
             "wespeaker_r34": self.r34.meta,
             "ecapa_sb": self.ecapa.meta,
-            "ecapa_sb_pool": {**self.ecapa.meta, "layer": "asp_bn output (pooled statistics, 6144-d)"},
             "wavlm_sv": self.wavlm.meta,
             "ecapa_org": self.org.meta,
         }
@@ -413,12 +390,12 @@ class VoiceGPU:
         owner = np.asarray(owner)
         raw = {"wespeaker_r293": TIMER("r293", self.r293, fb), "wespeaker_r34": TIMER("r34", self.r34, fb),
                "wavlm_sv": TIMER("wavlm", self.wavlm, segs)}
-        raw["ecapa_sb"], raw["ecapa_sb_pool"] = TIMER("ecapa_sb", self.ecapa, segs)
+        raw["ecapa_sb"] = TIMER("ecapa_sb", self.ecapa, segs)[0]
         out = {}
         for n, seg_emb in raw.items():
             w = l2n(np.stack(seg_emb))
             wins = [w[owner == bi] for bi in range(len(items))]
             clips = np.concatenate([l2n(x.mean(0)) for x in wins])
-            out[n] = (clips, wins if n != "ecapa_sb_pool" else [])
+            out[n] = (clips, wins)
         out["ecapa_org"] = (TIMER("ecapa_org", self.org, [it["wav"] for it in items]), [])
         return out

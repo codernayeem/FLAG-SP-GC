@@ -101,11 +101,11 @@ def test_mav_manifest_identity_and_modality(tmp_data):
 def _fake_part(store, uids, sha, which, nwin=(1, 2)):
     if which == "face":
         rows = [{"uid": u, "sha1": x, "img_h": 1, "img_w": 1, "n_frames": 0, "aligned": True} for u, x in zip(uids, sha)]
-        out = {"enc_f": (np.arange(len(uids) * 4, dtype=np.float32).reshape(len(uids), 4), [])}
+        out = {"facenet": (np.arange(len(uids) * 4, dtype=np.float32).reshape(len(uids), 4), [])}
     else:
         rows = [{"uid": u, "sha1": x, "dur": 1.0, "speech": 1.0, "n_win": k, "lid": "", "p_bn": 0.0, "shift": ""}
                 for u, x, k in zip(uids, sha, nwin)]
-        out = {"enc_v": (np.ones((len(uids), 3), np.float32), [np.full((k, 3), i, np.float32) for i, k in enumerate(nwin)])}
+        out = {"wespeaker_r293": (np.ones((len(uids), 3), np.float32), [np.full((k, 3), i, np.float32) for i, k in enumerate(nwin)])}
     store.write(rows, out, [], [], uids)
 
 
@@ -116,18 +116,18 @@ def test_part_store_resume_and_finalize_dedups_by_sha1(tmp_data):
         _fake_part(store, ["a", "b"], ["s1", "s2"], which)
         _fake_part(store, ["c", "d"], ["s3", "s1"], which)  # "d" has the same content as "a"
         assert store.done_uids() == {"a", "b", "c", "d"}
-    (root / "encoders_meta_face.json").write_text(json.dumps({"enc_f": {"checkpoint": "t"}}))
+    (root / "encoders_meta_face.json").write_text(json.dumps({"facenet": {"checkpoint": "t"}}))
     manifest = pd.DataFrame({"uid": list("abcd"), "modality": "av", "loader": "zip", "ref": list("abcd"),
                              "container": "", "sha1": "", "external": False, "identity": ["x", "x", "y", "x"]})
     rep = extract.finalize("unit", manifest)
-    assert rep["face_unique_sha1"] == 3 and rep["enc_f_rows"] == 3 and rep["enc_v_rows"] == 3
+    assert rep["face_unique_sha1"] == 3 and rep["facenet_rows"] == 3 and rep["wespeaker_r293_rows"] == 3
     from flag.features import cache
 
-    idx, emb, meta = cache.read("enc_f", root)
+    idx, emb, meta = cache.read("facenet", root)
     assert list(idx.sha1) == ["s1", "s2", "s3"] and list(idx.identity) == ["x", "x", "y"]
     assert emb.shape == (3, 4) and meta["checkpoint"] == "t" and meta["source"] == "unit"
-    w = np.load(root / "enc_v" / "windows.npy")
-    assert len(w) == len(pd.read_parquet(root / "enc_v" / "windows.parquet")) == 1 + 2 + 1  # d dropped
+    w = np.load(root / "wespeaker_r293" / "windows.npy")
+    assert len(w) == len(pd.read_parquet(root / "wespeaker_r293" / "windows.parquet")) == 1 + 2 + 1  # d dropped
 
 
 def test_is_bengali():
@@ -146,10 +146,10 @@ def test_finalize_removes_lid_dropped_items_from_both_passes(tmp_data):
     assert rep["face_items"] == 2 and rep["voice_items"] == 2 and rep["dropped"] == 1
     from flag.features import cache
 
-    idx, emb, _ = cache.read("enc_f", root)
+    idx, emb, _ = cache.read("facenet", root)
     assert list(idx.sha1) == ["s1", "s3"]
     assert np.allclose(emb[1], np.arange(8, 12))  # row of "c", not of the dropped "b"
-    wp = pd.read_parquet(root / "enc_v" / "windows.parquet")
+    wp = pd.read_parquet(root / "wespeaker_r293" / "windows.parquet")
     assert list(wp.sha1) == ["s1", "s1", "s3", "s3", "s3"]
 
 
@@ -160,3 +160,15 @@ def test_finalize_refuses_external_source_without_complete_lid(tmp_data):
                              "container": "", "sha1": "", "external": True})
     with pytest.raises(RuntimeError, match="language ID"):
         extract.finalize("unit3", manifest)
+
+
+def test_finalize_ignores_discarded_encoders_in_old_parts(tmp_data):
+    root = paths.features("unit4")
+    store = extract.PartStore(root, "face")
+    rows = [{"uid": "a", "sha1": "s1", "img_h": 1, "img_w": 1, "n_frames": 0, "aligned": True}]
+    store.write(rows, {"facenet": (np.ones((1, 4), np.float32), []), "vggface_fc7": (np.ones((1, 8), np.float32), [])}, [], [], ["a"])
+    manifest = pd.DataFrame({"uid": ["a"], "modality": "face", "loader": "file", "ref": ["a"],
+                             "container": "", "sha1": "", "external": False})
+    rep = extract.finalize("unit4", manifest)
+    assert "facenet_rows" in rep and "vggface_fc7_rows" not in rep
+    assert not (root / "vggface_fc7").exists()

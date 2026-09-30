@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -49,7 +50,7 @@ def drive(name: str, group: str, file_id: str, size: int) -> Item:
 
 
 def hf(path: str) -> Item:
-    return Item(Path(path).name, "vox2", HF_RESOLVE + path, None, path)
+    return Item(Path(path).name, Path(path).parts[0], HF_RESOLVE + path, None, path)
 
 
 ITEMS: list[Item] = [
@@ -61,13 +62,51 @@ ITEMS: list[Item] = [
     drive("mavceleb_v1_train.zip", "mavceleb", "1TwjKmLp4zCYc0Cs_WmWBkOFuhlbVe8Iw", 11301778303),
     hf("vox2/vox2_meta.csv"),
     hf("vox2/vox2_test_mp4.zip"),
+    drive("mavceleb_v2_complete.zip", "mavceleb", "1OY2x3G6JnA7g779CADhA3FCCrrrL0gSE", 13477476090),
+    hf("vox1/vox1_meta.csv"),
+    hf("vox1/vox1_test_txt.zip"),
+    hf("vox1/vox1_test_wav.zip"),
     *[hf(f"vox2/vox2_mp4_{k}.zip") for k in range(1, 7)],
 ]
 
 
 def hf_listing() -> dict[str, dict]:
-    with urllib.request.urlopen(HF_TREE + "vox2", timeout=60) as r:
-        return {f["path"]: f for f in json.load(r)}
+    out = {}
+    for d in ("vox1", "vox2"):
+        with urllib.request.urlopen(HF_TREE + d, timeout=60) as r:
+            out.update({f["path"]: f for f in json.load(r)})
+    return out
+
+
+DRIVE_CHUNK = 64 * 2**20
+RETRY_DEFERRED_S = 3600
+
+
+class Deferred(Exception):
+    """Temporary refusal (Drive download quota): try again later, keep going with other files."""
+
+
+def fetch_drive_chunked(url: str, dst: Path, size: int, log) -> None:
+    """Google Drive answers a whole-file request for large files with a 'Quota exceeded' HTML page,
+    but serves byte ranges. Append 64 MB ranges; a chunk is kept only if it has exactly the
+    requested length (an HTML error page never does)."""
+    tmp = dst.with_suffix(dst.suffix + ".chunk")
+    fails = 0
+    while (have := dst.stat().st_size if dst.exists() else 0) < size:
+        end = min(have + DRIVE_CHUNK, size) - 1
+        rc = subprocess.run(["curl", "-sSL", "--fail", "-r", f"{have}-{end}", "-o", str(tmp), url]).returncode
+        got = tmp.stat().st_size if tmp.exists() else 0
+        if rc == 0 and got == end - have + 1:
+            with open(dst, "ab") as out, open(tmp, "rb") as src:
+                shutil.copyfileobj(src, out)
+            fails = 0
+        else:
+            fails += 1
+            log(f"{dst.name}: chunk {have}-{end} failed (rc={rc}, {got} bytes), retry {fails}")
+            if fails >= 3:
+                raise Deferred(f"{dst.name}: Drive refuses ranges (quota); deferred")
+            time.sleep(10 * fails)
+        tmp.unlink(missing_ok=True)
 
 
 def served_size(url: str) -> int | None:
@@ -111,6 +150,8 @@ def fetch(item: Item, meta: dict | None, log) -> dict:
     if ok_marker.exists() and dst.exists() and dst.stat().st_size == size:
         return {"name": item.name, "status": "already verified"}
     t0 = time.time()
+    if "drive.usercontent.google.com" in item.url and size:
+        fetch_drive_chunked(item.url, dst, size, log)
     tries = 0
     while not (dst.exists() and size is not None and dst.stat().st_size >= size):
         tries += 1
@@ -160,12 +201,24 @@ def main(argv: list[str] | None = None) -> int:
             fh.write(line + "\n")
 
     status = []
-    for i in items:
-        log(f"start {i.group}/{i.name}")
-        res = fetch(i, listing.get(i.hf_path) if i.hf_path else None, log)
-        log(f"done {json.dumps(res)}")
-        status.append(res)
-        (paths.reports() / "download_status.json").write_text(json.dumps(status, indent=1))
+    todo = list(items)
+    while todo:
+        deferred = []
+        for i in todo:
+            log(f"start {i.group}/{i.name}")
+            try:
+                res = fetch(i, listing.get(i.hf_path) if i.hf_path else None, log)
+            except Deferred as e:
+                log(str(e))
+                deferred.append(i)
+                continue
+            log(f"done {json.dumps(res)}")
+            status.append(res)
+            (paths.reports() / "download_status.json").write_text(json.dumps(status, indent=1))
+        todo = deferred
+        if todo:
+            log(f"{len(todo)} deferred file(s); retrying in {RETRY_DEFERRED_S} s")
+            time.sleep(RETRY_DEFERRED_S)
     return 0
 
 

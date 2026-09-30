@@ -128,7 +128,7 @@ def _aug_kind(p: PurePosixPath) -> str:
 def mavceleb(version: str) -> pd.DataFrame:
     """MAV-Celeb train zip: faces/<lang>/<id>/<video>/*.jpg and voices/<lang>/<id>/<video>/*.wav
     (nesting depth may vary; identity = the idNNNN path part)."""
-    name = {"v1": "mavceleb_v1_train.zip", "v3": "mavceleb_v3_tran.zip"}[version]
+    name = {"v1": "mavceleb_v1_train.zip", "v2": "mavceleb_v2_complete.zip", "v3": "mavceleb_v3_tran.zip"}[version]
     z = paths.raw() / "mavceleb" / name
     rows = []
     for i in _zip_members(z, (".jpg", ".jpeg", ".png", ".wav")):
@@ -136,6 +136,8 @@ def mavceleb(version: str) -> pd.DataFrame:
         mod = "voice" if p.suffix.lower() == ".wav" else "face"
         ident = next((x for x in p.parts if x.startswith("id") and x[2:].isdigit()), "")
         lang = next((x for x in p.parts if x.lower() in {"english", "urdu", "german", "hindi"}), "")
+        if lang.lower() in {"bengali", "bangla"}:
+            continue  # never Bengali speech or its paired faces
         rows.append({"uid": i.filename, "modality": mod, "loader": "zip", "ref": i.filename,
                      "container": str(z), "external": True, "identity": f"mav{version}_{ident}",
                      "lang_folder": lang, "video": p.parts[-2] if len(p.parts) > 2 else ""})
@@ -162,15 +164,19 @@ def build(source: str) -> pd.DataFrame:
         return nym_aug_faces()
     if source == "nym_aug_voices":
         return nym_aug_voices()
-    if source in ("mavv1", "mavv3"):
+    if source in ("mavv1", "mavv2", "mavv3"):
         return mavceleb(source[-2:])
     if source == "vox2test":
         return vox2("vox2_test_mp4.zip", "vox2test")
+    if source in ("vox1test", "voxblink2"):  # YouTube-fetched (tailor.youtube); grows as it downloads
+        from tailor.youtube import manifest
+
+        return _frame(manifest(source).to_dict("records"))
     if source.startswith("vox2dev_"):
         k = int(source.split("_")[1])
         return vox2(f"vox2_mp4_{k}.zip", "vox2dev")
     raise ValueError(source)
 
 
-ALL_SOURCES = ["challenge", "train_shift", "nym_aug_faces", "nym_aug_voices", "mavv1", "mavv3",
-               "vox2test", *[f"vox2dev_{k}" for k in range(1, 7)]]
+ALL_SOURCES = ["challenge", "train_shift", "nym_aug_faces", "nym_aug_voices", "mavv1", "mavv2", "mavv3",
+               "vox2test", *[f"vox2dev_{k}" for k in range(1, 7)], "vox1test", "voxblink2"]
