@@ -62,7 +62,8 @@ def log(msg: str) -> None:
 def run_source(source: str, workers: int, inflight: int, only: str | None = None) -> dict | None:
     man = sources.build(source)
     mods = set(man.modality)
-    passes = [w for w, m in (("voice", {"voice", "av"}), ("face", {"face", "av"})) if mods & m]
+    passes = [w for w, m in (("voice", {"voice", "av"}), ("vattr", {"voice", "av"}), ("face", {"face", "av"}),
+                             ("fattr", {"face", "av"})) if mods & m]
     if only:
         passes = [w for w in passes if w == only]
     base = [sys.executable, "-m", "tailor.extract", source, "--workers", str(workers), "--inflight", str(inflight)]
@@ -106,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sources", nargs="*", default=ORDER)
     ap.add_argument("--workers", type=int, default=6, help="CPU workers per pass (two passes run at once)")
     ap.add_argument("--inflight", type=int, default=384, help="decoded items waiting for the GPU, per pass")
-    ap.add_argument("--only-pass", choices=["voice", "face"], help="run just this pass for every source (no finalize)")
+    ap.add_argument("--only-pass", choices=["voice", "face", "vattr", "fattr"], help="run just this pass for every source (no finalize)")
     a = ap.parse_args(argv)
     todo = [s for s in a.sources if not finished(s)]
     log(f"run_all start: {todo}")

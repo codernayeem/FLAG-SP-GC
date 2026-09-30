@@ -42,7 +42,12 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 WATCHDOG_S = 600  # no decoded item for this long -> abort (a lost task would otherwise hang imap)
 
 _ZIPS: dict[str, zipfile.ZipFile] = {}
-PASSES = ("voice", "face")
+PASSES = ("voice", "face", "vattr", "fattr")
+# attribute passes (age / gender / language models, tailor.attributes) reuse the decoding of the
+# embedding passes but run separately, so finished embeddings are never recomputed
+MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face"}
+ATTR_OUTPUTS = ("mivolo_v2", "insightface_genderage", "audeering_age_gender", "moorlee_gender",
+                "commonlanguage_lid", "commonlanguage_lid_probs")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -77,15 +82,16 @@ def load_item(job: tuple[dict, str]) -> dict:
     )
 
     row, which = job
+    base = MODALITY_OF[which]
     out = {"uid": row["uid"], "error": ""}
     try:
         data = _read_bytes(row)
         out["sha1"] = row.get("sha1") or hashlib.sha1(data).hexdigest()
         rgb = wav = None
         if row["modality"] == "av":
-            dec = decode_mp4(data, want_face=which == "face", want_voice=which == "voice")
+            dec = decode_mp4(data, want_face=base == "face", want_voice=base == "voice")
             rgb, wav, out["n_frames"] = dec.get("rgb"), dec.get("wav"), dec.get("n_frames", 0)
-        elif which == "face":
+        elif base == "face":
             rgb = load_image_bytes(data)
         else:
             wav = load_audio_bytes(data)
@@ -94,9 +100,11 @@ def load_item(job: tuple[dict, str]) -> dict:
                 from flag.features.voice import degrade
 
                 wav, out["shift"] = degrade(wav, out["sha1"])
-            segs, st = canonical_segments(wav)
-            out.update(st)
-            out["wav"], out["segs"], out["fbank"] = wav, segs, [fbank(x) for x in segs]
+            out["wav"], out["dur"] = wav, len(wav) / 16000
+            if which == "voice":  # attribute models take the whole clip; no VAD / windows
+                segs, st = canonical_segments(wav)
+                out.update(st)
+                out["segs"], out["fbank"] = segs, [fbank(x) for x in segs]
         if rgb is not None:
             out["img_h"], out["img_w"] = rgb.shape[:2]
             out["face"] = face_prep(rgb)
@@ -204,6 +212,13 @@ def process(batch: list[dict], which: str, models: dict, external: bool) -> dict
                 lab, pbn = lid_of.get(b["uid"], ("", float("nan")))
                 rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b["dur"], "speech": b["speech"],
                              "n_win": b["n_win"], "lid": lab, "p_bn": pbn, "shift": b.get("shift", "")})
+    elif which in ("vattr", "fattr"):
+        if ok:
+            res = models[which]([b if which == "vattr" else b["face"] for b in ok])
+            out = {n: (e, []) for n, e in res.items()}
+            for b in ok:
+                rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b.get("dur", float("nan")),
+                             "img_h": b.get("img_h", 0), "img_w": b.get("img_w", 0)})
     else:
         if ok:
             emb = models["face"]([b["face"] for b in ok])
@@ -218,6 +233,11 @@ def load_models(which: str, external: bool) -> tuple[dict, dict]:
     from tailor.encoders import FaceGPU, LangId, VoiceGPU, cap_gpu_memory
 
     cap_gpu_memory()
+    if which in ("vattr", "fattr"):
+        from tailor.attributes import FaceAttrGPU, VoiceAttrGPU
+
+        m = VoiceAttrGPU() if which == "vattr" else FaceAttrGPU()
+        return {which: m}, m.meta
     if which == "face":
         f = FaceGPU()
         return {"face": f}, f.meta
@@ -236,9 +256,14 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
     root = paths.features(source)
     store = PartStore(root, which)
     external = bool(manifest.external.any())
-    wanted = manifest[manifest.modality.isin({"face": ("face", "av"), "voice": ("voice", "av")}[which])]
+    wanted = manifest[manifest.modality.isin((MODALITY_OF[which], "av"))]
     skip = store.done_uids()
-    if which == "face" and external:
+    if which in ("vattr", "fattr") and external:
+        # attribute models only see what the voice pass (language ID) kept: no Bengali ever
+        need = set(manifest.uid[manifest.modality.isin(("voice", "av"))])
+        if not need <= PartStore(root, "voice").done_uids():
+            raise RuntimeError(f"{source}: run the voice pass (language ID) before the {which} pass")
+    if which != "voice" and external:
         # items the voice pass already dropped (Bengali) are skipped; the passes may also run
         # concurrently, in which case finalize removes dropped items from the face tables
         skip |= set(PartStore(root, "voice").table("dropped").uid)
@@ -325,7 +350,7 @@ def finalize(source: str, manifest: pd.DataFrame) -> dict:
         from tailor.encoders import FACE_OUTPUTS, VOICE_OUTPUTS
 
         # only the current encoder set (older parts may hold discarded encoders, e.g. vggface_fc7)
-        names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")} & set(FACE_OUTPUTS + VOICE_OUTPUTS))
+        names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")} & set(FACE_OUTPUTS + VOICE_OUTPUTS + ATTR_OUTPUTS))
         for n in names:
             arr = np.concatenate([np.load(p / f"e_{n}.npy") for p in parts if (p / f"e_{n}.npy").exists()])
             if len(arr) != n_part_rows:
@@ -361,7 +386,7 @@ def finalize(source: str, manifest: pd.DataFrame) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("source", choices=sources.ALL_SOURCES)
-    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "finalize"])
+    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "finalize"])
     ap.add_argument("--limit", type=int, default=0, help="pilot: evenly spread sample of N items")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--batch", type=int, default=256)
@@ -373,7 +398,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.which == "all":  # each pass in a fresh process so GPU memory is released in between
         base = [sys.executable, "-m", "tailor.extract", a.source, "--limit", str(a.limit), "--workers",
                 str(a.workers), "--batch", str(a.batch), "--part", str(a.part), "--inflight", str(a.inflight)]
-        for w in ("voice", "face", "finalize"):
+        for w in ("voice", "vattr", "face", "fattr", "finalize"):
             rc = subprocess.run([*base, "--pass", w]).returncode
             if rc:
                 return rc

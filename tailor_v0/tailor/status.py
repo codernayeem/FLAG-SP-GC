@@ -35,7 +35,7 @@ def source_line(src: str) -> str:
             parts = [f"{k[:-6]} {r[k]:,}" for k in ("face_items", "voice_items") if k in r]
             return f"DONE {src}: {', '.join(parts)}, dropped {r.get('dropped', 0)}, errors {r.get('errors', 0)}, {r.get('hours', '?')} h"
     done = {}
-    for which in ("voice", "face"):
+    for which in ("voice", "vattr", "face", "fattr"):
         d = root / f"_parts_{which}"
         if d.exists():
             n = 0

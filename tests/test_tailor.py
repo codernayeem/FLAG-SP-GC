@@ -172,3 +172,27 @@ def test_finalize_ignores_discarded_encoders_in_old_parts(tmp_data):
     rep = extract.finalize("unit4", manifest)
     assert "facenet_rows" in rep and "vggface_fc7_rows" not in rep
     assert not (root / "vggface_fc7").exists()
+
+
+def test_finalize_includes_attribute_passes(tmp_data):
+    root = paths.features("unit5")
+    rows = [{"uid": "a", "sha1": "s1", "dur": 1.0, "img_h": 0, "img_w": 0}]
+    extract.PartStore(root, "vattr").write(rows, {"audeering_age_gender": (np.ones((1, 4), np.float32), [])}, [], [], ["a"])
+    extract.PartStore(root, "fattr").write(rows, {"mivolo_v2": (np.ones((1, 2), np.float32), [])}, [], [], ["a"])
+    manifest = pd.DataFrame({"uid": ["a"], "modality": "av", "loader": "zip", "ref": ["a"],
+                             "container": "", "sha1": "", "external": False})
+    rep = extract.finalize("unit5", manifest)
+    assert rep["audeering_age_gender_rows"] == 1 and rep["mivolo_v2_rows"] == 1
+    assert (root / "items_vattr.parquet").exists() and (root / "items_fattr.parquet").exists()
+
+
+def test_attribute_pass_refuses_external_source_before_lid(tmp_data):
+    import types
+
+    root = paths.features("unit6")
+    root.mkdir(parents=True)
+    manifest = pd.DataFrame({"uid": ["a"], "modality": "av", "loader": "zip", "ref": ["a"],
+                             "container": "", "sha1": "", "external": True})
+    a = types.SimpleNamespace(workers=1, batch=4, part=4, inflight=4)
+    with pytest.raises(RuntimeError, match="language ID"):
+        extract.run_pass("unit6", "vattr", manifest, a, lambda m: None)
