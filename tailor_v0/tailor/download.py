@@ -67,7 +67,9 @@ ITEMS: list[Item] = [
     hf("vox1/vox1_test_txt.zip"),
     hf("vox1/vox1_test_wav.zip"),
     # VoxBlink2 official annotations (timestamps + face boxes), authors' Drive; media via tailor.youtube
-    drive("vb2_meta.tar.gz", "youtube/_meta", "1oYpxR7Bn_wKj2Ma6dBx_n5dznBybfubc", 10631777123),
+    # vb2_meta.tar.gz (VoxBlink2 annotations, Drive id 1oYpxR7Bn_wKj2Ma6dBx_n5dznBybfubc, 10,631,777,123
+    # bytes) was downloaded manually by the user (Drive quota); its .ok marker is written only after
+    # the metadata format is verified, because it releases the VoxBlink2 fetch in youtube_jobs.sh
     *[hf(f"vox2/vox2_mp4_{k}.zip") for k in range(1, 7)],
 ]
 
