@@ -196,3 +196,24 @@ def test_attribute_pass_refuses_external_source_before_lid(tmp_data):
     a = types.SimpleNamespace(workers=1, batch=4, part=4, inflight=4)
     with pytest.raises(RuntimeError, match="language ID"):
         extract.run_pass("unit6", "vattr", manifest, a, lambda m: None)
+
+
+def test_english_sampling_rule_is_deterministic_and_about_10_percent():
+    import hashlib
+
+    frac = extract.english_fraction("vox2dev_3")
+    assert frac == 0.10 and extract.english_fraction("mavv1") is None
+    hs = [hashlib.sha1(str(i).encode()).hexdigest() for i in range(20000)]
+    kept = sum(extract.keep_english(h, frac) for h in hs)
+    assert 1800 < kept < 2200
+    assert all(extract.keep_english(h, frac) == extract.keep_english(h, frac) for h in hs[:50])
+    assert extract.is_english("en: English") and not extract.is_english("hi: Hindi")
+
+
+def test_sampled_out_uses_lid_labels_of_done_voice_parts(tmp_data):
+    root = paths.features("vox2dev_9")
+    rows = [{"uid": f"u{i}", "sha1": f"{i:08x}" + "0" * 32, "dur": 1.0, "speech": 1.0, "n_win": 1,
+             "lid": "en: English" if i < 6 else "hi: Hindi", "p_bn": 0.0, "shift": ""} for i in range(8)]
+    extract.PartStore(root, "voice").write(rows, {"wespeaker_r293": (np.ones((8, 3), np.float32), [np.ones((1, 3), np.float32)] * 8)}, [], [], [r["uid"] for r in rows])
+    gone = extract.sampled_out("vox2dev_9", root)
+    assert gone <= {f"u{i}" for i in range(6)} and not any(u in gone for u in ("u6", "u7"))

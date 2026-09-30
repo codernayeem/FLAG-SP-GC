@@ -188,6 +188,36 @@ class PartBuffer:
 # ---------------------------------------------------------------------------------------------
 # GPU side
 # ---------------------------------------------------------------------------------------------
+# Language sampling (user decision 2026-10-01): VoxCeleb2 dev keeps every non-English item but only
+# 10% of the English ones (language = VoxLingua107 top-1, which already runs on every voice). The
+# keep/drop decision is a function of the content hash, so it is the same in every pass.
+ENGLISH_KEEP = {"vox2dev": 0.10}
+
+
+def english_fraction(source: str) -> float | None:
+    return ENGLISH_KEEP.get(source.rsplit("_", 1)[0])
+
+
+def is_english(label: str) -> bool:
+    return label.split(":")[0].strip().lower() == "en"
+
+
+def keep_english(sha1: str, fraction: float) -> bool:
+    return int(sha1[:8], 16) / 0x100000000 < fraction
+
+
+def sampled_out(source: str, root: Path) -> set[str]:
+    """uids of English items the sampling rule removes (from the voice pass's LID labels)."""
+    frac = english_fraction(source)
+    if frac is None:
+        return set()
+    v = PartStore(root, "voice").table("items")
+    if not len(v) or "lid" not in v:
+        return set()
+    drop = v.lid.map(lambda x: isinstance(x, str) and is_english(x)) & ~v.sha1.map(lambda h: keep_english(h, frac))
+    return set(v.uid[drop])
+
+
 def is_bengali(label: str) -> bool:
     return label.split(":")[0].strip().lower() in {"bn", "bengali"}
 
@@ -206,6 +236,12 @@ def process(batch: list[dict], which: str, models: dict, external: bool) -> dict
             dropped = [{"uid": b["uid"], "sha1": b["sha1"], "lid": lid_of[b["uid"]][0], "p_bn": lid_of[b["uid"]][1]}
                        for b in ok if is_bengali(lid_of[b["uid"]][0])]
             ok = [b for b in ok if not is_bengali(lid_of[b["uid"]][0])]
+            frac = models.get("english_fraction")
+            if frac is not None:  # sampled-out English is neither embedded nor kept (saves GPU time)
+                gone = [b for b in ok if is_english(lid_of[b["uid"]][0]) and not keep_english(b["sha1"], frac)]
+                dropped += [{"uid": b["uid"], "sha1": b["sha1"], "lid": lid_of[b["uid"]][0],
+                             "p_bn": lid_of[b["uid"]][1], "reason": "english_sampled"} for b in gone]
+                ok = [b for b in ok if b not in gone]
         if ok:
             out = models["voice"](ok)
             for b in ok:
@@ -264,9 +300,9 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
         if not need <= PartStore(root, "voice").done_uids():
             raise RuntimeError(f"{source}: run the voice pass (language ID) before the {which} pass")
     if which != "voice" and external:
-        # items the voice pass already dropped (Bengali) are skipped; the passes may also run
-        # concurrently, in which case finalize removes dropped items from the face tables
-        skip |= set(PartStore(root, "voice").table("dropped").uid)
+        # items the voice pass dropped (Bengali, sampled-out English) are skipped; items embedded
+        # before a sampling rule existed are skipped too (finalize removes them from the caches)
+        skip |= set(PartStore(root, "voice").table("dropped").uid) | sampled_out(source, root)
     todo = wanted[~wanted.uid.isin(skip)]
     say(f"[{which}] {len(wanted)} items, {len(wanted) - len(todo)} done or dropped, {len(todo)} to do")
     if not len(todo):
@@ -274,6 +310,7 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
     if (manifest.loader == "file_shift").any() and shutil.which("ffmpeg") is None:
         raise RuntimeError("ffmpeg not found: the codec degradation needs it")
     models, meta = load_models(which, external)
+    models["english_fraction"] = english_fraction(source)
     (root / f"encoders_meta_{which}.json").write_text(json.dumps(meta, indent=1, default=str))
     rows = todo.to_dict("records")
     sem = threading.BoundedSemaphore(a.inflight)  # Pool.imap consumes its input eagerly
@@ -319,7 +356,7 @@ def finalize(source: str, manifest: pd.DataFrame) -> dict:
     root = paths.features(source)
     info = manifest.drop(columns=["loader", "ref", "container", "sha1", "modality"], errors="ignore")
     report: dict = {"source": source}
-    dropped = set(PartStore(root, "voice").table("dropped").uid)
+    dropped = set(PartStore(root, "voice").table("dropped").uid) | sampled_out(source, root)
     if bool(manifest.external.any()):
         need = set(manifest.uid[manifest.modality.isin(("voice", "av"))])
         missing = need - PartStore(root, "voice").done_uids()
