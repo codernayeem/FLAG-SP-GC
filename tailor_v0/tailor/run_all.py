@@ -54,9 +54,14 @@ def run_source(source: str, workers: int, inflight: int) -> dict:
     passes = [w for w, m in (("voice", {"voice", "av"}), ("face", {"face", "av"})) if mods & m]
     base = [sys.executable, "-m", "tailor.extract", source, "--workers", str(workers), "--inflight", str(inflight)]
     t0 = time.time()
-    procs = {w: subprocess.Popen([*base, "--pass", w], stdout=open(paths.logs() / f"{source}_{w}.out", "a"),
-                                 stderr=subprocess.STDOUT) for w in passes}
-    rcs = {w: p.wait() for w, p in procs.items()}
+    # sequential: run concurrently, the face pass's ONNX Runtime arena ran out of GPU memory
+    # next to the voice pass (mavv3, 2026-09-30); concurrency only gained ~20%
+    rcs = {}
+    for w in passes:
+        rcs[w] = subprocess.run([*base, "--pass", w], stdout=open(paths.logs() / f"{source}_{w}.out", "a"),
+                                stderr=subprocess.STDOUT).returncode
+        if rcs[w]:
+            break
     if any(rcs.values()):
         raise RuntimeError(f"{source}: pass exit codes {rcs}")
     rc = subprocess.run([*base, "--pass", "finalize"], stdout=open(paths.logs() / f"{source}_finalize.out", "a"),
