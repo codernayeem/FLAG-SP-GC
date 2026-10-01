@@ -52,6 +52,18 @@ Face and voice models never share a process. Together they overfill the 12 GB ca
 pages GPU memory into system RAM and slows every call 3 to 5 times. Each source runs a voice pass
 (language ID first for external data) and a face pass concurrently, then a finalize step.
 
+## Data notes
+
+- MAV-Celeb v1 / v2 repeat the same face image across consecutive frames of a video (up to about
+  1,000 byte-identical files). Caches hold one row per unique content (sha1): v1 has 278,610 face
+  files but 49,720 unique faces, v2 has 371,626 files but 37,603 unique. `items_face.parquet` maps
+  every file to its sha1, so per-file lookups still work. No duplicate crosses identities in v1/v2;
+  MAV-Celeb v3 has one image filed under two identities.
+- VoxCeleb2 mp4s with a missing audio or video stream (about 0.1%) are recorded in `errors.parquet`.
+- VoxCeleb2 dev keeps every non-English clip and a deterministic 10% of the English ones (language
+  = VoxLingua107 top-1); dropped clips are listed in `dropped.parquet` with reason `english_sampled`.
+- VoxBlink2 stopped at 482 clips after YouTube required a sign-in (user decision 2026-10-01).
+
 ## Layout
 
 ```
