@@ -19,8 +19,5 @@ if [ -f "$MEM" ] && ! pgrep -f "^\.venv/bin/python -m tailor\.status" >/dev/null
   setsid nohup .venv/bin/python -m tailor.status --memory "$MEM" --loop 600 >> tailor_data/logs/status.stdout 2>&1 < /dev/null &
   echo "status updater started"
 fi
-# YouTube-side fetches (VoxCeleb1 test faces, VoxBlink2); resumable
-if ! pgrep -f "^bash tailor_v0/youtube_jobs\.sh" >/dev/null && ! pgrep -f "^\.venv/bin/python -m tailor\.youtube" >/dev/null; then
-  setsid nohup bash tailor_v0/youtube_jobs.sh >> tailor_data/logs/youtube_jobs.stdout 2>&1 < /dev/null &
-  echo "youtube jobs resumed"
-fi
+# YouTube-side fetches stopped by user decision (2026-10-01: VoxBlink2 halted at 482 clips after a
+# YouTube sign-in check; VoxCeleb1 test complete). Start manually: bash tailor_v0/youtube_jobs.sh

@@ -47,9 +47,7 @@ def finished(source: str) -> bool:
     r = json.loads(rep.read_text())
     if not r.get("complete", False):
         return False
-    if source in ("vox1test", "voxblink2"):
-        return False  # keep revisiting: new YouTube fetches grow the manifest
-    return True
+    return True  # vox1test / voxblink2 fetches are stopped (2026-10-01), so they finish normally
 
 
 def log(msg: str) -> None:
