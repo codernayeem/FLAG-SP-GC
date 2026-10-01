@@ -36,6 +36,7 @@ import json
 import logging
 import random
 import re
+import sys
 import shutil
 import threading
 import time
@@ -255,14 +256,19 @@ _FAIL_PATTERNS = [
 
 
 def classify_error(msg: str) -> str:
+    """Per-video failures (private, age-gated, removed, a single 403 ...) are recorded and skipped.
+    Only a session-wide bot check stops the run (the supervisor waits, then resumes); it is never
+    worked around. Before 2026-10-02 an age gate ("Sign in to confirm your age") stopped the run."""
     m = msg.lower()
-    if "sign in to confirm" in m or "not a bot" in m or "http error 403" in m:
-        raise StopRun(f"bot check / 403 from YouTube: {msg[:300]}")
-    if "429" in m or "too many requests" in m:
-        return "rate_limited"
-    for pat, name in _FAIL_PATTERNS:
+    for pat, name in _FAIL_PATTERNS:  # per-video reasons first, so an age gate is not a bot check
         if re.search(pat, m):
             return name
+    if "not a bot" in m or "please sign in" in m or "sign in to confirm" in m:
+        raise StopRun(f"bot check from YouTube: {msg[:300]}")
+    if "429" in m or "too many requests" in m:
+        return "rate_limited"
+    if "http error 403" in m:
+        return "forbidden"
     return "error"
 
 
@@ -514,6 +520,8 @@ def run_vox1(limit, dry_run, workers=1, log=None):
     extract_vox1_wavs(idx, log)
     df = idx.to_parquet()
     _summary(df, log)
+    global STOPPED
+    STOPPED = STOPPED or stop.is_set()
     return df
 
 
@@ -813,7 +821,12 @@ def run_vb2(limit, dry_run, workers=1, log=None, n_english=0):
         list(ex.map(job, by_vid.items()))
     df = idx.to_parquet()
     _summary(df, log)
+    global STOPPED
+    STOPPED = STOPPED or stop.is_set()
     return df
+
+
+STOPPED = False  # set when a run ended on a bot check / repeated 429 / 403 streak
 
 
 # ---------------------------------------------------------------------------------------------
@@ -872,7 +885,8 @@ def main(argv=None):
         run_vox1(a.limit, a.dry_run, a.workers)
     else:
         run_vb2(a.limit, a.dry_run, a.workers, n_english=a.english)
+    return 3 if STOPPED else 0  # 3: stopped by YouTube (back off, then resume)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

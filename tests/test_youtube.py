@@ -206,3 +206,22 @@ def test_build_candidates_from_synthetic_tars(tmp_path):
     assert set(df[df.speaker == "id1"].language) == {"de"} and len(df) == 2
     c = Y.load_vb2_candidates(tmp_path)
     assert c[0].box == (440, 52, 239, 338)
+
+
+def test_age_gate_is_a_per_video_failure_not_a_stop():
+    from tailor.youtube import classify_error
+
+    assert classify_error("ERROR: [youtube] x: Sign in to confirm your age. This video may be inappropriate") == "age"
+    assert classify_error("ERROR: [youtube] x: Private video. Sign in if you've been granted access") == "private"
+    assert classify_error("ERROR: HTTP Error 403: Forbidden") == "forbidden"
+
+
+def test_bot_check_stops_the_run():
+    import pytest
+
+    from tailor.youtube import StopRun, classify_error
+
+    with pytest.raises(StopRun):
+        classify_error("ERROR: [youtube] x: Sign in to confirm you're not a bot")
+    with pytest.raises(StopRun):
+        classify_error("ERROR: [youtube] x: Please sign in. Use --cookies-from-browser")
