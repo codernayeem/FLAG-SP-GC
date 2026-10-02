@@ -263,13 +263,19 @@ def classify_error(msg: str) -> str:
     for pat, name in _FAIL_PATTERNS:  # per-video reasons first, so an age gate is not a bot check
         if re.search(pat, m):
             return name
-    if "not a bot" in m or "please sign in" in m or "sign in to confirm" in m:
+    if "not a bot" in m:
         raise StopRun(f"bot check from YouTube: {msg[:300]}")
+    if "please sign in" in m or "sign in to confirm" in m:
+        # one login-only video is skipped; only a streak across different videos means a session block
+        return "login_required"
     if "429" in m or "too many requests" in m:
         return "rate_limited"
     if "http error 403" in m:
         return "forbidden"
     return "error"
+
+
+LOGIN_STREAK_STOP = 5  # consecutive different videos demanding sign-in -> treat as a session-wide block
 
 
 class Resolver:
@@ -306,6 +312,7 @@ class Resolver:
                 with yt_dlp.YoutubeDL(opts) as y:
                     info = y.extract_info(f"https://www.youtube.com/watch?v={ytid}", download=False)
                 self._strikes = 0
+                self._login_streak = 0
                 break
             except Exception as e:  # yt_dlp.utils.DownloadError and network errors
                 reason = classify_error(str(e))
@@ -318,6 +325,10 @@ class Resolver:
                         self.log.info(f"429, backing off {back}s")
                     time.sleep(back)
                     continue
+                if reason == "login_required":
+                    self._login_streak = getattr(self, "_login_streak", 0) + 1
+                    if self._login_streak >= LOGIN_STREAK_STOP:
+                        raise StopRun(f"{self._login_streak} videos in a row demand sign-in (session block)") from e
                 raise VideoFail(reason, str(e).replace("\n", " ")[:300]) from e
         else:
             raise VideoFail("rate_limited", "429 after backoff")

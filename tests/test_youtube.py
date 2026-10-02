@@ -223,5 +223,4 @@ def test_bot_check_stops_the_run():
 
     with pytest.raises(StopRun):
         classify_error("ERROR: [youtube] x: Sign in to confirm you're not a bot")
-    with pytest.raises(StopRun):
-        classify_error("ERROR: [youtube] x: Please sign in. Use --cookies-from-browser")
+    assert classify_error("ERROR: [youtube] x: Please sign in. Use --cookies-from-browser") == "login_required"
