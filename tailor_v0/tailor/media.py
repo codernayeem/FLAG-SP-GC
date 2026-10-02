@@ -17,7 +17,6 @@ flag.features.face (GPU) in the main process.
 from __future__ import annotations
 
 import io
-import os
 
 import numpy as np
 

@@ -30,6 +30,8 @@ timm==1.0.30
 einops==0.8.2
 pillow==12.3.0
 gdown==6.4.0
+yt-dlp==2026.8.19  # tailor.youtube (VoxCeleb1 test faces, VoxBlink2)
+joblib==1.6.0  # moorlee sklearn pickles (comes with scikit-learn)
 ziglang==0.16.0
 cython==3.3.0
 # attribute models (tailor.attributes): MiVOLO remote code needs the `mivolo` package:

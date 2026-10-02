@@ -111,7 +111,7 @@ def _mivolo_compat() -> None:
     orig = v.VOLO.__init__
 
     def init(self, *a, **k):
-        k.update(dict(zip(old, a)))
+        k.update(dict(zip(old, a, strict=False)))
         return orig(self, **k)
 
     v.VOLO.__init__ = init
