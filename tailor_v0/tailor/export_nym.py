@@ -25,8 +25,14 @@ import pandas as pd
 from flag.features import cache
 from tailor import paths, sources
 
-FACE = {"senet50_vggface2", "facenet", "arcface_r50", "arcface_r100", "adaface_ir101", "adaface_ir50"}
-NAMED: dict[str, list[str]] = {}
+FACE = {"senet50_vggface2", "facenet", "arcface_r50", "arcface_r100", "adaface_ir101", "adaface_ir50",
+        "mivolo_v2", "insightface_genderage"}
+NAMED: dict[str, list[str]] = {
+    "mivolo_v2": ["age", "p_male"],
+    "insightface_genderage": ["p_male", "age"],
+    "audeering_age_gender": ["age", "p_female", "p_male", "p_child"],
+    "moorlee_gender": ["p_male"],
+}
 
 
 def out_root() -> Path:
