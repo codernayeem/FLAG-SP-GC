@@ -217,3 +217,19 @@ def test_sampled_out_uses_lid_labels_of_done_voice_parts(tmp_data):
     extract.PartStore(root, "voice").write(rows, {"wespeaker_r293": (np.ones((8, 3), np.float32), [np.ones((1, 3), np.float32)] * 8)}, [], [], [r["uid"] for r in rows])
     gone = extract.sampled_out("vox2dev_9", root)
     assert gone <= {f"u{i}" for i in range(6)} and not any(u in gone for u in ("u6", "u7"))
+
+
+def test_dropped_parquet_lists_every_removed_item_with_a_reason(tmp_data):
+    root = paths.features("vox2dev_8")
+    rows = [{"uid": f"u{i}", "sha1": f"{i:08x}" + "0" * 32, "dur": 1.0, "speech": 1.0, "n_win": 1,
+             "lid": "en: English", "p_bn": 0.0, "shift": ""} for i in range(4)]
+    vs = extract.PartStore(root, "voice")
+    vs.write(rows, {"wespeaker_r293": (np.ones((4, 3), np.float32), [np.ones((1, 3), np.float32)] * 4)}, [], [], [r["uid"] for r in rows])
+    vs.write([], {}, [{"uid": "b", "sha1": "f" * 40, "lid": "bn: Bengali", "p_bn": 0.9}], [], ["b"])
+    manifest = pd.DataFrame({"uid": [r["uid"] for r in rows] + ["b"], "modality": "av", "loader": "zip",
+                             "ref": "x", "container": "", "sha1": "", "external": True})
+    extract.finalize("vox2dev_8", manifest)
+    d = pd.read_parquet(root / "dropped.parquet")
+    assert d.reason.notna().all() and (d.set_index("uid").loc["b", "reason"] == "bengali_lid")
+    gone = extract.sampled_out("vox2dev_8", root)
+    assert set(d.uid[d.reason == "english_sampled"]) == gone

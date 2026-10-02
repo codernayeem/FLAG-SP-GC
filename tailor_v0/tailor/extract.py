@@ -414,6 +414,20 @@ def finalize(source: str, manifest: pd.DataFrame) -> dict:
             report[f"{n}_rows"] = int(keep.sum())
     for kind in ("dropped", "errors"):
         df = pd.concat([PartStore(root, w).table(kind) for w in PASSES], ignore_index=True)
+        if kind == "dropped":
+            # one schema: every removed item with a reason. Items embedded before the English
+            # sampling rule existed are removed here (sampled_out) and listed too.
+            if "reason" not in df:
+                df["reason"] = None
+            df["reason"] = df["reason"].fillna("bengali_lid")
+            late = sorted(sampled_out(source, root) - set(df.uid))
+            if late:
+                v = PartStore(root, "voice").table("items").set_index("uid")
+                df = pd.concat([df, pd.DataFrame({"uid": late, "sha1": v.loc[late, "sha1"].to_numpy(),
+                                                  "lid": v.loc[late, "lid"].to_numpy(),
+                                                  "p_bn": v.loc[late, "p_bn"].to_numpy(),
+                                                  "reason": "english_sampled"})], ignore_index=True)
+            report["dropped_by_reason"] = df["reason"].value_counts().to_dict()
         df.to_parquet(root / f"{kind}.parquet", index=False)
         report[kind] = len(df)
     (root / "extract_report.json").write_text(json.dumps(report, indent=1, default=str))
