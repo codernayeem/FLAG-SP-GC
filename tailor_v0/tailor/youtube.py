@@ -200,6 +200,10 @@ def scale_box(box, img_h: int):
 # ---------------------------------------------------------------------------------------------
 # Index (append-only jsonl, latest record per utt_id wins)
 # ---------------------------------------------------------------------------------------------
+def _is_network_row(r: dict) -> bool:
+    return r.get("reason") == "network" or is_network_error(r.get("note") or "")
+
+
 class Index:
     def __init__(self, ds: str):
         self.ds = ds
@@ -214,7 +218,7 @@ class Index:
                 if line.strip():
                     r = json.loads(line)
                     self.rows[r["utt_id"]] = r
-                    if r["status"] != "ok":
+                    if r["status"] != "ok" and not _is_network_row(r):
                         self.attempts[r["utt_id"]] += 1
 
     def done(self, uid: str) -> bool:
@@ -228,7 +232,7 @@ class Index:
     def add(self, row: dict):
         with self.lock:
             self.rows[row["utt_id"]] = row
-            if row["status"] != "ok":
+            if row["status"] != "ok" and not _is_network_row(row):
                 self.attempts[row["utt_id"]] += 1
             with open(self.path, "a") as fh:
                 fh.write(json.dumps(row) + "\n")
@@ -255,11 +259,20 @@ _FAIL_PATTERNS = [
 ]
 
 
+NETWORK_PATTERNS = r"failed to resolve|unable to download api page|name resolution|network is unreachable|timed out|connection (reset|refused|aborted)|remote end closed"
+
+
+def is_network_error(msg: str) -> bool:
+    return bool(re.search(NETWORK_PATTERNS, str(msg).lower()))
+
+
 def classify_error(msg: str) -> str:
     """Per-video failures (private, age-gated, removed, a single 403 ...) are recorded and skipped.
     Only a session-wide bot check stops the run (the supervisor waits, then resumes); it is never
     worked around. Before 2026-10-02 an age gate ("Sign in to confirm your age") stopped the run."""
     m = msg.lower()
+    if is_network_error(m):  # our connection, not the video: retry later, never a video failure
+        return "network"
     for pat, name in _FAIL_PATTERNS:  # per-video reasons first, so an age gate is not a bot check
         if re.search(pat, m):
             return name
@@ -313,6 +326,7 @@ class Resolver:
                     info = y.extract_info(f"https://www.youtube.com/watch?v={ytid}", download=False)
                 self._strikes = 0
                 self._login_streak = 0
+                self._net_streak = 0
                 break
             except Exception as e:  # yt_dlp.utils.DownloadError and network errors
                 reason = classify_error(str(e))
@@ -324,6 +338,12 @@ class Resolver:
                     if self.log:
                         self.log.info(f"429, backing off {back}s")
                     time.sleep(back)
+                    continue
+                if reason == "network":
+                    self._net_streak = getattr(self, "_net_streak", 0) + 1
+                    if self._net_streak >= 3:
+                        raise StopRun("network unreachable (3 consecutive errors)") from e
+                    time.sleep(30 * self._net_streak)
                     continue
                 if reason == "login_required":
                     self._login_streak = getattr(self, "_login_streak", 0) + 1

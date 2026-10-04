@@ -224,3 +224,15 @@ def test_bot_check_stops_the_run():
     with pytest.raises(StopRun):
         classify_error("ERROR: [youtube] x: Sign in to confirm you're not a bot")
     assert classify_error("ERROR: [youtube] x: Please sign in. Use --cookies-from-browser") == "login_required"
+
+
+def test_network_errors_are_retryable_and_never_count_as_attempts(tmp_path, monkeypatch):
+    from tailor import youtube
+
+    msg = "ERROR: [youtube] x: Unable to download API page: HTTPSConnection(host='www.youtube.com'): Failed to resolve"
+    assert youtube.classify_error(msg) == "network"
+    monkeypatch.setattr(youtube, "root", lambda ds: tmp_path)
+    idx = youtube.Index("voxblink2")
+    for _ in range(5):
+        idx.add({"utt_id": "u1", "status": "fail", "reason": "error", "note": msg})
+    assert not idx.done("u1")  # legacy network rows (reason 'error') never exhaust the attempts
