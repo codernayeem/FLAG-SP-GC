@@ -198,8 +198,13 @@ def english_fraction(source: str) -> float | None:
     return ENGLISH_KEEP.get(source.rsplit("_", 1)[0])
 
 
+# VoxLingua107 labels much accented English in VoxCeleb2 as Welsh ('cy', ~133k clips; real Welsh
+# speakers are very rare there), so 'cy' counts as English for the sampling rule (user 2026-10-05)
+ENGLISH_LIKE = {"en", "cy"}
+
+
 def is_english(label: str) -> bool:
-    return label.split(":")[0].strip().lower() == "en"
+    return label.split(":")[0].strip().lower() in ENGLISH_LIKE
 
 
 def keep_english(sha1: str, fraction: float) -> bool:

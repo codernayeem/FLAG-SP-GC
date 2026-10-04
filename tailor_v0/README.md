@@ -61,7 +61,10 @@ pages GPU memory into system RAM and slows every call 3 to 5 times. Each source 
   MAV-Celeb v3 has one image filed under two identities.
 - VoxCeleb2 mp4s with a missing audio or video stream (about 0.1%) are recorded in `errors.parquet`.
 - VoxCeleb2 dev keeps every non-English clip and a deterministic 10% of the English ones (language
-  = VoxLingua107 top-1); dropped clips are listed in `dropped.parquet` with reason `english_sampled`.
+  = VoxLingua107 top-1; 'cy' counts as English since 2026-10-05, because VoxLingua107 labels much
+  accented English as Welsh); dropped clips are listed in `dropped.parquet` with reason
+  `english_sampled`. After this change VoxCeleb2 dev keeps 492,646 clips (the Results table below
+  predates it: per-zip voices 95,311 / 91,072 / 85,070 / 94,254 / 94,671 / 32,268).
 - VoxBlink2 stopped at 482 clips after YouTube required a sign-in (user decision 2026-10-01).
 
 ## Layout

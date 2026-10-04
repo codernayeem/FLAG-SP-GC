@@ -208,6 +208,7 @@ def test_english_sampling_rule_is_deterministic_and_about_10_percent():
     assert 1800 < kept < 2200
     assert all(extract.keep_english(h, frac) == extract.keep_english(h, frac) for h in hs[:50])
     assert extract.is_english("en: English") and not extract.is_english("hi: Hindi")
+    assert extract.is_english("cy: Welsh")  # accented English mislabelled by VoxLingua107
 
 
 def test_sampled_out_uses_lid_labels_of_done_voice_parts(tmp_data):
