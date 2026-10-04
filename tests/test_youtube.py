@@ -236,3 +236,9 @@ def test_network_errors_are_retryable_and_never_count_as_attempts(tmp_path, monk
     for _ in range(5):
         idx.add({"utt_id": "u1", "status": "fail", "reason": "error", "note": msg})
     assert not idx.done("u1")  # legacy network rows (reason 'error') never exhaust the attempts
+
+
+def test_not_available_is_permanent_unavailable():
+    from tailor.youtube import classify_error
+
+    assert classify_error("ERROR: [youtube] x: This video is not available") == "unavailable"

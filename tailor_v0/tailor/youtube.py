@@ -249,7 +249,7 @@ class Index:
 # ---------------------------------------------------------------------------------------------
 _FAIL_PATTERNS = [
     (r"private video", "private"),
-    (r"video unavailable|this video is unavailable|no longer available|does not exist", "unavailable"),
+    (r"video unavailable|this video is unavailable|this video is not available|no longer available|does not exist", "unavailable"),
     (r"removed|terminated|violat", "removed"),
     (r"copyright", "copyright"),
     (r"confirm your age|age-restricted|inappropriate", "age"),
