@@ -23,9 +23,5 @@ if [ -f "$MEM" ] && ! pgrep -f "^\.venv/bin/python -m tailor\.status" >/dev/null
 fi
 # YouTube-side fetches stopped by user decision (2026-10-01: VoxBlink2 halted at 482 clips after a
 # YouTube sign-in check; VoxCeleb1 test complete). Start manually: bash tailor_v0/youtube_jobs.sh
-# VoxBlink2 fetch supervisor (waits for VoxCeleb2 dev embeddings, then fetches with backoff)
-if ! pgrep -f "^bash tailor_v0/youtube_supervisor\.sh" >/dev/null && \
-   ! grep -q "all candidates processed" tailor_data/logs/youtube_supervisor.log 2>/dev/null; then
-  setsid nohup bash tailor_v0/youtube_supervisor.sh >> tailor_data/logs/youtube_supervisor.stdout 2>&1 < /dev/null &
-  echo "youtube supervisor started"
-fi
+# VoxBlink2 fetch STOPPED by user decision 2026-10-05 (5 days left before the deadline); restart
+# manually with: bash tailor_v0/youtube_supervisor.sh
