@@ -85,7 +85,7 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
   - Open risk, flagged to the user: the labels were built from real-world identities of dev subjects. If the organisers object, stop
     using it and fall back to local CV + CodaBench.
 
-## Project state (updated 2026-09-26; older than the focus above; keep current, details in docs/log/)
+## Project state (snapshot of 2026-09-26, Kaggle era; the 'Current focus' above is newer; details in docs/log/)
 - (REMOVED 2026-10-05, `flag.estimator` and the `skt_v*`/`nayeem_*` zips it read are gone) old pseudo-label dev estimator:
   - Pseudo-labels come from p006: the top 50% of pairs in each list.
   - The proxy is mapped to real dev EER per cell. Leave-one-out error is 1-4 points; Spearman 0.80.
@@ -162,9 +162,10 @@ Lessons:
 3. Before the repo goes public (27 Nov): `dataset/meta_file_train_set.csv` and `dataset/drive_link.txt` (teammate commit b904e12) are in git history; publish from a fresh repo or rewrite history. `docs/gpu_budget.csv` and `docs/kaggle_jobs.csv` contain the Kaggle username. `python -m flag.release_check` lists all findings.
 4. Licences marked "verify before release" in docs/declarations.md (insightface models, AdaFace, WavLM); ICASSP author kit URL unverified.
 
-### Next steps
-1. Features are done: faces (arcface_r50/r100, adaface_ir101, face_attr, face_quality), voices (wespeaker_r293/r34, ecapa_sb, ecapa_sb_pool, wavlm_sv), shift caches, voice_attr(+__shift) from wespeaker_r293; all published as private `flag27-feat-*` datasets.
-2. Pull batch 4 (b4std, b4gen) and batch 5 (scored composite heads), re-compose the best std/gen pair with `flag.compose`.
-3. After SCORE_SIGN is set: first real submission = the best composite's dev_scores; log every upload in the ledger and in RESULTS.md.
-4. External data (P05) stays future work unless the user asks.
-5. Before 10 Nov: add a model backend to `flag.eval_phase`, freeze, dry run.
+### Next steps (rewritten 2026-10-05)
+1. Train heads on the tailor embeddings (`tailor_data/features/`, see `tailor_v0/README.md`): re-test which face/voice encoder pairs work
+   (the Kaggle-era lessons above used vggface_fc7 + wespeaker_r293 on 70 ids; external identities from MAV-Celeb/VoxCeleb2 are now available).
+   Features per source are read by sha1 (`flag.features.cache`); training runs on CPU or the local RTX 4070.
+2. Score with `ground_truth_estimator/evaluate_submission.py` (rules in "Current focus"); real CodaBench uploads stay the human's job.
+3. Before 10 Nov: add a model backend to `flag.eval_phase`, freeze, dry run. Keep a no-Tier-A and a no-external-data fallback.
+4. Old Kaggle-era material kept for reference only: `configs/p2*`, `docs/RESULTS.md`, `docs/log`, `ledger.csv` (real CodaBench results).
