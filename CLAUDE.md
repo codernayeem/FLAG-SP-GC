@@ -35,14 +35,23 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 
 ## Rules and ethics (hard constraints)
 - Pretrained face/voice encoders are allowed. Every encoder, checkpoint and external dataset MUST be recorded in `docs/declarations.md` the moment it is first used.
+- ORGANISER FAQ EMAIL (relayed by the user 2026-10-05; supersedes the earlier oral answer on Bengali data):
+  - Test data: no training, adaptation, fine-tuning or ANY supervised/unsupervised processing of test inputs: no clustering,
+    test-time adaptation, score normalisation, score calibration, cohort construction, pseudo-labelling, or any parameter,
+    statistic, representation or decision rule derived from the test set. => Tier A is FORBIDDEN. Every dev/eval pair is
+    scored independently from fixed models and training-only statistics.
+  - Bengali speech must not be used to train, fine-tune or adapt an audio encoder. Audio encoders pretrained on VoxCeleb1/2 or
+    VoxBlink2 are fine. We treat our voice projection head as audio-side training, so Bengali-LID clips stay dropped.
+  - Any face encoder is allowed. Every external dataset, pretrained model and resource must be documented in the system description.
+  - Submissions already made with a forbidden setting must be removed from CodaBench (Tier A ones: p005, p006, p009 and later fusions of them).
 - `ALLOW_BENGALI_PRETRAINED = False` (config). Do not use any model whose training data includes Bengali speech (MMS, XLS-R, w2v-BERT 2.0, Whisper encoders, Common Voice Bengali, etc.) until the organisers explicitly allow it.
 - No manual labelling or manual inspection-driven decisions on dev/eval samples. Everything touching dev/eval inputs must be fully automatic and identical for every pair.
 - Never link dataset subjects to external identity sources. Do not run celebrity recognition, reverse image search, name lookup, or anything that maps a face/voice to a real-world identity.
 - Do not redistribute raw data or features publicly. Kaggle datasets holding them stay PRIVATE.
-- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled cohorts, within-modality neighbour smoothing): **True since 2026-09-26 by USER DECISION** (the teammate's V3 submission, 31.06 dev, already uses same-modality kNN smoothing). Always keep a no-Tier-A backup system for the eval phase (eval plan E3) in case the organisers object. Code must support both settings.
+- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled test cohorts, within-modality neighbour smoothing): **FORBIDDEN since 2026-10-05 (organiser FAQ email)**. `flag.config.TRANSDUCTIVE_TIER_A = False`. AS-norm against TRAINING cohorts (e.g. classifier prototypes) is fine.
 - `TRANSDUCTIVE_TIER_B` (anything that uses the pair-list co-occurrence structure, e.g. cluster-to-cluster assignment from which faces and voices appear together in trials): FORBIDDEN. Do not implement it. If you notice a change that would make scores depend on which other pairs are in the list beyond Tier A, stop and flag it.
 - Never use dev CodaBench feedback to tune more than a handful of high-level switches. Hyperparameters are chosen on local CV.
-- `ALLOW_EXTERNAL_DATA = True` since 2026-09-26 by USER DECISION ("do whatever it takes", then "use it now"): MAV-Celeb v1 (English-Urdu) and v3 (English-German) from the organisers' own Drive, train splits only (their test labels are hidden). VoxCeleb2 (HF ProgramComputer/voxceleb, CC-BY-4.0) also allowed since 2026-09-26 by USER DECISION ("go ahead more aggressively to beat 19.13"); Bengali-LID clips are dropped. Every external source goes into docs/declarations.md; keep one system trained without external data as a fallback.
+- `ALLOW_EXTERNAL_DATA = True` since 2026-09-26 by USER DECISION ("do whatever it takes", then "use it now"): MAV-Celeb v1 (English-Urdu) and v3 (English-German) from the organisers' own Drive, train splits only (their test labels are hidden). VoxCeleb2 (HF ProgramComputer/voxceleb, CC-BY-4.0) also allowed since 2026-09-26 by USER DECISION ("go ahead more aggressively to beat 19.13"); Bengali-LID clips are dropped. Every external source goes into docs/declarations.md. 2026-10-05: the organisers allowed the external data (relayed by the user), so no no-external-data fallback is needed.
 - The evaluation plan PDF (5 pages, read in full on 2026-09-26) does NOT answer any of the three email questions (Bengali-pretrained encoders, label-free use of test inputs, external data). Its only system rule is "A pretrained encoder for faces or voices is allowed", plus the mandatory 2-page description and working code link. The email is still needed.
 
 ## Engineering invariants
@@ -61,7 +70,9 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Current focus (2026-10-05): embeddings
+## Current focus (2026-10-05): training on the embeddings in `tailor_v1/` (branch `tailor/train-v1`), loop until estimator overall < 20; plan in `tailor_v1/PLAN.md`, status in `tailor_v1/STATUS.md`
+
+## Embeddings (done 2026-10-05)
 - ALL embeddings are extracted (`tailor_data/features/`, 16 sources, 6 face + 5 voice encoders + attributes). Recipes,
   columns and loading code: `tailor_v0/README.md`; a transferable bundle `flag27_embeddings_tailor_v0.zip` has its own README.
 - Raw media (`tailor_data/raw/`, 306 GB) and the code in `tailor_v0/` are KEPT on purpose, to re-download, re-extract or
@@ -76,9 +87,10 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
   Rules:
   - Never open, print, grep, load, summarise or copy from `ground_truth_labels.csv/json` or the code's label tables, and never use
     the `celebrity_name`/`face_id` columns for anything. Do not train, calibrate, pseudo-label or select pairs with them.
-  - Treat its output like a CodaBench result: for choosing which system to submit and for sanity checks, and for a handful of
-    high-level switches. Hyperparameters are still chosen on local CV (same rule as CodaBench feedback). Deviation is -1.5 to +2,
-    so differences under about 2 points are noise.
+  - USER DECISION 2026-10-05 (supersedes "hyperparameters on local CV only" and "a handful of switches"): use the estimator as
+    much as useful, on every candidate. Always report local CV AND estimator side by side; the user weighs the estimator more
+    (CV can miss domain shift). Deviation is -1.5 to +2 vs CodaBench, so gaps under ~2 points are ties. Prefer configs that
+    win on both (dev and eval identities differ, so pure dev selection can overfit). Always pass `--polarity distance`.
   - Log each estimator number in `docs/RESULTS.md` marked "estimator, not CodaBench"; never call it a leaderboard number.
   - It is committed to this private working repo (user decision 2026-10-05; this repo is NOT the one submitted to the organisers). Before any
     public or organiser-facing repo is made, leave `ground_truth_estimator/` out of it, and never mention it in the paper or code release.
@@ -167,5 +179,5 @@ Lessons:
    (the Kaggle-era lessons above used vggface_fc7 + wespeaker_r293 on 70 ids; external identities from MAV-Celeb/VoxCeleb2 are now available).
    Features per source are read by sha1 (`flag.features.cache`); training runs on CPU or the local RTX 4070.
 2. Score with `ground_truth_estimator/evaluate_submission.py` (rules in "Current focus"); real CodaBench uploads stay the human's job.
-3. Before 10 Nov: add a model backend to `flag.eval_phase`, freeze, dry run. Keep a no-Tier-A and a no-external-data fallback.
+3. Before 10 Nov: add a model backend to `flag.eval_phase`, freeze, dry run. No Tier A anywhere (forbidden).
 4. Old Kaggle-era material kept for reference only: `configs/p2*`, `docs/RESULTS.md`, `docs/log`, `ledger.csv` (real CodaBench results).

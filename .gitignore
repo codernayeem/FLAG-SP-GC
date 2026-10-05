@@ -91,3 +91,7 @@ test/*.zip
 *.safetensors
 *.ckpt
 
+
+# ---- tailor_v1 runs and caches ----
+/tailor_v1/cache/
+/tailor_v1/runs/
