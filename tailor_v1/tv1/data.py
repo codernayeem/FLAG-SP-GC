@@ -52,10 +52,33 @@ def gather(source: str, encoder: str, sha1: np.ndarray) -> np.ndarray:
     return x
 
 
+# Attribute caches are not L2-normalised; each column is mapped to about [-1, 1] by fixed constants.
+ATTR = {
+    "mivolo_v2": [("age", 0), ("p", 1)],
+    "insightface_genderage": [("p", 0), ("age", 1)],
+    "audeering_age_gender": [("age", 0), ("p", 1), ("p", 2), ("p", 3)],
+    "moorlee_gender": [("p", 0)],
+}
+ATTR_WEIGHT = 0.5
+
+
+def gather_attr(source: str, encoder: str, sha1: np.ndarray) -> np.ndarray:
+    rows = cache_index(source, encoder).reindex(sha1).to_numpy().astype(np.int64)
+    order = np.argsort(rows)
+    raw = np.empty((len(rows), cache_emb(source, encoder).shape[1]), np.float32)
+    raw[order] = cache_emb(source, encoder)[rows[order]]
+    cols = [(raw[:, j] - 35.0) / 15.0 if kind == "age" else 2.0 * raw[:, j] - 1.0 for kind, j in ATTR[encoder]]
+    return np.nan_to_num(np.stack(cols, axis=1)) * ATTR_WEIGHT
+
+
 def features(source: str, encoders: list[str], sha1: np.ndarray) -> np.ndarray:
-    """Concatenated L2-normalised blocks, each scaled by 1/sqrt(k) so the row norm is 1."""
-    k = len(encoders)
-    return np.concatenate([gather(source, e, sha1) for e in encoders], axis=1) / np.sqrt(k)
+    """Concatenated L2-normalised embedding blocks, each scaled by 1/sqrt(k) so the block part has norm 1,
+    then any attribute blocks (see ATTR)."""
+    emb = [e for e in encoders if e not in ATTR]
+    k = len(emb)
+    parts = [gather(source, e, sha1) / np.sqrt(k) for e in emb]
+    parts += [gather_attr(source, e, sha1) for e in encoders if e in ATTR]
+    return np.concatenate(parts, axis=1)
 
 
 # ---------------------------------------------------------------- identity / row tables
@@ -169,15 +192,78 @@ def bank(modality: str, encoders: tuple[str, ...]) -> Bank:
     if path.exists():
         x = np.load(path, mmap_mode="r")
         if len(x) == len(rt):
-            return Bank(np.asarray(x), rt)
-    parts = []
-    for source, sub in rt.groupby("source", sort=False):
-        parts.append(features(source, list(encoders), sub.sha1.to_numpy()).astype(np.float16))
-    x = np.concatenate(parts)
+            return Bank(x, rt)
+    # rows_table is grouped by source, so each source fills one contiguous slice; written in chunks
+    # straight to disk so wide banks (vggface_fc7, 4096-d) never sit in RAM twice
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.save(path, x)
-    return Bank(x, rt)
+    tmp = path.with_suffix(".tmp.npy")
+    dim = features(rt.source.iloc[0], list(encoders), rt.sha1.to_numpy()[:1]).shape[1]
+    x = np.lib.format.open_memmap(tmp, mode="w+", dtype=np.float16, shape=(len(rt), dim))
+    for source, sub in rt.groupby("source", sort=False):
+        idx = sub.index.to_numpy()
+        assert (np.diff(idx) == 1).all(), "rows_table must be contiguous per source"
+        for a in range(0, len(idx), 50000):
+            x[idx[a] : idx[a] + len(idx[a : a + 50000])] = features(source, list(encoders), sub.sha1.to_numpy()[a : a + 50000])
+    x.flush()
+    del x
+    tmp.rename(path)
+    return Bank(np.load(path, mmap_mode="r"), rt)
 
 
 def dev_features(modality: str, encoders: tuple[str, ...], sha1: np.ndarray) -> np.ndarray:
     return features("challenge", list(encoders), sha1).astype(np.float32)
+
+
+PMALE = {"face": ("mivolo_v2", 1), "voice": ("audeering_age_gender", 2)}
+
+
+def p_male(modality: str, sources: np.ndarray, sha1: np.ndarray) -> np.ndarray:
+    """Predicted P(male) per row from the attribute caches (MiVOLO for faces, audeering for voices)."""
+    enc, col = PMALE[modality]
+    out = np.full(len(sha1), 0.5, np.float32)
+    for src in np.unique(sources):
+        m = sources == src
+        rows = cache_index(src, enc).reindex(sha1[m]).to_numpy().astype(np.int64)
+        order = np.argsort(rows)
+        v = np.empty(len(rows), np.float32)
+        v[order] = np.asarray(cache_emb(src, enc)[rows[order]][:, col], np.float32)
+        out[m] = v
+    return out
+
+
+def voice_windows(encoders: tuple[str, ...]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Per-window embeddings aligned to rows_table("voice"): (W float16 (n_win, dim), start, count).
+    Each block L2-normalised and scaled 1/sqrt(k), like `features`. All encoders must have windows."""
+    rt = rows_table("voice")
+    key = f"voicewin__{'+'.join(encoders)}"
+    pw, ps = CACHE / f"{key}.npy", CACHE / f"{key}_start_count.npy"
+    if pw.exists() and ps.exists():
+        sc = np.load(ps)
+        if len(sc) == len(rt):
+            return np.load(pw, mmap_mode="r"), sc[:, 0], sc[:, 1]
+    k = len(encoders)
+    parts, starts, counts, off = [], np.zeros(len(rt), np.int64), np.zeros(len(rt), np.int64), 0
+    for source, sub in rt.groupby("source", sort=False):
+        wmap = pd.read_parquet(FEAT / source / encoders[0] / "windows.parquet")
+        first = wmap.drop_duplicates("sha1").reset_index().set_index("sha1")["index"]
+        cnt = wmap.groupby("sha1", sort=False).size()
+        st, ct = first.reindex(sub.sha1).to_numpy(), cnt.reindex(sub.sha1).to_numpy()
+        if np.isnan(st.astype(float)).any():
+            raise KeyError(f"{source}: clips without windows")
+        sel = np.concatenate([np.arange(a, a + c) for a, c in zip(st, ct)])
+        blocks = []
+        for e in encoders:
+            w = np.load(FEAT / source / e / "windows.npy", mmap_mode="r")
+            if len(w) != len(wmap):
+                raise ValueError(f"{source}/{e}: window count differs from {encoders[0]}")
+            x = np.asarray(w[sel], np.float32)
+            blocks.append(x / np.linalg.norm(x, axis=1, keepdims=True).clip(1e-8) / np.sqrt(k))
+        parts.append(np.concatenate(blocks, axis=1).astype(np.float16))
+        idx = sub.index.to_numpy()
+        starts[idx] = off + np.concatenate([[0], np.cumsum(ct)[:-1]])
+        counts[idx] = ct
+        off += len(sel)
+    W = np.concatenate(parts)
+    np.save(pw, W)
+    np.save(ps, np.stack([starts, counts], 1))
+    return W, starts, counts

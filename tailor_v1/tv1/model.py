@@ -9,10 +9,33 @@ import torch.nn.functional as F
 from torch import nn
 
 
-class Tower(nn.Module):
-    def __init__(self, in_dim: int, out_dim: int, p_in: float, hidden: int = 0, p_hidden: float = 0.2):
+class Center(nn.Module):
+    """Per encoder block: undo the 1/sqrt(k) scale, subtract the TRAINING mean, L2, rescale.
+    blocks: list of (start, end); means: list of tensors; columns after the last block pass through."""
+
+    def __init__(self, blocks: list[tuple[int, int]], means: list[torch.Tensor]):
         super().__init__()
-        layers: list[nn.Module] = [nn.Dropout(p_in)]
+        self.blocks = blocks
+        self.k = len(blocks)
+        for i, m in enumerate(means):
+            self.register_buffer(f"m{i}", m.float())
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        r = math.sqrt(self.k)
+        parts = []
+        for i, (a, b) in enumerate(self.blocks):
+            parts.append(F.normalize(x[:, a:b] * r - getattr(self, f"m{i}"), dim=-1) / r)
+        end = self.blocks[-1][1]
+        if end < x.shape[1]:
+            parts.append(x[:, end:])
+        return torch.cat(parts, dim=1)
+
+
+class Tower(nn.Module):
+    def __init__(self, in_dim: int, out_dim: int, p_in: float, hidden: int = 0, p_hidden: float = 0.2,
+                 center: nn.Module | None = None):
+        super().__init__()
+        layers: list[nn.Module] = ([center] if center is not None else []) + [nn.Dropout(p_in)]
         if hidden:
             layers += [nn.Linear(in_dim, hidden), nn.BatchNorm1d(hidden), nn.GELU(), nn.Dropout(p_hidden)]
             in_dim = hidden
@@ -40,25 +63,44 @@ class AAM(nn.Module):
         return F.cross_entropy(self.s * cos, y)
 
 
-def info_nce(f: torch.Tensor, v: torch.Tensor, tau: float) -> torch.Tensor:
-    """Symmetric InfoNCE; row i of f and v share an identity, all identities in the batch distinct."""
+def info_nce(f: torch.Tensor, v: torch.Tensor, tau: float, same: torch.Tensor | None = None) -> torch.Tensor:
+    """Symmetric InfoNCE; row i of f and v share an identity, all identities in the batch distinct.
+    same: optional (B, B) bool mask; negatives outside it are removed (e.g. same-gender negatives only)."""
     logits = f @ v.T / tau
+    if same is not None:
+        logits = logits.masked_fill(~same, float("-inf"))
     y = torch.arange(len(f), device=f.device)
     return 0.5 * (F.cross_entropy(logits, y) + F.cross_entropy(logits.T, y))
 
 
+def supcon(f: torch.Tensor, v: torch.Tensor, y: torch.Tensor, tau: float) -> torch.Tensor:
+    """Bidirectional multi-positive supervised contrastive loss between faces and voices:
+    every voice of the same identity in the batch is a positive for a face, and vice versa."""
+    logits = f @ v.T / tau
+    pos = (y[:, None] == y[None, :]).float()
+
+    def one(lg, p):
+        logp = lg - torch.logsumexp(lg, dim=1, keepdim=True)
+        return -((logp * p).sum(1) / p.sum(1)).mean()
+
+    return 0.5 * (one(logits, pos) + one(logits.T, pos.T))
+
+
 class Model(nn.Module):
-    def __init__(self, face_dim: int, voice_dim: int, n_classes: int, cfg: dict):
+    def __init__(self, face_dim: int, voice_dim: int, n_classes: int, cfg: dict, centers=(None, None)):
         super().__init__()
         d = cfg.get("dim", 256)
-        self.face = Tower(face_dim, d, cfg.get("p_in", 0.5), cfg.get("hidden", 0))
-        self.voice = Tower(voice_dim, d, cfg.get("p_in_voice", cfg.get("p_in", 0.5)), cfg.get("hidden", 0))
+        ph = cfg.get("p_hidden", 0.2)
+        self.face = Tower(face_dim, d, cfg.get("p_in", 0.5), cfg.get("hidden", 0), ph, centers[0])
+        self.voice = Tower(voice_dim, d, cfg.get("p_in_voice", cfg.get("p_in", 0.5)), cfg.get("hidden", 0), ph, centers[1])
         self.cls = AAM(d, n_classes, cfg.get("margin", 0.2), cfg.get("scale", 30.0))
         self.tau = cfg.get("tau", 0.07)
         self.w_cls = cfg.get("w_cls", 1.0)
         self.w_nce = cfg.get("w_nce", 1.0)
+        self.w_nce_sg = cfg.get("w_nce_sg", 0.0)
+        self.w_supcon = cfg.get("w_supcon", 0.0)
 
-    def loss(self, xf, xv, y):
+    def loss(self, xf, xv, y, sex=None):
         f, v = self.face(xf), self.voice(xv)
         out = {}
         total = 0.0
@@ -68,6 +110,13 @@ class Model(nn.Module):
         if self.w_nce:
             out["nce"] = info_nce(f, v, self.tau)
             total = total + self.w_nce * out["nce"]
+        if self.w_supcon:
+            out["supcon"] = supcon(f, v, y, self.tau)
+            total = total + self.w_supcon * out["supcon"]
+        if self.w_nce_sg:
+            g = sex[y]
+            out["nce_sg"] = info_nce(f, v, self.tau, g[:, None] == g[None, :])
+            total = total + self.w_nce_sg * out["nce_sg"]
         out["total"] = total
         return out
 

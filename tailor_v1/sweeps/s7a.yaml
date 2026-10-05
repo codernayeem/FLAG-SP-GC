@@ -1,0 +1,9 @@
+base: tailor_v1/configs/best.yaml
+jobs: 2
+runs:
+  - {name: s7_base_age, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}"]}
+  - {name: s7_clip, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}", "face=[clip_vitl14]"]}
+  - {name: s7_dino, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}", "face=[dinov2_vitl14]"]}
+  - {name: s7_fnse_clip, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}", "face=[facenet,senet50_vggface2,clip_vitl14]"]}
+  - {name: s7_fnse_dino, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}", "face=[facenet,senet50_vggface2,dinov2_vitl14]"]}
+  - {name: s7_fn_clip, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}", "face=[facenet,clip_vitl14]"]}

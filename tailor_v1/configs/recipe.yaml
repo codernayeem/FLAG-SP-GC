@@ -1,0 +1,10 @@
+# User's earlier recipe (CodaBench 26.27 with limited data): centred features, 2-layer MLP heads,
+# heavy input / hidden dropout, multi-positive SupCon, gender agreement on no_gender lists.
+name: recipe
+seed: 0
+split_seed: 0
+face: [facenet, senet50_vggface2]
+voice: [wespeaker_r293, ecapa_sb]
+model: {center: true, dim: 256, hidden: 1024, p_in: 0.6, p_hidden: 0.6, w_cls: 0.0, w_nce: 0.0, w_supcon: 1.0, tau: 0.2}
+train: {batch: 1024, per_id: 2, steps: 4000, lr: 0.001, wd: 0.0001, warmup: 200, aug: true, domains: {flag: 1.0, mav: 1.0, vox: 1.0, other: 1.0}}
+score: {gender_agree: {w: 0.03, tracks: [no_gender]}}

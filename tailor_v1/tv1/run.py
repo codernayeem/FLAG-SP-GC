@@ -36,8 +36,12 @@ def set_key(cfg: dict, dotted: str, value: str) -> None:
     d[last] = yaml.safe_load(value)
 
 
-def cv_table(ff: np.ndarray, vv: np.ndarray, trials: SP.Trials, sim_fn) -> dict[str, float]:
+def cv_table(ff: np.ndarray, vv: np.ndarray, trials: SP.Trials, sim_fn) -> tuple[dict[str, float], np.ndarray]:
     s = sim_fn(ff[trials.face], vv[trials.voice], trials)
+    return cv_from_scores(s, trials), s
+
+
+def cv_from_scores(s: np.ndarray, trials: SP.Trials) -> dict[str, float]:
     out = {}
     for cell in np.unique(trials.cell):
         m = trials.cell == cell
@@ -69,7 +73,8 @@ def run(cfg: dict, log=print, estimate: bool = True) -> dict:
     ff[fi] = project(model.face, fbank.x[fi])
     vv[vi] = project(model.voice, vbank.x[vi])
     scoring = S.Scorer(cfg.get("score", {}), model, fbank, vbank, id_index, held)
-    cv = cv_table(ff, vv, trials, scoring.cv)
+    cv, cv_sim = cv_table(ff, vv, trials, scoring.cv)
+    np.save(out_dir / "cv_sim.npy", cv_sim.astype(np.float32))
 
     # ---- dev
     res = {"cv": cv}
@@ -79,6 +84,7 @@ def run(cfg: dict, log=print, estimate: bool = True) -> dict:
         dfz = project(model.face, D.dev_features("face", fe, fu))
         dvz = project(model.voice, D.dev_features("voice", ve, vu))
         sim = scoring.dev(pairs, pd.Index(fu), dfz, pd.Index(vu), dvz)
+        pairs.assign(sim=sim.to_numpy())[["pair_id", "track", "lang", "sim"]].to_parquet(out_dir / "dev_sim.parquet")
         zp = E.write_dev_zip(sim, pairs, out_dir / f"{name}.zip")
         res["est"] = E.estimate(zp)
         res["zip"] = str(zp.relative_to(D.REPO))

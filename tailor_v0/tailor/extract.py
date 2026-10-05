@@ -42,10 +42,10 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 WATCHDOG_S = 600  # no decoded item for this long -> abort (a lost task would otherwise hang imap)
 
 _ZIPS: dict[str, zipfile.ZipFile] = {}
-PASSES = ("voice", "face", "vattr", "fattr")
+PASSES = ("voice", "face", "vattr", "fattr", "fgen")
 # attribute passes (age / gender / language models, tailor.attributes) reuse the decoding of the
 # embedding passes but run separately, so finished embeddings are never recomputed
-MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face"}
+MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face", "fgen": "face"}
 ATTR_OUTPUTS = ("mivolo_v2", "insightface_genderage", "audeering_age_gender", "moorlee_gender",
                 "commonlanguage_lid", "commonlanguage_lid_probs")
 
@@ -253,9 +253,9 @@ def process(batch: list[dict], which: str, models: dict, external: bool) -> dict
                 lab, pbn = lid_of.get(b["uid"], ("", float("nan")))
                 rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b["dur"], "speech": b["speech"],
                              "n_win": b["n_win"], "lid": lab, "p_bn": pbn, "shift": b.get("shift", "")})
-    elif which in ("vattr", "fattr"):
+    elif which in ("vattr", "fattr", "fgen"):
         if ok:
-            res = models[which]([b if which == "vattr" else b["face"] for b in ok])
+            res = models[which]([b if which == "vattr" else b["face"] for b in ok])  # fgen: general vision
             out = {n: (e, []) for n, e in res.items()}
             for b in ok:
                 rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b.get("dur", float("nan")),
@@ -274,6 +274,11 @@ def load_models(which: str, external: bool) -> tuple[dict, dict]:
     from tailor.encoders import FaceGPU, LangId, VoiceGPU, cap_gpu_memory
 
     cap_gpu_memory()
+    if which == "fgen":
+        from tailor.general import FaceGeneralGPU
+
+        m = FaceGeneralGPU()
+        return {which: m}, m.meta
     if which in ("vattr", "fattr"):
         from tailor.attributes import FaceAttrGPU, VoiceAttrGPU
 
@@ -309,6 +314,10 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
         # before a sampling rule existed are skipped too (finalize removes them from the caches)
         skip |= set(PartStore(root, "voice").table("dropped").uid) | sampled_out(source, root)
     todo = wanted[~wanted.uid.isin(skip)]
+    if which == "fgen":
+        # added 2026-10-06: one item per face content (MAV repeats frames) and only faces the face pass kept
+        kept = pd.read_parquet(root / "items_face.parquet", columns=["uid", "sha1"]).drop_duplicates("sha1")
+        todo = todo[todo.uid.isin(set(kept.uid))]
     say(f"[{which}] {len(wanted)} items, {len(wanted) - len(todo)} done or dropped, {len(todo)} to do")
     if not len(todo):
         return
@@ -353,8 +362,9 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
                 say(f"[{which}] {n}/{len(rows)}, {rate:.1f}/s, eta {(len(rows) - n) / max(rate, 1e-9) / 3600:.2f} h, {stats}, gpu_s={tt}")
 
 
-def finalize(source: str, manifest: pd.DataFrame) -> dict:
-    """Parts of both passes -> flag cache layout per encoder + item tables."""
+def finalize(source: str, manifest: pd.DataFrame, only: str | None = None) -> dict:
+    """Parts of both passes -> flag cache layout per encoder + item tables.
+    only: finalize just that pass (its items table and caches); leaves everything else untouched."""
     from flag.features import cache
     from flag.ledger import git_sha
 
@@ -368,6 +378,8 @@ def finalize(source: str, manifest: pd.DataFrame) -> dict:
         if missing:
             raise RuntimeError(f"{source}: voice pass (language ID) incomplete, {len(missing)} items missing")
     for which in PASSES:
+        if only and which != only:
+            continue
         store = PartStore(root, which)
         parts = store.parts()
         if not parts:
@@ -390,9 +402,12 @@ def finalize(source: str, manifest: pd.DataFrame) -> dict:
         rows_in_parts = items._part_row.to_numpy()
         n_part_rows = len(store.table("items"))
         from tailor.encoders import FACE_OUTPUTS, VOICE_OUTPUTS
+        from tailor.general import GEN_OUTPUTS
 
-        # only the current encoder set (older parts may hold discarded encoders, e.g. vggface_fc7)
-        names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")} & set(FACE_OUTPUTS + VOICE_OUTPUTS + ATTR_OUTPUTS))
+        # only the current encoder set OF THIS PASS (older face parts hold a discarded vggface_fc7; the
+        # current one comes from the fgen pass and must not be overwritten by those)
+        allowed = {"voice": VOICE_OUTPUTS, "face": FACE_OUTPUTS, "fgen": GEN_OUTPUTS}.get(which, ATTR_OUTPUTS)
+        names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")} & set(allowed))
         for n in names:
             arr = np.concatenate([np.load(p / f"e_{n}.npy") for p in parts if (p / f"e_{n}.npy").exists()])
             if len(arr) != n_part_rows:
@@ -417,6 +432,9 @@ def finalize(source: str, manifest: pd.DataFrame) -> dict:
                 np.save(d / "windows.npy", w[sel])
                 pd.DataFrame({"sha1": items.sha1.to_numpy()[own[sel]]}).to_parquet(d / "windows.parquet", index=False)
             report[f"{n}_rows"] = int(keep.sum())
+    if only:
+        (root / f"extract_report_{only}.json").write_text(json.dumps(report, indent=1, default=str))
+        return report
     for kind in ("dropped", "errors"):
         df = pd.concat([PartStore(root, w).table(kind) for w in PASSES], ignore_index=True)
         if kind == "dropped":
@@ -442,7 +460,7 @@ def finalize(source: str, manifest: pd.DataFrame) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("source", choices=sources.ALL_SOURCES)
-    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "finalize"])
+    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "finalize", "finalize_fgen"])
     ap.add_argument("--limit", type=int, default=0, help="pilot: evenly spread sample of N items")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--batch", type=int, default=256)
@@ -479,7 +497,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.which in PASSES:
         run_pass(a.source, a.which, manifest, a, say)
     else:
-        rep = finalize(a.source, manifest)
+        rep = finalize(a.source, manifest, only="fgen" if a.which == "finalize_fgen" else None)
         rep["minutes"] = round((time.time() - t0) / 60, 1)
         say(f"finalized: {json.dumps(rep)}")
     return 0
