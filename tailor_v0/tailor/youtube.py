@@ -496,6 +496,9 @@ def run_vox1(limit, dry_run, workers=1, log=None):
     utts = select_vox1(load_vox1_annotations(), limit)
     idx = Index("vox1test")
     todo = [u for u in utts if not idx.done(u.uid)]
+    global MORE_LEFT
+    if max_new is not None and len(todo) > max_new:  # short rounds: the supervisor embeds after each
+        todo, MORE_LEFT = todo[:max_new], True
     by_vid: dict[str, list] = {}
     for u in todo:  # keep the round-robin order of first appearance of each video
         by_vid.setdefault(u.ytid, []).append(u)
@@ -784,12 +787,15 @@ def full_frame_224(im):
     return im.resize((max(FACE_SIZE, round(w * s)), max(FACE_SIZE, round(h * s))))
 
 
-def run_vb2(limit, dry_run, workers=1, log=None, n_english=0):
+def run_vb2(limit, dry_run, workers=1, log=None, n_english=0, max_new=None):
     log = log or _log("voxblink2")
     cands = load_vb2_candidates()
     utts = select_diverse(cands, n_english=n_english, limit=limit)
     idx = Index("voxblink2")
     todo = [u for u in utts if not idx.done(u.uid)]
+    global MORE_LEFT
+    if max_new is not None and len(todo) > max_new:  # short rounds: the supervisor embeds after each
+        todo, MORE_LEFT = todo[:max_new], True
     by_vid: dict[str, list] = {}
     for u in todo:
         by_vid.setdefault(u.ytid, []).append(u)
@@ -858,6 +864,7 @@ def run_vb2(limit, dry_run, workers=1, log=None, n_english=0):
 
 
 STOPPED = False  # set when a run ended on a bot check / repeated 429 / 403 streak
+MORE_LEFT = False  # set when --max-new cut the round short and candidates remain
 
 
 # ---------------------------------------------------------------------------------------------
@@ -899,6 +906,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--workers", type=int, default=1, help="concurrent videos (max 3)")
+    ap.add_argument("--max-new", type=int, default=None, help="voxblink2: fetch at most N not-yet-done utterances, then exit 4 if more remain")
     ap.add_argument("--english", type=int, default=0, help="voxblink2: English utterance cap (0 = no English)")
     ap.add_argument("--finalize", action="store_true", help="only rewrite index.parquet / extract vox1 wavs")
     ap.add_argument("--build-candidates", action="store_true", help="voxblink2: build candidate table from _meta")
@@ -915,8 +923,10 @@ def main(argv=None):
     if a.ds == "vox1test":
         run_vox1(a.limit, a.dry_run, a.workers)
     else:
-        run_vb2(a.limit, a.dry_run, a.workers, n_english=a.english)
-    return 3 if STOPPED else 0  # 3: stopped by YouTube (back off, then resume)
+        run_vb2(a.limit, a.dry_run, a.workers, n_english=a.english, max_new=a.max_new)
+    if STOPPED:
+        return 3  # stopped by YouTube or the network: back off, then resume
+    return 4 if MORE_LEFT else 0  # 4: batch done, more candidates remain; 0: all processed
 
 
 if __name__ == "__main__":
