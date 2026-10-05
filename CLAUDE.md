@@ -46,7 +46,7 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - The evaluation plan PDF (5 pages, read in full on 2026-09-26) does NOT answer any of the three email questions (Bengali-pretrained encoders, label-free use of test inputs, external data). Its only system rule is "A pretrained encoder for faces or voices is allowed", plus the mandatory 2-page description and working code link. The email is still needed.
 
 ## Engineering invariants
-- Python package `flag/` lives in `skt/flag/` (team layout: `skt/` = Shakhoyat, `nayeem*/` = Nayeem; pyproject `where = ["skt"]`), configs in `configs/*.yaml`, experiments are `python -m flag.run <config>`.
+- Python packages: `flag/` in `src/flag/` (library: data, metrics, models, scoring, submit) and `tailor/` in `tailor_v0/tailor/` (embedding extraction); pyproject `where = ["src", "tailor_v0"]`, configs in `configs/*.yaml`, experiments are `python -m flag.run <config>`.
 - Features are cached as float16 `.npy` + a parquet index, one row per unique file content (sha1, representative path, emb_row), one folder per encoder: `features/<encoder_name>/{index.parquet,emb.npy,meta.json}` (voice encoders also `windows.npy` + `windows.parquet`). meta.json records checkpoint id, preprocessing, date, code git sha. Look up by sha1 (`flag.features.cache.lookup`, `flag.models.bank.block`).
 - Every experiment writes `runs/<timestamp>_<confighash>/` with config, git sha, local CV table (4 EERs + overall + bootstrap 95% CI), and dev predictions.
 - Seeds fixed; deterministic where possible.
@@ -61,8 +61,32 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Project state (updated 2026-09-26; keep this section current, details in docs/log/)
-- Dev estimator `flag.estimator`:
+## Current focus (2026-10-05): embeddings
+- ALL embeddings are extracted (`tailor_data/features/`, 16 sources, 6 face + 5 voice encoders + attributes). Recipes,
+  columns and loading code: `tailor_v0/README.md`; a transferable bundle `flag27_embeddings_tailor_v0.zip` has its own README.
+- Raw media (`tailor_data/raw/`, 306 GB) and the code in `tailor_v0/` are KEPT on purpose, to re-download, re-extract or
+  re-embed any part found faulty. Never delete them.
+- Raw data, embeddings and archives never go into git (`.gitignore` covers `/tailor_data/` and data extensions anywhere).
+- Work on branch `tailor/embeddings-v0`, not `main`.
+- Wespeaker dev embeddings checked 2026-10-05 (nym's no_gender dev wespeaker had been faulty): ours are clean (no NaN/zero/duplicates,
+  emb == mean of windows, agreement with ecapa_sb/ecapa_org consistent across all four dev lists).
+- `ground_truth_estimator/` (teammate's tool, untracked, USER DECISION 2026-10-05): a black-box scorer that returns the 4 EERs + overall
+  for a submission zip (about 9% on the CodaBench 9.07 purified submission; deviation roughly -1.5 to +2 points vs CodaBench).
+  Allowed use: ONLY `python ground_truth_estimator/evaluate_submission.py <zip|dir>` to read the printed EER table.
+  Rules:
+  - Never open, print, grep, load, summarise or copy from `ground_truth_labels.csv/json` or the code's label tables, and never use
+    the `celebrity_name`/`face_id` columns for anything. Do not train, calibrate, pseudo-label or select pairs with them.
+  - Treat its output like a CodaBench result: for choosing which system to submit and for sanity checks, and for a handful of
+    high-level switches. Hyperparameters are still chosen on local CV (same rule as CodaBench feedback). Deviation is -1.5 to +2,
+    so differences under about 2 points are noise.
+  - Log each estimator number in `docs/RESULTS.md` marked "estimator, not CodaBench"; never call it a leaderboard number.
+  - It is committed to this private working repo (user decision 2026-10-05; this repo is NOT the one submitted to the organisers). Before any
+    public or organiser-facing repo is made, leave `ground_truth_estimator/` out of it, and never mention it in the paper or code release.
+  - Open risk, flagged to the user: the labels were built from real-world identities of dev subjects. If the organisers object, stop
+    using it and fall back to local CV + CodaBench.
+
+## Project state (updated 2026-09-26; older than the focus above; keep current, details in docs/log/)
+- (REMOVED 2026-10-05, `flag.estimator` and the `skt_v*`/`nayeem_*` zips it read are gone) old pseudo-label dev estimator:
   - Pseudo-labels come from p006: the top 50% of pairs in each list.
   - The proxy is mapped to real dev EER per cell. Leave-one-out error is 1-4 points; Spearman 0.80.
   - It cannot rank anything above p006 (p006 is its floor). Use it only for choosing what to submit and for sanity checks, never for hyperparameters.
@@ -126,7 +150,7 @@ Lessons:
 - Outputs of an ERRORED kernel are not attached as kernel sources; resume from a dataset instead (`flag.kaggle.sync resume`, `push --resume-from dataset:<name>`). Still open: the dataset resume reported `resumed: 0` (parts not found); investigate before relying on it.
 
 ### Decisions made along the way
-- package folder `skt/flag/` (was `src/flag/`, renamed 2026-09-26 to match the team layout); `python -m flag.tasks <target>` mirrors every Makefile target (no make on this Windows box).
+- package folder `src/flag/` (2026-10-05: old `skt/`, `nayeem*/`, `nym*/`, `skt_v*/`, `dev_estimated_ground_truth*`, `archive/`, `scratch/` removed; they stay in git history); `python -m flag.tasks <target>` mirrors every Makefile target (no make on this Windows box).
 - Duplicate check on provided voice features uses cosine >= 0.99, not exact equality (jitter above).
 - Local trial lists: positives are the original same-segment (face, voice) rows; voices pooled to a 0.82 unique ratio; positive rate 0.5 (true dev rate unknown).
 - Fusion CLI default normalises with fixed statistics from local CV; per-list z-score/rank are Tier A and refuse while the switch is off.

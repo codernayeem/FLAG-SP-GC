@@ -65,7 +65,7 @@ nayeem/kaggle_benchmark_dataset/
 
 
 # ---- Build artifacts ----
-skt/flag/_build_sha.txt
+src/flag/_build_sha.txt
 
 # ---- Scratch temporary staging and pull directories ----
 scratch/pulled_*/
@@ -75,3 +75,19 @@ test/*.zip
 
 # ---- tailor: raw media, features, local venv ----
 /tailor_data/
+/flag27_embeddings_*.zip
+
+# ---- never commit raw media or embeddings anywhere in the repo ----
+*.npz
+*.parquet
+*.wav
+*.flac
+*.mp3
+*.mp4
+*.jpg
+*.jpeg
+*.zip
+*.pkl
+*.safetensors
+*.ckpt
+

@@ -68,6 +68,8 @@ def organiser_vectors(modality: str) -> pd.DataFrame:
 
 
 def nym_vectors(rel: str) -> pd.DataFrame:
+    # nym_data/ was deleted from the repo on 2026-10-05; the nym parity check needs it restored
+    # from git history (commit 94b88be and earlier).
     """nym train_real parquet (index = pair_id) -> sha1 via the challenge index."""
     idx = sources.challenge_index()
     tr = idx[idx.split == "train"].set_index("pair_id")
