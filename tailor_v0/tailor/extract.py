@@ -42,10 +42,10 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 WATCHDOG_S = 600  # no decoded item for this long -> abort (a lost task would otherwise hang imap)
 
 _ZIPS: dict[str, zipfile.ZipFile] = {}
-PASSES = ("voice", "face", "vattr", "fattr", "fgen")
+PASSES = ("voice", "face", "vattr", "fattr", "fgen", "fgen2")
 # attribute passes (age / gender / language models, tailor.attributes) reuse the decoding of the
 # embedding passes but run separately, so finished embeddings are never recomputed
-MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face", "fgen": "face"}
+MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face", "fgen": "face", "fgen2": "face"}
 ATTR_OUTPUTS = ("mivolo_v2", "insightface_genderage", "audeering_age_gender", "moorlee_gender",
                 "commonlanguage_lid", "commonlanguage_lid_probs")
 
@@ -253,7 +253,7 @@ def process(batch: list[dict], which: str, models: dict, external: bool) -> dict
                 lab, pbn = lid_of.get(b["uid"], ("", float("nan")))
                 rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b["dur"], "speech": b["speech"],
                              "n_win": b["n_win"], "lid": lab, "p_bn": pbn, "shift": b.get("shift", "")})
-    elif which in ("vattr", "fattr", "fgen"):
+    elif which in ("vattr", "fattr", "fgen", "fgen2"):
         if ok:
             res = models[which]([b if which == "vattr" else b["face"] for b in ok])  # fgen: general vision
             out = {n: (e, []) for n, e in res.items()}
@@ -278,6 +278,11 @@ def load_models(which: str, external: bool) -> tuple[dict, dict]:
         from tailor.general import FaceGeneralGPU
 
         m = FaceGeneralGPU()
+        return {which: m}, m.meta
+    if which == "fgen2":
+        from tailor.general2 import FaceGeneral2GPU
+
+        m = FaceGeneral2GPU()
         return {which: m}, m.meta
     if which in ("vattr", "fattr"):
         from tailor.attributes import FaceAttrGPU, VoiceAttrGPU
@@ -314,7 +319,7 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
         # before a sampling rule existed are skipped too (finalize removes them from the caches)
         skip |= set(PartStore(root, "voice").table("dropped").uid) | sampled_out(source, root)
     todo = wanted[~wanted.uid.isin(skip)]
-    if which == "fgen":
+    if which in ("fgen", "fgen2"):
         # added 2026-10-06: one item per face content (MAV repeats frames) and only faces the face pass kept
         kept = pd.read_parquet(root / "items_face.parquet", columns=["uid", "sha1"]).drop_duplicates("sha1")
         todo = todo[todo.uid.isin(set(kept.uid))]
@@ -403,10 +408,11 @@ def finalize(source: str, manifest: pd.DataFrame, only: str | None = None) -> di
         n_part_rows = len(store.table("items"))
         from tailor.encoders import FACE_OUTPUTS, VOICE_OUTPUTS
         from tailor.general import GEN_OUTPUTS
+        from tailor.general2 import GEN2_OUTPUTS
 
         # only the current encoder set OF THIS PASS (older face parts hold a discarded vggface_fc7; the
         # current one comes from the fgen pass and must not be overwritten by those)
-        allowed = {"voice": VOICE_OUTPUTS, "face": FACE_OUTPUTS, "fgen": GEN_OUTPUTS}.get(which, ATTR_OUTPUTS)
+        allowed = {"voice": VOICE_OUTPUTS, "face": FACE_OUTPUTS, "fgen": GEN_OUTPUTS, "fgen2": GEN2_OUTPUTS}.get(which, ATTR_OUTPUTS)
         names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")} & set(allowed))
         for n in names:
             arr = np.concatenate([np.load(p / f"e_{n}.npy") for p in parts if (p / f"e_{n}.npy").exists()])
@@ -460,7 +466,7 @@ def finalize(source: str, manifest: pd.DataFrame, only: str | None = None) -> di
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("source", choices=sources.ALL_SOURCES)
-    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "finalize", "finalize_fgen"])
+    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "fgen2", "finalize", "finalize_fgen", "finalize_fgen2"])
     ap.add_argument("--limit", type=int, default=0, help="pilot: evenly spread sample of N items")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--batch", type=int, default=256)
@@ -497,7 +503,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.which in PASSES:
         run_pass(a.source, a.which, manifest, a, say)
     else:
-        rep = finalize(a.source, manifest, only="fgen" if a.which == "finalize_fgen" else None)
+        rep = finalize(a.source, manifest, only=a.which[len("finalize_"):] if a.which.startswith("finalize_") else None)
         rep["minutes"] = round((time.time() - t0) / 60, 1)
         say(f"finalized: {json.dumps(rep)}")
     return 0

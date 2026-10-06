@@ -1,0 +1,11 @@
+base: tailor_v1/configs/best_v2.yaml
+jobs: 1
+runs:
+  - {name: s12_fn_vith, set: ["face=[facenet,clip_vith14]"]}
+  - {name: s12_fn_siglip, set: ["face=[facenet,siglip2_so400m]"]}
+  - {name: s12_fn_farl, set: ["face=[facenet,farl_b16]"]}
+  - {name: s12_fn_vitl_vith, set: ["face=[facenet,clip_vitl14,clip_vith14]"]}
+  - {name: s12_fn_fc7_vith, set: ["face=[facenet,vggface_fc7,clip_vith14]"]}
+  - {name: s12_fn_fc7_vitl_vith, set: ["face=[facenet,vggface_fc7,clip_vitl14,clip_vith14]"]}
+  - {name: s12_fn_fc7_vitl_farl, set: ["face=[facenet,vggface_fc7,clip_vitl14,farl_b16]"]}
+  - {name: s12_fn_fc7_vitl_siglip, set: ["face=[facenet,vggface_fc7,clip_vitl14,siglip2_so400m]"]}

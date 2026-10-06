@@ -65,8 +65,18 @@ def run(cfg: dict, log=print, estimate: bool = True) -> dict:
     log(f"[{name}] face {fe} {fbank.x.shape}, voice {ve} {vbank.x.shape}, held-out ids {len(held)}")
 
     model, id_index = fit(cfg, fbank, vbank, held, log=log)
+    res = evaluate(cfg, model, id_index, fbank, vbank, held, trials, out_dir, estimate=estimate)
+    res["minutes"] = (time.time() - t0) / 60
+    finish(stamp, name, cfg, res, out_dir, log)
+    return res
 
-    # ---- local CV
+
+def evaluate(cfg: dict, model, id_index, fbank, vbank, held, trials, out_dir: Path, estimate: bool = True,
+             dev_face=None) -> dict:
+    """Local CV + dev estimator for a trained model. dev_face(sha1s) -> face INPUT features of dev faces
+    (default: cached encoder features, D.dev_features)."""
+    name = cfg["name"]
+    fe, ve = tuple(cfg["face"]), tuple(cfg["voice"])
     fi, vi = np.unique(trials.face), np.unique(trials.voice)
     ff = np.zeros((len(fbank.x), model.face.net[-1].out_features), np.float32)
     vv = np.zeros((len(vbank.x), model.voice.net[-1].out_features), np.float32)
@@ -75,24 +85,25 @@ def run(cfg: dict, log=print, estimate: bool = True) -> dict:
     scoring = S.Scorer(cfg.get("score", {}), model, fbank, vbank, id_index, held)
     cv, cv_sim = cv_table(ff, vv, trials, scoring.cv)
     np.save(out_dir / "cv_sim.npy", cv_sim.astype(np.float32))
-
-    # ---- dev
     res = {"cv": cv}
     if estimate:
         pairs = D.dev_pairs()
         fu, vu = pairs.face_sha1.unique(), pairs.voice_sha1.unique()
-        dfz = project(model.face, D.dev_features("face", fe, fu))
+        dfx = dev_face(fu) if dev_face else D.dev_features("face", fe, fu)
+        dfz = project(model.face, dfx)
         dvz = project(model.voice, D.dev_features("voice", ve, vu))
         sim = scoring.dev(pairs, pd.Index(fu), dfz, pd.Index(vu), dvz)
         pairs.assign(sim=sim.to_numpy())[["pair_id", "track", "lang", "sim"]].to_parquet(out_dir / "dev_sim.parquet")
         zp = E.write_dev_zip(sim, pairs, out_dir / f"{name}.zip")
         res["est"] = E.estimate(zp)
         res["zip"] = str(zp.relative_to(D.REPO))
-    res["minutes"] = (time.time() - t0) / 60
+    return res
+
+
+def finish(stamp: str, name: str, cfg: dict, res: dict, out_dir: Path, log=print) -> None:
     (out_dir / "result.json").write_text(json.dumps(res, indent=1))
     append_row(stamp, name, cfg, res)
     log(summary(name, res))
-    return res
 
 
 def summary(name: str, res: dict) -> str:

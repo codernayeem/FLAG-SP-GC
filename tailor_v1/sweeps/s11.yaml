@@ -1,0 +1,7 @@
+base: tailor_v1/configs/best_v2.yaml
+jobs: 1
+runs:
+  - {name: s11_lid, set: ["voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,commonlanguage_lid]"]}
+  - {name: s11_lid_tau05, set: ["voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,commonlanguage_lid]", "model.tau=0.05"]}
+  - {name: s11_tau05, set: ["model.tau=0.05"]}
+  - {name: s11_lid_attr, set: ["voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,commonlanguage_lid,audeering_age_gender]", "face=[facenet,vggface_fc7,clip_vitl14,mivolo_v2]"]}

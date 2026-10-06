@@ -1,0 +1,11 @@
+base: tailor_v1/configs/best_clip.yaml
+jobs: 1
+runs:
+  - {name: s10_tau03, set: ["model.tau=0.03"]}
+  - {name: s10_tau04, set: ["model.tau=0.04"]}
+  - {name: s10_tau05_s1, set: ["model.tau=0.05", "seed=1"]}
+  - {name: s10_tau05_s2, set: ["model.tau=0.05", "seed=2"]}
+  - {name: s10_fnfc7_tau05, set: ["model.tau=0.05", "face=[facenet,vggface_fc7]"]}
+  - {name: s10_fnfc7_tau05_s1, set: ["model.tau=0.05", "face=[facenet,vggface_fc7]", "seed=1"]}
+  - {name: s10_fnfc7_s1, set: ["face=[facenet,vggface_fc7]", "seed=1"]}
+  - {name: s10_fnfc7_s2, set: ["face=[facenet,vggface_fc7]", "seed=2"]}
