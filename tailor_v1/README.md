@@ -6,10 +6,11 @@ reads local CV and the ground-truth estimator for every run. Successor: `tailor_
 ## Result
 | System | EST | ng_en | ng_bn | g_en | g_bn | CV |
 |---|---:|---:|---:|---:|---:|---:|
+| `e3_clip_fc7` on **CodaBench** (dev, ledger p013, 2026-10-07) | **23.16** | 20.04 | 17.92 | 26.07 | 28.61 | |
 | `e3_clip_fc7` (ensemble, submitted as ledger p013, `subs/tailor_v1_e3_clip_fc7.zip`) | 25.75 | 24.80 | 19.77 | 29.53 | 28.88 | 20.34 |
 | `configs/final_single.yaml` (run s11_tau05) | 26.16 | 25.99 | 20.77 | 29.53 | 28.34 | 20.23 |
 
-EST = estimator (not CodaBench; -1.5 to +2 vs CodaBench). CV = local validation v3. Seed noise on EST is about 1 point.
+EST = estimator (not CodaBench). On p013 the estimator was 2.6 points pessimistic (ng_en -4.8, g_bn -0.3). CV = local validation v3. Seed noise on EST is about 1 point.
 `e3_clip_fc7` = unweighted mean of the similarities of `s8_tau05` (faces facenet + senet50_vggface2 + clip_vitl14) and
 `s10_fnfc7_tau05` (faces facenet + vggface_fc7), both with voices wespeaker_r293 + ecapa_sb + wespeaker_r34.
 

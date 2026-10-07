@@ -70,7 +70,7 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Current focus (2026-10-07): `tailor_v1/` is CLOSED (summary `tailor_v1/README.md`; best: ensemble EST 25.75, `subs/tailor_v1_e3_clip_fc7.zip`, ledger p013, waiting for the user's CodaBench result). Next: `tailor_v2/` (light encoder fine-tuning, dataset and embedding effects on score), created only after the user reports that result.
+## Current focus (2026-10-07): `tailor_v1/` is CLOSED (summary `tailor_v1/README.md`). Best real CodaBench: **p013 = 23.16** (ng_en 20.04, ng_bn 17.92, g_en 26.07, g_bn 28.61; `subs/tailor_v1_e3_clip_fc7.zip`, committed by USER DECISION). Next: `tailor_v2/` (draft plan `tailor_v2/PLAN.md`: analysis of dataset and embedding effects first, then light fine-tuning of the encoders that analysis points to). Do not start tailor_v2 work until the user approves the plan.
 - `nayeem_sub20_transfer_2026-10-08.zip` (repo root, teammate's experiments on our embeddings, good CodaBench result): USER DECISION 2026-10-07: do NOT open, extract or use it until the user says so.
 
 ## Embeddings (done 2026-10-05)
@@ -90,7 +90,9 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
     the `celebrity_name`/`face_id` columns for anything. Do not train, calibrate, pseudo-label or select pairs with them.
   - USER DECISION 2026-10-05 (supersedes "hyperparameters on local CV only" and "a handful of switches"): use the estimator as
     much as useful, on every candidate. Always report local CV AND estimator side by side; the user weighs the estimator more
-    (CV can miss domain shift). Deviation is -1.5 to +2 vs CodaBench, so gaps under ~2 points are ties. Prefer configs that
+    (CV can miss domain shift). Deviation is -1.5 to +2 vs CodaBench, so gaps under ~2 points are ties. Data point 2026-10-07:
+    p013 estimator 25.75 vs CodaBench 23.16 (-2.6; per cell ng_en -4.8, ng_bn -1.9, g_en -3.5, g_bn -0.3): on our systems
+    the estimator is pessimistic, most on English lists. Use it for ranking, not as a CodaBench prediction. Prefer configs that
     win on both (dev and eval identities differ, so pure dev selection can overfit). Always pass `--polarity distance`.
   - Log each estimator number in `docs/RESULTS.md` marked "estimator, not CodaBench"; never call it a leaderboard number.
   - It is committed to this private working repo (user decision 2026-10-05; this repo is NOT the one submitted to the organisers). Before any

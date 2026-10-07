@@ -1,5 +1,9 @@
 ## Notes and findings (newest first)
 
+- 2026-10-07: CodaBench dev for p013 (e3_clip_fc7): 23.16 (ng_en 20.04, ng_bn 17.92, g_en 26.07, g_bn 28.61); estimator
+  said 25.75. Best real CodaBench of the team pipeline so far (user's earlier recipe 26.27, Tier A p006 27.68). The estimator
+  is pessimistic here by 2.6 (English lists by 3.5 to 4.8, gender/Bangla by 0.3), so gender/Bangla is the cell to attack.
+
 - 2026-10-07: tailor_v1 closed. Submission `subs/tailor_v1_e3_clip_fc7.zip` (ledger p013, EST 25.75) handed to the user
   for CodaBench. Bank cache trimmed 115 -> 19 GB. Next: tailor_v2.
 - 2026-10-06: fgen2 encoders (s12, FaceNet pairs): CLIP ViT-H 26.48, FaRL 26.34, SigLIP2 27.39 (CLIP ViT-L 27.06).
