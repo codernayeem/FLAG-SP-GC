@@ -3,6 +3,18 @@
 Every head = mean of 3 seeds (`seeds: 3`), CV v3 with 502 held-out identities unless `holdout: false`.
 EST = estimator (not CodaBench; about 2.6 pessimistic on p013). Plan: `PLAN.md`. Runs: `results.csv`.
 
+## Phase 3: effect analysis (2026-10-07; tables in `analysis/`)
+- Full-data retrain of fam2: heads -0.2 to -0.7 each (R3 heads not), family 24.68 (`fam2_full`, ledger p015) vs 24.71.
+- Headroom (p2r1_fn_r100_fc7_clip, seed 0, raw cosine; per-identity mean embeddings of held-out ids): CV 20.20 ->
+  mean face 18.46 (-1.7), mean voice 17.40 (-2.8), both 13.34. Per-clip voice noise limits more than per-image face noise
+  (FLAG gender: -3.4 voice vs -1.8 face).
+- Probes (linear, held-out ids): face encoders that help cross-modal matching carry age and gender: CLIP-H age r 0.956,
+  CLIP-L 0.944, FaRL 0.944, fc7 0.933 (gender 98-99.7%); identity-sharp AdaFace (age r 0.53, gender 83%) and
+  ArcFace r100 (0.76) carry little; DINOv2 has no identity (EER 28.9%). Voice encoders carry less age: r293 0.867,
+  r34 0.873, ECAPA-org 0.873, ECAPA-SB 0.82, WavLM 0.825. The voice side is the weaker attribute source.
+- Errors (gender cells): negatives with predicted age gap < 5 y are 15-30x more often confused than > 20 y
+  (FLAG 42% vs 1%, MAV unheard 46% vs 3%). Within a gender the model mostly matches age; same-age pairs are the gap.
+
 ## Phase 2: recipe x face sets (2026-10-07)
 R1m = tailor_v1 recipe (linear InfoNCE 0.05) + Phase 1 data mix; R2 = nayeem NG (MLP, SupCon 0.2, hard batches 0.3,
 windows 0.3, attributes); R3 = nayeem G (R2 + within-gender 0.3, hard batches 0.6, shares FLAG 0.3 / MAV 0.1 / vox2dev 0.5).
