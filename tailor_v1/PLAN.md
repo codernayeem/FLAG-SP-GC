@@ -1,4 +1,4 @@
-# tailor_v1 training plan
+# tailor_v1 training plan (historical; tailor_v1 closed 2026-10-07, see README.md)
 
 Goal: estimator overall < 20 (best real CodaBench so far: p006 27.68, which used Tier A and is now forbidden).
 

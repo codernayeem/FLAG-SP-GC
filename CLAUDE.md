@@ -70,7 +70,8 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Current focus (2026-10-05): training on the embeddings in `tailor_v1/` (branch `tailor/train-v1`), loop until estimator overall < 20; plan in `tailor_v1/PLAN.md`, status in `tailor_v1/STATUS.md`
+## Current focus (2026-10-07): `tailor_v1/` is CLOSED (summary `tailor_v1/README.md`; best: ensemble EST 25.75, `subs/tailor_v1_e3_clip_fc7.zip`, ledger p013, waiting for the user's CodaBench result). Next: `tailor_v2/` (light encoder fine-tuning, dataset and embedding effects on score), created only after the user reports that result.
+- `nayeem_sub20_transfer_2026-10-08.zip` (repo root, teammate's experiments on our embeddings, good CodaBench result): USER DECISION 2026-10-07: do NOT open, extract or use it until the user says so.
 
 ## Embeddings (done 2026-10-05)
 - ALL embeddings are extracted (`tailor_data/features/`, 16 sources, 6 face + 5 voice encoders + attributes). Recipes,

@@ -1,5 +1,18 @@
 ## Notes and findings (newest first)
 
+- 2026-10-07: tailor_v1 closed. Submission `subs/tailor_v1_e3_clip_fc7.zip` (ledger p013, EST 25.75) handed to the user
+  for CodaBench. Bank cache trimmed 115 -> 19 GB. Next: tailor_v2.
+- 2026-10-06: fgen2 encoders (s12, FaceNet pairs): CLIP ViT-H 26.48, FaRL 26.34, SigLIP2 27.39 (CLIP ViT-L 27.06).
+  facenet+fc7+ViT-H 26.26 = facenet+fc7+ViT-L; ViT-L+ViT-H together 26.43. Three fc7 combinations were not run
+  (WSL went down).
+- 2026-10-06: CLIP ViT-L fine-tune (ft0, last 4 blocks, lr 1e-5, 3,000 x 256 faces, 93 min): CV 20.31 vs 20.54 frozen,
+  EST 28.35 vs 26.29 frozen (g_bn 33.38). Overfits training identities.
+- 2026-10-06: Voice language-ID embedding (commonlanguage_lid, s11): no gain. tau 0.05 with facenet+fc7+CLIP: EST 26.16
+  (best single), CV 20.23.
+- 2026-10-06: Seed noise: fnse+CLIP tau 0.05 seeds 26.84 / 27.26 / 26.92; fn+fc7 tau 0.07 seeds 26.84 / 27.12 / 27.94.
+- 2026-10-06: CLIP image-text features are the lever: facenet+senet+CLIP ViT-L 27.13 (CV 20.00) vs 28.22; DINOv2 worse.
+  fc7 alone 28.94, facenet+fc7 26.84 (lucky seed), facenet+fc7+CLIP 26.29. Ensemble CLIP-head + fc7-head 25.75.
+
 - 2026-10-06: Age agreement at score time (`score.age_agree`): MiVOLO face age vs audeering voice age (years), voice
   age mapped to the face scale by a linear fit on per-identity means of TRAINING ids (corr 0.82 over 7,226 ids).
   On s5_lin_center: w 0.06 gives CV 23.64 -> 22.46, EST 28.66 -> 28.22 (g_en 32.99 -> 32.18). Age alone reaches 26.5 on
