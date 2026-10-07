@@ -17,7 +17,7 @@ stretch = below 20. Eval lists arrive 11 Nov; the system must be frozen and dry-
 - **CodaBench:** one upload per milestone, always an ensemble; the estimator runs 2-3 points pessimistic and ranks
   close systems unreliably, so CodaBench decides between finalists.
 
-## Phase 0: tv2 code and parity (0.5 day) -> GATE 0
+## Phase 0: tv2 code and parity (about 1-1.5 h) -> GATE 0
 - `tailor_v2/tv2/`: reuse tv1 data, split, score and estimate. One trainer with both recipes as options:
   pair sampling (same clip / video) or identity sampling; per-source shares and exposure (samples per run); linear or
   MLP towers; InfoNCE or multi-positive SupCon with temperature; hard same-gender identity batches; within-gender term;
@@ -26,13 +26,13 @@ stretch = below 20. Eval lists arrive 11 Nov; the system must be frozen and dry-
   features (FaceNet + r100 + attributes / r293 + ECAPA + attributes) reproduces 25.7 +- 1.
 - GATE 0: both parities pass, else fix the port before any experiment.
 
-## Phase 1: data fixes (0.5 day, about 30 one-minute runs x 3 seeds)
+## Phase 1: data fixes (about 40 min: about 60 one-minute runs)
 Suspected faults in tailor_v1, each worth 1-2 points in nayeem's measurements. Test on both recipes:
 - drop MAV-Celeb v2; drop FLAG augmented copies; FLAG share 0.1 / 0.2 / 0.3 instead of identity-uniform (0.8%);
   exposure 0.5M / 1M / 2M samples; VoxBlink2 share 0.1 / 0.2; VoxCeleb1 test as training data vs held out.
 - Output: one data configuration used by all later phases.
 
-## Phase 2: recipe x features grid (1 day, about 40 configurations x 3 seeds, 2-3 GPU hours) -> GATE 2
+## Phase 2: recipe x features grid (about 1-1.5 h: 2 seeds to screen, 3 for finalists) -> GATE 2
 - Recipes: R1 ours (linear, InfoNCE tau 0.05); R2 nayeem NG (MLP, SupCon 0.2, hard batches 0.3, windows 0.3);
   R3 nayeem G (R2 + within-gender term 0.3, hard batches 0.6).
 - Face sets: F1 FaceNet + r100 (theirs); F2 FaceNet + fc7 + CLIP-L (ours); F3 FaceNet + r100 + CLIP-L;
@@ -41,7 +41,7 @@ Suspected faults in tailor_v1, each worth 1-2 points in nayeem's measurements. T
 - Per-track families: NG track from R1/R2 heads, G track from R1/R3 heads, equal weights, fixed cues.
 - GATE 2 (user): which families go forward; one CodaBench upload of the best broad ensemble (expected M1).
 
-## Phase 3: effect analysis to choose fine-tuning targets (1 day, runs in GPU gaps of phase 2)
+## Phase 3: effect analysis to choose fine-tuning targets (about 45 min, overlaps phase 2)
 - Data: identity scaling curve (500 / 1k / 2k / 4k / all) and samples per identity, with the phase-2 recipe. Says
   whether more identities (more VoxBlink2) would pay more than fine-tuning.
 - Embeddings: leave-one-encoder-out per cell; linear probes per embedding (gender, age, identity, language) against
@@ -49,7 +49,7 @@ Suspected faults in tailor_v1, each worth 1-2 points in nayeem's measurements. T
 - Gender-cell error analysis on CV (age gap, language, source of failing trials).
 - GATE 3 (user): at most two fine-tuning candidates with measured headroom, or skip phase 4.
 
-## Phase 4: targeted light fine-tuning (0.5 day per encoder, only after GATE 3)
+## Phase 4: targeted light fine-tuning (about 1-3 h, only after GATE 3)
 | Candidate | Input available | Cost | Notes |
 |---|---|---|---|
 | FaceNet (23M) | JPEG dump (resize 224 -> 160, parity check first) | about 20 min per run | cheapest; in every best system |
@@ -60,18 +60,19 @@ Suspected faults in tailor_v1, each worth 1-2 points in nayeem's measurements. T
   data; early stopping on CV; two variants per candidate. Stop rule: drop the candidate unless it beats its frozen
   twin on both CV and the estimator (3-seed mean).
 
-## Phase 5: final families and fusion (0.5 day)
+## Phase 5: final families and fusion (about 1.5-2 h, unattended)
 - Retrain locally the nayeem families that carried s08 (their recipes, our features where better) with saved weights,
   so the fused system is eval-capable; fuse with the tailor_v2 families at fixed equal family weights.
 - CodaBench upload of the final candidate (expected best).
 
-## Phase 6: eval readiness (1 day, start by 3 Nov)
+## Phase 6: eval readiness (about 2-3 h, start by 3 Nov)
 - Eval list ingestion, tailor_v0 feature extraction for eval files, frozen manifest, `flag.eval_phase` backend that
   scores from saved weights; dry run that reproduces the dev zip exactly; declarations and 2-page description.
 
 ## Order and time
-Phase 0 -> 1 -> 2 (GATE 2, CodaBench M1) -> 3 (overlaps 2) -> GATE 3 -> 4 -> 5 -> 6. About 5 to 6 working days
-before phase 6, leaving buffer before 6 Nov.
+Phase 0 -> 1 -> 2 (GATE 2, CodaBench M1) -> 3 (overlaps 2) -> GATE 3 -> 4 -> 5 -> 6. About 8-12 h of
+runtime in total (runs are about 1 min each, measured in tailor_v1); elapsed time is set mainly by the two user gates
+and by running heavy jobs one at a time (15 GB RAM).
 
 ## Open now (no work needed)
 - `subs/fuse_nayeem_s08_tailor_p013_w05.zip` (estimator 24.75) is ready for one CodaBench upload: it measures how
