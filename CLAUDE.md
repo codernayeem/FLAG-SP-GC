@@ -70,8 +70,14 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Current focus (2026-10-07): `tailor_v1/` is CLOSED (summary `tailor_v1/README.md`). Best real CodaBench: **p013 = 23.16** (ng_en 20.04, ng_bn 17.92, g_en 26.07, g_bn 28.61; `subs/tailor_v1_e3_clip_fc7.zip`, committed by USER DECISION). Next: `tailor_v2/` (draft plan `tailor_v2/PLAN.md`: analysis of dataset and embedding effects first, then light fine-tuning of the encoders that analysis points to). Do not start tailor_v2 work until the user approves the plan.
-- `nayeem_sub20_transfer_2026-10-08.zip` (repo root, teammate's experiments on our embeddings, good CodaBench result): USER DECISION 2026-10-07: do NOT open, extract or use it until the user says so.
+## Current focus (2026-10-07): plan `tailor_v2/PLAN.md` (awaiting user approval; do not start before)
+- `tailor_v1/` CLOSED (`tailor_v1/README.md`). Best real CodaBench: p013 = 23.16 (ng_en 20.04, ng_bn 17.92, g_en 26.07,
+  g_bn 28.61; `subs/tailor_v1_e3_clip_fc7.zip`, committed by USER DECISION).
+- `nayeem_v1/` (USER DECISION 2026-10-07): teammate's sub20 push imported from `nayeem_sub20_transfer_2026-10-08.zip` as an
+  experiment direction (best CodaBench s08 = 22.47, 116 MLP heads, Kaggle-trained, dev scores only, no weights). Study:
+  `tailor_v2/STUDY_nayeem_v1.md`. Never run its `final.py`, `run.py --eval`, `tailor/evalpull.py` or `lib.score_gt`
+  (they read the estimator's label file). No Kaggle: train locally.
+- Candidate `subs/fuse_nayeem_s08_tailor_p013_w05.zip` (estimator 24.75) is dev-only (s08 cannot score eval lists).
 
 ## Embeddings (done 2026-10-05)
 - ALL embeddings are extracted (`tailor_data/features/`, 16 sources, 6 face + 5 voice encoders + attributes). Recipes,

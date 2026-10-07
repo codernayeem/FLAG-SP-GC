@@ -1,47 +1,79 @@
-# tailor_v2 plan (DRAFT 2026-10-07, for user review; nothing started)
+# tailor_v2 plan (v2 of the draft, 2026-10-07; for user approval, nothing started)
 
-Start point: tailor_v1 p013 = **23.16 on CodaBench dev** (ng_en 20.04, ng_bn 17.92, g_en 26.07, g_bn 28.61);
-estimator 25.75, local CV 20.34. Weakest cells: gender/Bangla 28.6 and gender/English 26.1.
+Inputs: tailor_v1 (`tailor_v1/README.md`, CodaBench p013 = 23.16) and the nayeem_v1 study (`STUDY_nayeem_v1.md`,
+CodaBench s08 = 22.47). The two systems are complementary (fixed 0.5/0.5 fusion: estimator 25.6/25.75 -> 24.75).
 
-Principle: fine-tuning costs hours per encoder (the CLIP ViT-L run took 93 min and made the estimator worse), so first
-measure, with cheap frozen-embedding runs (about 1 min each), where the score comes from and where the headroom is. Then
-fine-tune only the one or two encoders the measurements point to, with a stop rule.
+Targets: milestone M1 = an eval-capable system below 22.47 on CodaBench dev (better than both lines today);
+stretch = below 20. Eval lists arrive 11 Nov; the system must be frozen and dry-run by 6 Nov.
 
-Rules unchanged (CLAUDE.md): no Tier A, no Bengali speech in audio-side training, external data declared, estimator by
-score only. `nayeem_sub20_transfer_2026-10-08.zip` stays closed until the user says otherwise (it may reorder stage D).
+## Ground rules
+- CLAUDE.md rules unchanged: no Tier A, no Bengali speech in audio-side training, external data declared, estimator via
+  its CLI only (never `lib.score_gt` from nayeem_v1), no dev inputs in any training or data-selection decision.
+- Local RTX 4070 only, no Kaggle. Heavy jobs one at a time (15 GB RAM), `PYTHONUNBUFFERED=1`, resumable.
+- **Eval-capable by construction:** every head saves weights, config and seed, plus its dev scores in one shared
+  format (per list, list order) so tailor_v1, tailor_v2 and nayeem heads can be fused and re-scored on eval data.
+- **Decisions:** 3 seeds per configuration; adopt a change only if the 3-seed mean improves both local CV and the
+  estimator, or improves one by > 0.7 and the other is within noise. Select families, not single heads.
+- **CodaBench:** one upload per milestone, always an ensemble; the estimator runs 2-3 points pessimistic and ranks
+  close systems unreliably, so CodaBench decides between finalists.
 
-## Stage A: measurement we can trust (half a day)
-- A1 Noise: every comparison = mean of 3 seeds (seed spread on the estimator is about 1 point); report CV, estimator
-  and per-cell numbers. Reference systems: `final_single` and the p013 ensemble, 3 seeds each.
-- A2 Calibration: one CodaBench point says the estimator is 2.6 pessimistic (English lists 3.5 to 4.8, gender/Bangla 0.3).
-  Use estimator and CV for ranking only; spend CodaBench uploads on large steps (>= 1 point on both).
-- A3 Significance: the estimator only prints totals, so its uncertainty comes from the per-cell spread over seeds; local
-  CV gets identity-bootstrap 95% intervals. A change counts only if it beats the seed spread on both.
+## Phase 0: tv2 code and parity (0.5 day) -> GATE 0
+- `tailor_v2/tv2/`: reuse tv1 data, split, score and estimate. One trainer with both recipes as options:
+  pair sampling (same clip / video) or identity sampling; per-source shares and exposure (samples per run); linear or
+  MLP towers; InfoNCE or multi-positive SupCon with temperature; hard same-gender identity batches; within-gender term;
+  pseudo-gender for external identities; attribute inputs; voice windows. Saves weights and the score file.
+- Parity: (a) our `final_single` reproduces 26.2 +- 1 (estimator, 3 seeds); (b) nayeem `t12_e30k` recipe on our
+  features (FaceNet + r100 + attributes / r293 + ECAPA + attributes) reproduces 25.7 +- 1.
+- GATE 0: both parities pass, else fix the port before any experiment.
 
-## Stage B: dataset effects (frozen embeddings, about 40 short runs)
-- B1 Leave-one-source-out and source-only: FLAG, MAV v1, v2, v3, VoxCeleb1 test, VoxCeleb2 test, VoxCeleb2 dev, VoxBlink2.
-- B2 Scaling curves: identities (500, 1k, 2k, 4k, all 7.2k) and samples per identity (1, 5, 20, all).
-- B3 Mix: domain weights (FLAG and MAV up-weighted), English-only vs all non-Bengali voices, augmented copies on/off.
-- Output: which data move which cell, and whether more identities would still help (decides any new data fetch).
+## Phase 1: data fixes (0.5 day, about 30 one-minute runs x 3 seeds)
+Suspected faults in tailor_v1, each worth 1-2 points in nayeem's measurements. Test on both recipes:
+- drop MAV-Celeb v2; drop FLAG augmented copies; FLAG share 0.1 / 0.2 / 0.3 instead of identity-uniform (0.8%);
+  exposure 0.5M / 1M / 2M samples; VoxBlink2 share 0.1 / 0.2; VoxCeleb1 test as training data vs held out.
+- Output: one data configuration used by all later phases.
 
-## Stage C: embedding effects (frozen, about 40 short runs + probes)
-- C1 Single-encoder and leave-one-out tables per cell, face side (12 encoders) and voice side (6), on a fixed partner.
-- C2 Linear probes per embedding: gender, age, identity (face-face / voice-voice EER), language; relate each probe to
-  the cross-modal per-cell EER. Tells which attributes carry the match, especially within gender.
-- C3 Headroom: replace single samples by per-identity mean embeddings in CV (cleaner inputs) for face, voice, both.
-  Shows whether the face side or the voice side limits the score, which decides what to fine-tune.
-- C4 Error analysis on CV gender cells: failing trials by age gap, language, source.
+## Phase 2: recipe x features grid (1 day, about 40 configurations x 3 seeds, 2-3 GPU hours) -> GATE 2
+- Recipes: R1 ours (linear, InfoNCE tau 0.05); R2 nayeem NG (MLP, SupCon 0.2, hard batches 0.3, windows 0.3);
+  R3 nayeem G (R2 + within-gender term 0.3, hard batches 0.6).
+- Face sets: F1 FaceNet + r100 (theirs); F2 FaceNet + fc7 + CLIP-L (ours); F3 FaceNet + r100 + CLIP-L;
+  F4 FaceNet + FaRL + CLIP-H; F5 FaceNet + r100 + fc7 + CLIP-L; each with / without attribute inputs.
+  Voice: r293 + ECAPA (+ r34).
+- Per-track families: NG track from R1/R2 heads, G track from R1/R3 heads, equal weights, fixed cues.
+- GATE 2 (user): which families go forward; one CodaBench upload of the best broad ensemble (expected M1).
 
-## Stage D: targeted light fine-tuning (only after B and C)
-- Candidates in expected cost order, final choice from C: FaceNet (23M params, full fine-tune about 15-20 min), CLIP
-  ViT-L or FaRL (last 1-2 blocks or LoRA, low lr, early stop on CV), a voice encoder (WeSpeaker r34/r293 on
-  VoxCeleb/VoxBlink2 audio only; needs an audio dump first, Bengali-LID clips excluded).
-- Protocol per candidate: two regularised variants, at most 30 min each, early stopping on CV, same head and scoring
-  as frozen. Stop rule: if neither beats frozen on both CV and estimator (3-seed mean), drop the candidate.
+## Phase 3: effect analysis to choose fine-tuning targets (1 day, runs in GPU gaps of phase 2)
+- Data: identity scaling curve (500 / 1k / 2k / 4k / all) and samples per identity, with the phase-2 recipe. Says
+  whether more identities (more VoxBlink2) would pay more than fine-tuning.
+- Embeddings: leave-one-encoder-out per cell; linear probes per embedding (gender, age, identity, language) against
+  per-cell EER; headroom test with per-identity mean embeddings (face side vs voice side clean inputs).
+- Gender-cell error analysis on CV (age gap, language, source of failing trials).
+- GATE 3 (user): at most two fine-tuning candidates with measured headroom, or skip phase 4.
 
-## Stage E: assembly and freeze
-- Ensemble of the best frozen and fine-tuned systems (fixed weights from CV), `flag.eval_phase` backend, dry run,
-  declarations and system description. Freeze before eval lists arrive (11 Nov).
+## Phase 4: targeted light fine-tuning (0.5 day per encoder, only after GATE 3)
+| Candidate | Input available | Cost | Notes |
+|---|---|---|---|
+| FaceNet (23M) | JPEG dump (resize 224 -> 160, parity check first) | about 20 min per run | cheapest; in every best system |
+| CLIP-L / FaRL last block or LoRA | JPEG dump | about 1 h per run | ft0 (4 blocks, lr 1e-5) overfit: go smaller |
+| ArcFace r100 | needs aligned 112 crops (new dump, about 2 h CPU) | about 1 h per run | only if probes favour it |
+| WeSpeaker r293 / r34 | needs an audio feature dump (large) | hours | only if headroom says the voice side limits |
+- Protocol: train the head on frozen features first, then unfreeze; lr 1e-6 to 1e-5; at most one pass over the
+  data; early stopping on CV; two variants per candidate. Stop rule: drop the candidate unless it beats its frozen
+  twin on both CV and the estimator (3-seed mean).
 
-## Cost estimate
-A: 0.5 day. B + C: 1 to 1.5 days (mostly 1-min runs and probes). D: 0.5 day per encoder. E: 1 day.
+## Phase 5: final families and fusion (0.5 day)
+- Retrain locally the nayeem families that carried s08 (their recipes, our features where better) with saved weights,
+  so the fused system is eval-capable; fuse with the tailor_v2 families at fixed equal family weights.
+- CodaBench upload of the final candidate (expected best).
+
+## Phase 6: eval readiness (1 day, start by 3 Nov)
+- Eval list ingestion, tailor_v0 feature extraction for eval files, frozen manifest, `flag.eval_phase` backend that
+  scores from saved weights; dry run that reproduces the dev zip exactly; declarations and 2-page description.
+
+## Order and time
+Phase 0 -> 1 -> 2 (GATE 2, CodaBench M1) -> 3 (overlaps 2) -> GATE 3 -> 4 -> 5 -> 6. About 5 to 6 working days
+before phase 6, leaving buffer before 6 Nov.
+
+## Open now (no work needed)
+- `subs/fuse_nayeem_s08_tailor_p013_w05.zip` (estimator 24.75) is ready for one CodaBench upload: it measures how
+  much the two lines gain together. It is dev-only (s08 heads have no weights); the eval-capable version comes in
+  phase 5.

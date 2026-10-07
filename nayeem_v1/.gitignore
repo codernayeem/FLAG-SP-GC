@@ -1,0 +1,22 @@
+# Generated data and Kaggle round-trips (recreate with the scripts; never commit features or dev scores)
+tailor/pack/
+tailor/packzip/
+tailor/winzip/
+tailor/extrazip/
+tailor/stage_code/
+tailor/build_*/
+tailor/pulled_*/
+tailor/_chk/
+tailor/*.log
+kaggle/heads/stage_code/
+kaggle/heads/build_*/
+kaggle/heads/pulled_*/
+kaggle/vox2dev/build_*/
+kaggle/vox2dev/pulled_*/
+feats/
+out/scores/
+out/*.zip
+*.parquet
+*.npz
+*.npy
+__pycache__/

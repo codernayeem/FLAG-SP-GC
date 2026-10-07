@@ -1,0 +1,21 @@
+{
+  "id": "nayeem898/flag-ext2-vggface-fc7-and-wespeaker-extraction",
+  "id_no": 136506659,
+  "title": "FLAG EXT2 VGGFace fc7 and WeSpeaker Extraction",
+  "code_file": "flag-ext2-vggface-fc7-and-wespeaker-extraction.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [
+    "gpu"
+  ],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:37c64f7dd9c54116ecd1bcc88817c5469b88387388fade02bfa8bf3fc647d461",
+  "machine_shape": "NvidiaTeslaT4"
+}
