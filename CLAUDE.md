@@ -84,6 +84,12 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
   columns and loading code: `tailor_v0/README.md`; a transferable bundle `flag27_embeddings_tailor_v0.zip` has its own README.
 - Raw media (`tailor_data/raw/`, 306 GB) and the code in `tailor_v0/` are KEPT on purpose, to re-download, re-extract or
   re-embed any part found faulty. Never delete them.
+- 2026-10-07 (USER DECISION, C: was full and crashed WSL twice): raw media moved to `E:\FLAG27_archive\raw` (= /mnt/e/...;
+  verified by file lists, sizes and SHA-1 samples). `tailor_data/raw/{vox1,nym_aug,youtube,mavceleb}` are symlinks to it;
+  `tailor_data/raw/vox2` (257 GB) and `challenge` stay local for now (user: keep what is where). The E: folder is protected:
+  files read-only, Windows ACL denies delete/rename for Everyone (undo only with user approval:
+  `icacls E:\FLAG27_archive /remove:d *S-1-1-0`). Its README says only "Research data. Do not delete". WSL disk compacted
+  2026-10-07 (vhdx 544 -> 422 GB, C: 4 -> 129 GB free): run `sudo fstrim -av` + diskpart `compact vdisk` again if C: fills.
 - Raw data, embeddings and archives never go into git (`.gitignore` covers `/tailor_data/` and data extensions anywhere).
 - Work on branch `tailor/embeddings-v0`, not `main`.
 - Wespeaker dev embeddings checked 2026-10-05 (nym's no_gender dev wespeaker had been faulty): ours are clean (no NaN/zero/duplicates,
