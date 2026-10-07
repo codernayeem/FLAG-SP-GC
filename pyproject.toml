@@ -22,11 +22,11 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.5", "black>=24", "pre-commit>=3"]
 
 [tool.setuptools.packages.find]
-where = ["src", "tailor_v0", "tailor_v1"]
+where = ["src", "tailor_v0", "tailor_v1", "tailor_v2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tailor_v0", "tailor_v1"]
+pythonpath = ["src", "tailor_v0", "tailor_v1", "tailor_v2"]
 markers = ["data: needs the real dataset under FLAG_DATA"]
 
 [tool.ruff]

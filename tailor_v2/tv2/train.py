@@ -1,0 +1,188 @@
+"""GPU trainer with both recipes (tailor_v1 and nayeem_v1) as options.
+
+cfg["train"] keys (defaults reproduce tailor_v1 identity-uniform sampling):
+  shares: {group: share}      share of batch samples per source group (flag, mavv1, mavv2, mavv3, vox1test, vox2test,
+                              vox2dev, voxblink2); a group missing from the dict is not used. None = all groups,
+                              identity-uniform (tailor_v1).
+  within: uniform | rows      inside a group: identities uniform, or proportional to their voice rows (nayeem pairs)
+  replace: false              sample batch identities with replacement (multi-positive SupCon) or distinct (InfoNCE)
+  aug: true                   keep FLAG augmented copies (nym aug faces/voices, train_shift)
+  exclude: []                 source groups never used for training (e.g. [mavv2, vox1test])
+  batch, steps, lr, wd, warmup (fraction if < 1, else steps)
+  hard_batches: 0.0           fraction of batches = anchor identity + its nearest same-gender identities
+  hard_ids: 64                identities per hard batch (each repeated batch // hard_ids times)
+  win_p: 0.0, win_span: 1     voice: replace the clip embedding by the mean of 1..win_span of its windows
+cfg["model"] keys: tower (dim, p_in, hidden, p_hidden, center) as tv1, plus
+  tau: 0.07                   one loss: multi-positive SupCon (= symmetric InfoNCE when batch identities are distinct,
+                              i.e. replace false and no hard batches)
+  w_wg: 0.0                   extra term of the same loss with cross-gender negatives masked (within-gender)
+"""
+
+from __future__ import annotations
+
+import math
+import time
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn.functional as F
+
+from tv1.model import Model, cosine_schedule
+from tv1.train import DEV, Sampler, cache_dim, make_center, to_gpu
+
+GROUP_OF = {"challenge": "flag", "nym_aug_faces": "flag", "nym_aug_voices": "flag", "train_shift": "flag"}
+
+
+def group(source: str) -> str:
+    return GROUP_OF.get(source, "vox2dev" if source.startswith("vox2dev") else source)
+
+
+def masked_supcon(f, v, y, tau, keep=None):
+    """Bidirectional multi-positive SupCon; keep: optional (B, B) bool, negatives outside it are dropped."""
+    logits = f @ v.T / tau
+    pos = y[:, None] == y[None, :]
+    if keep is not None:
+        logits = logits.masked_fill(~(keep | pos), float("-inf"))
+    posf = pos.float()
+
+    def one(lg, p):
+        logp = lg - torch.logsumexp(lg, dim=1, keepdim=True)
+        return -((logp.masked_fill(p == 0, 0) * p).sum(1) / p.sum(1)).mean()
+
+    return 0.5 * (one(logits, posf) + one(logits.T, posf.T))
+
+
+class WindowSampler(Sampler):
+    """Voice sampler: with probability p the embedding-encoder part of a row is replaced by the mean of a random
+    span of 1..span of its windows (each block renormalised); attribute columns stay from the clip."""
+
+    def __init__(self, rows, x, id_index, keep, encoders, p: float, span: int = 1):
+        super().__init__(rows, x, id_index, keep)
+        from tv1.data import ATTR, voice_windows
+
+        emb = tuple(e for e in encoders if e not in ATTR)
+        W, st, ct = voice_windows(emb)
+        self.W, self.wst, self.wct = to_gpu(W), torch.as_tensor(st, device=DEV), torch.as_tensor(ct, device=DEV)
+        self.p, self.span, self.k = p, span, len(emb)
+        dims = [cache_dim(e) for e in emb]
+        self.bounds = np.concatenate([[0], np.cumsum(dims)]).tolist()
+
+    def draw(self, ids: torch.Tensor) -> torch.Tensor:
+        off = (torch.rand(len(ids), device=DEV) * self.count[ids]).long()
+        r = self.rows[self.start[ids] + off]
+        x = self.x[r].float()
+        use = (torch.rand(len(ids), device=DEV) < self.p) & (self.wct[r] > 0)
+        if use.any():
+            rr = r[use]
+            n = self.wct[rr]
+            span = torch.minimum(n, (torch.rand(len(rr), device=DEV) * self.span).long() + 1)
+            first = self.wst[rr] + (torch.rand(len(rr), device=DEV) * (n - span + 1)).long()
+            j = torch.arange(self.span, device=DEV)
+            mask = (j[None, :] < span[:, None]).float()
+            w = (self.W[first[:, None] + j[None, :] * mask.long()].float() * mask[..., None]).sum(1) / span[:, None]
+            blocks = [F.normalize(w[:, a:b], dim=-1) / math.sqrt(self.k) for a, b in zip(self.bounds[:-1], self.bounds[1:])]
+            x[use, : self.bounds[-1]] = torch.cat(blocks, 1)
+        return x
+
+
+def identity_weights(vr: pd.DataFrame, id_index: pd.Index, tcfg: dict) -> np.ndarray:
+    """Sampling weight per identity from group shares (tv1 default: uniform over identities)."""
+    first = vr.drop_duplicates("identity").set_index("identity").source.map(group).reindex(id_index)
+    shares = tcfg.get("shares")
+    if not shares:
+        return np.ones(len(id_index)) / len(id_index)
+    rows = vr.identity.value_counts().reindex(id_index).fillna(0).to_numpy(np.float64)
+    w = np.zeros(len(id_index))
+    for g, s in shares.items():
+        m = (first == g).to_numpy()
+        if not m.any() or s <= 0:
+            continue
+        base = rows[m] if tcfg.get("within", "uniform") == "rows" else np.ones(m.sum())
+        w[m] = s * base / base.sum()
+    return w / w.sum()
+
+
+def centroids(bank, rows_mask: np.ndarray, cls: np.ndarray, n_id: int, width: int) -> torch.Tensor:
+    """Per identity: mean of the first encoder block (first `width` columns) over its training rows, L2."""
+    idx = np.flatnonzero(rows_mask)
+    c = np.zeros((n_id, width), np.float64)
+    for a in range(0, len(idx), 100000):
+        j = idx[a : a + 100000]
+        np.add.at(c, cls[j], np.asarray(bank.x[j, :width], np.float32))
+    return F.normalize(torch.as_tensor(c, dtype=torch.float32, device=DEV), dim=1)
+
+
+def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
+    from tv1.data import identity_gender
+
+    tcfg, mcfg = cfg["train"], cfg["model"]
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    fr, vr = fbank.rows.reset_index(drop=True), vbank.rows.reset_index(drop=True)
+    excl = set(tcfg.get("exclude", []))
+    use_aug = tcfg.get("aug", True)
+    fkeep = ~fr.identity.isin(held).to_numpy() & (use_aug | ~fr.aug.to_numpy()) & ~fr.source.map(group).isin(excl).to_numpy()
+    vkeep = ~vr.identity.isin(held).to_numpy() & (use_aug | ~vr.aug.to_numpy()) & ~vr.source.map(group).isin(excl).to_numpy()
+    if tcfg.get("voice_filter") == "non_english_external":
+        vkeep &= vr.english.to_numpy() | (vr.source.map(group) == "flag").to_numpy()
+    id_index = pd.Index(sorted(set(fr.identity[fkeep]) & set(vr.identity[vkeep])))
+    w = identity_weights(vr[vkeep], id_index, tcfg)
+    active = int((w > 0).sum())
+    fs = Sampler(fr, fbank.x, id_index, fkeep)
+    if tcfg.get("win_p", 0) > 0:
+        vs = WindowSampler(vr, vbank.x, id_index, vkeep, cfg["voice"], tcfg["win_p"], tcfg.get("win_span", 1))
+    else:
+        vs = Sampler(vr, vbank.x, id_index, vkeep)
+    sex = torch.as_tensor((identity_gender().reindex(id_index) == "m").to_numpy(), device=DEV)
+    centers = (None, None)
+    if mcfg.get("center", True):
+        centers = (make_center(cfg["face"], fbank, fkeep), make_center(cfg["voice"], vbank, vkeep))
+    model = Model(fbank.x.shape[1], vbank.x.shape[1], len(id_index), {**mcfg, "w_cls": 0.0}, centers).to(DEV)
+
+    batch, steps = tcfg.get("batch", 512), tcfg.get("steps", 4000)
+    replace = tcfg.get("replace", False)
+    if not replace:
+        batch = min(batch, active)
+    warm = tcfg.get("warmup", 200)
+    warm = int(warm * steps) if warm < 1 else int(warm)
+    wt = torch.as_tensor(w, dtype=torch.float32, device=DEV)
+
+    hb, nbr = tcfg.get("hard_batches", 0.0), None
+    if hb > 0:
+        k = min(tcfg.get("hard_ids", 64), len(id_index))
+        fcls = id_index.get_indexer(fr.identity)
+        vcls = id_index.get_indexer(vr.identity)
+        fw, vw = cache_dim(cfg["face"][0]), cache_dim(cfg["voice"][0])
+        cf = centroids(fbank, fkeep & (fcls >= 0), fcls, len(id_index), fw)
+        cv = centroids(vbank, vkeep & (vcls >= 0), vcls, len(id_index), vw)
+        sim = cf @ cf.T + cv @ cv.T
+        sim = sim.masked_fill(sex[:, None] != sex[None, :], -1e4)
+        nbr = sim.topk(k, dim=1).indices  # includes the anchor itself
+        del sim
+        per = max(1, batch // k)
+
+    opt = torch.optim.AdamW(model.parameters(), lr=tcfg.get("lr", 1e-3), weight_decay=tcfg.get("wd", 1e-4))
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: cosine_schedule(s, steps, max(1, warm)))
+    tau, w_wg = mcfg.get("tau", 0.07), mcfg.get("w_wg", 0.0)
+    model.train()
+    t0 = time.time()
+    for step in range(steps):
+        if nbr is not None and torch.rand(()) < hb:
+            a = torch.multinomial(wt, 1)
+            y = nbr[a[0]].repeat_interleave(per)
+        else:
+            y = torch.multinomial(wt, batch, replacement=replace)
+        f, v = model.face(fs.draw(y)), model.voice(vs.draw(y))
+        loss = masked_supcon(f, v, y, tau)  # equals symmetric InfoNCE when the batch identities are distinct
+        if w_wg:
+            g = sex[y]
+            loss = loss + w_wg * masked_supcon(f, v, y, tau, keep=g[:, None] == g[None, :])
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        opt.step()
+        sched.step()
+        if (step + 1) % max(1, steps // 4) == 0:
+            log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+    model.eval()
+    return model, id_index

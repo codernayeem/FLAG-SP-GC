@@ -95,3 +95,4 @@ test/*.zip
 # ---- tailor_v1 runs and caches ----
 /tailor_v1/cache/
 /tailor_v1/runs/
+/tailor_v2/runs/

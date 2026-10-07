@@ -1,0 +1,25 @@
+# Parity (b): nayeem_v1 t12_e30k recipe on tailor features (nayeem: estimator 25.74 as a 3-seed mean head, raw cosine)
+# fnet + r100 + fage / wes + ecapa + vage; MLP 1024 drop 0.6, input drop 0.5, SupCon temp 0.2; shares below
+# (MAV v2, VoxCeleb1 test and FLAG aug copies unused); 15 epochs x 30k pairs = 879 steps of 512; hard batches 0.3; windows 0.3
+name: nay_t12
+seed: 0
+seeds: 3
+split_seed: 0
+face: [facenet, arcface_r100, mivolo_v2]
+voice: [wespeaker_r293, ecapa_sb, audeering_age_gender]
+model: {dim: 256, p_in: 0.5, hidden: 1024, p_hidden: 0.6, tau: 0.2, center: true}
+train:
+  shares: {flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.5, vox2test: 0.1, voxblink2: 0.1}
+  within: rows
+  replace: true
+  aug: false
+  batch: 512
+  steps: 879
+  lr: 0.001
+  wd: 0.0001
+  warmup: 0.1
+  hard_batches: 0.3
+  hard_ids: 64
+  win_p: 0.3
+  win_span: 1
+score: {}
