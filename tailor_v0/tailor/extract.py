@@ -42,10 +42,10 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 WATCHDOG_S = 600  # no decoded item for this long -> abort (a lost task would otherwise hang imap)
 
 _ZIPS: dict[str, zipfile.ZipFile] = {}
-PASSES = ("voice", "face", "vattr", "fattr", "fgen", "fgen2")
+PASSES = ("voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen")
 # attribute passes (age / gender / language models, tailor.attributes) reuse the decoding of the
 # embedding passes but run separately, so finished embeddings are never recomputed
-MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face", "fgen": "face", "fgen2": "face"}
+MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face", "fgen": "face", "fgen2": "face", "vgen": "voice"}
 ATTR_OUTPUTS = ("mivolo_v2", "insightface_genderage", "audeering_age_gender", "moorlee_gender",
                 "commonlanguage_lid", "commonlanguage_lid_probs")
 
@@ -253,9 +253,9 @@ def process(batch: list[dict], which: str, models: dict, external: bool) -> dict
                 lab, pbn = lid_of.get(b["uid"], ("", float("nan")))
                 rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b["dur"], "speech": b["speech"],
                              "n_win": b["n_win"], "lid": lab, "p_bn": pbn, "shift": b.get("shift", "")})
-    elif which in ("vattr", "fattr", "fgen", "fgen2"):
+    elif which in ("vattr", "fattr", "fgen", "fgen2", "vgen"):
         if ok:
-            res = models[which]([b if which == "vattr" else b["face"] for b in ok])  # fgen: general vision
+            res = models[which]([b if which in ("vattr", "vgen") else b["face"] for b in ok])  # fgen: general vision
             out = {n: (e, []) for n, e in res.items()}
             for b in ok:
                 rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b.get("dur", float("nan")),
@@ -284,6 +284,11 @@ def load_models(which: str, external: bool) -> tuple[dict, dict]:
 
         m = FaceGeneral2GPU()
         return {which: m}, m.meta
+    if which == "vgen":
+        from tailor.voice_general import VoiceGeneralGPU
+
+        m = VoiceGeneralGPU()
+        return {which: m}, m.meta
     if which in ("vattr", "fattr"):
         from tailor.attributes import FaceAttrGPU, VoiceAttrGPU
 
@@ -309,7 +314,7 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
     external = bool(manifest.external.any())
     wanted = manifest[manifest.modality.isin((MODALITY_OF[which], "av"))]
     skip = store.done_uids()
-    if which in ("vattr", "fattr") and external:
+    if which in ("vattr", "fattr", "vgen") and external:
         # attribute models only see what the voice pass (language ID) kept: no Bengali ever
         need = set(manifest.uid[manifest.modality.isin(("voice", "av"))])
         if not need <= PartStore(root, "voice").done_uids():
@@ -409,10 +414,11 @@ def finalize(source: str, manifest: pd.DataFrame, only: str | None = None) -> di
         from tailor.encoders import FACE_OUTPUTS, VOICE_OUTPUTS
         from tailor.general import GEN_OUTPUTS
         from tailor.general2 import GEN2_OUTPUTS
+        from tailor.voice_general import VGEN_OUTPUTS
 
         # only the current encoder set OF THIS PASS (older face parts hold a discarded vggface_fc7; the
         # current one comes from the fgen pass and must not be overwritten by those)
-        allowed = {"voice": VOICE_OUTPUTS, "face": FACE_OUTPUTS, "fgen": GEN_OUTPUTS, "fgen2": GEN2_OUTPUTS}.get(which, ATTR_OUTPUTS)
+        allowed = {"voice": VOICE_OUTPUTS, "face": FACE_OUTPUTS, "fgen": GEN_OUTPUTS, "fgen2": GEN2_OUTPUTS, "vgen": VGEN_OUTPUTS}.get(which, ATTR_OUTPUTS)
         names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")} & set(allowed))
         for n in names:
             arr = np.concatenate([np.load(p / f"e_{n}.npy") for p in parts if (p / f"e_{n}.npy").exists()])
@@ -466,7 +472,7 @@ def finalize(source: str, manifest: pd.DataFrame, only: str | None = None) -> di
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("source", choices=sources.ALL_SOURCES)
-    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "fgen2", "finalize", "finalize_fgen", "finalize_fgen2"])
+    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen"])
     ap.add_argument("--limit", type=int, default=0, help="pilot: evenly spread sample of N items")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--batch", type=int, default=256)

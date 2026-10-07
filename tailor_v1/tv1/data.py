@@ -58,6 +58,7 @@ ATTR = {
     "insightface_genderage": [("p", 0), ("age", 1)],
     "audeering_age_gender": [("age", 0), ("p", 1), ("p", 2), ("p", 3)],
     "moorlee_gender": [("p", 0)],
+    "aud24_age_gender": [("age", 0), ("p", 1), ("p", 2), ("p", 3)],
 }
 ATTR_WEIGHT = 0.5
 

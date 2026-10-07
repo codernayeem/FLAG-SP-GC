@@ -6,7 +6,7 @@ Options (cfg["score"]):
   gender_agree: {w: 0.03, tracks: [no_gender]}
                       adds w * P(same gender) from independent face (MiVOLO) and voice (audeering)
                       gender classifiers; per pair, no test statistics.
-  age_agree: {w: 0.06, tracks: [no_gender, gender]}
+  age_agree: {w: 0.06, tracks: [no_gender, gender], voice: age}   voice: age (audeering 6-layer) | age24 (24-layer)
                       adds w * -|face age - voice age| / 10 (MiVOLO face age, audeering voice age mapped to
                       the face scale by a linear fit on TRAINING identities); per pair, no test statistics.
   degender: [gender]  tracks on which the male-female direction (estimated on TRAINING rows only) is
@@ -33,7 +33,7 @@ class Scorer:
         if "age_agree" in self.cfg:
             from tv1.attrs import age_calibration
 
-            self.calib = age_calibration(held)
+            self.calib = age_calibration(held, voice_age=self.cfg["age_agree"].get("voice", "age"))
         self.degender = set(self.cfg.get("degender", []))
         if self.degender:
             self.dirs = {m: _gender_dir(m, model, bank, held) for m, bank in (("face", fbank), ("voice", vbank))}
@@ -51,7 +51,7 @@ class Scorer:
         from tv1.attrs import age_agreement
 
         m = np.isin(track, aa.get("tracks", ["no_gender", "gender"]))
-        return s + aa.get("w", 0.06) * age_agreement(fsrc, fsha, vsrc, vsha, self.calib) * m
+        return s + aa.get("w", 0.06) * age_agreement(fsrc, fsha, vsrc, vsha, self.calib, aa.get("voice", "age")) * m
 
     def agree(self, s: np.ndarray, pf: np.ndarray, pv: np.ndarray, track: np.ndarray) -> np.ndarray:
         ga = self.cfg.get("gender_agree")

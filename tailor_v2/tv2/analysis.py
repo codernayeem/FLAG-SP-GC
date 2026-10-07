@@ -86,19 +86,29 @@ def age_of(mod: str, df: pd.DataFrame) -> pd.Series:
     return pd.Series(attr(mod, "age", df.source.to_numpy(), df.sha1.to_numpy()), index=df.index)
 
 
-def probes(n: int = 40000) -> pd.DataFrame:
+def probes(n: int = 40000, only: list[str] | None = None, sources: list[str] | None = None) -> pd.DataFrame:
     from sklearn.linear_model import LogisticRegression, Ridge
 
     from tv1.data import identity_gender
 
     held = SP.holdout_ids(0)
     sex = identity_gender()
+    # cross-modal age target: mean MiVOLO face age per identity (for voices: not circular for audeering embeddings)
+    frt = D.rows_table("face")
+    frt = frt[~frt.aug].sample(frac=1, random_state=0).groupby("identity").head(30)
+    face_age_id = age_of("face", frt).groupby(frt.identity).mean()
     out = []
     for mod, encs in (("face", ["facenet", "arcface_r100", "vggface_fc7", "clip_vitl14", "clip_vith14", "farl_b16",
                                 "senet50_vggface2", "siglip2_so400m", "dinov2_vitl14", "adaface_ir101"]),
-                      ("voice", ["wespeaker_r293", "wespeaker_r34", "ecapa_sb", "ecapa_org", "wavlm_sv"])):
+                      ("voice", ["wespeaker_r293", "wespeaker_r34", "ecapa_sb", "ecapa_org", "wavlm_sv",
+                                 "aud6_hidden", "aud24_hidden", "aud24_l12"])):
+        encs = [e for e in encs if only is None or e in only]
+        if not encs:
+            continue
         rt = D.rows_table(mod)
         rt = rt[~rt.aug]
+        if sources:
+            rt = rt[rt.source.isin(sources)]
         rng = np.random.default_rng(0)
         tr = rt[~rt.identity.isin(held)].sample(n=min(n, len(rt)), random_state=0)
         te = rt[rt.identity.isin(held)]
@@ -118,6 +128,10 @@ def probes(n: int = 40000) -> pd.DataFrame:
             pa = Ridge(alpha=10.0).fit(Xtr[ok_tr], atr[ok_tr]).predict(Xte[ok_te])
             age_mae = float(np.mean(np.abs(pa - ate[ok_te])))
             age_r = float(np.corrcoef(pa, ate[ok_te])[0, 1])
+            ftr, fte = face_age_id.reindex(ytr_id).to_numpy(), face_age_id.reindex(yte_id).to_numpy()
+            mtr, mte = ~np.isnan(ftr), ~np.isnan(fte)
+            pf = Ridge(alpha=10.0).fit(Xtr[mtr], ftr[mtr]).predict(Xte[mte])
+            fage_r = float(np.corrcoef(pf, fte[mte])[0, 1])
             # within-modality identity verification on held-out rows: 20k random pairs + 20k same-identity pairs
             a = rng.integers(0, len(Xte), 20000)
             b = rng.integers(0, len(Xte), 20000)
@@ -134,10 +148,10 @@ def probes(n: int = 40000) -> pd.DataFrame:
             Xn = Xte / np.linalg.norm(Xte, axis=1, keepdims=True)
             id_eer = 100 * eer(lab, (Xn[A] * Xn[B]).sum(1))
             out.append({"modality": mod, "encoder": e, "dim": cache_dim(e), "gender acc %": round(100 * g_acc, 1),
-                        "age MAE (y)": round(age_mae, 1), "age r": round(age_r, 3), "identity EER %": round(id_eer, 1)})
+                        "age MAE (y)": round(age_mae, 1), "age r": round(age_r, 3), "id face-age r": round(fage_r, 3), "identity EER %": round(id_eer, 1)})
             print(out[-1], flush=True)
     t = pd.DataFrame(out)
-    write("probes", t, "Linear probes on frozen embeddings: trained on training-identity rows, scored on held-out "
+    write("probes" + ("_" + "_".join(only) if only else ""), t, "Linear probes on frozen embeddings: trained on training-identity rows, scored on held-out "
                        "identities (CV v3). Age targets: MiVOLO face age / audeering voice age (predicted, not true age).")
     return t
 
@@ -180,8 +194,10 @@ def main() -> None:
     ap.add_argument("kind", choices=["headroom", "probes", "errors"])
     ap.add_argument("run", nargs="?")
     ap.add_argument("--n", type=int, default=40000)
+    ap.add_argument("--encoders", help="comma list: probe only these")
+    ap.add_argument("--sources", help="comma list: rows from these sources only")
     a = ap.parse_args()
-    {"headroom": lambda: headroom(a.run), "probes": lambda: probes(a.n), "errors": lambda: errors(a.run)}[a.kind]()
+    {"headroom": lambda: headroom(a.run), "probes": lambda: probes(a.n, a.encoders and a.encoders.split(","), a.sources and a.sources.split(",")), "errors": lambda: errors(a.run)}[a.kind]()
 
 
 if __name__ == "__main__":
