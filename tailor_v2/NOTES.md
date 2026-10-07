@@ -1,0 +1,66 @@
+# tailor_v2 notes (newest first)
+
+Every head = mean of 3 seeds (`seeds: 3`), CV v3 with 502 held-out identities unless `holdout: false`.
+EST = estimator (not CodaBench; about 2.6 pessimistic on p013). Plan: `PLAN.md`. Runs: `results.csv`.
+
+## Phase 2: recipe x face sets (2026-10-07)
+R1m = tailor_v1 recipe (linear InfoNCE 0.05) + Phase 1 data mix; R2 = nayeem NG (MLP, SupCon 0.2, hard batches 0.3,
+windows 0.3, attributes); R3 = nayeem G (R2 + within-gender 0.3, hard batches 0.6, shares FLAG 0.3 / MAV 0.1 / vox2dev 0.5).
+| Run | Faces | CV | EST | ng_en | ng_bn | g_en | g_bn |
+|---|---|---:|---:|---:|---:|---:|---:|
+| p2r1_fn_r100_fc7_clip | R1m fn + r100 + fc7 + CLIP-L | 18.94 | **25.10** | 24.01 | 20.77 | 28.51 | 27.11 |
+| p2r1_fn_r100_clip | R1m fn + r100 + CLIP-L | **18.72** | 25.36 | 24.60 | 20.34 | 29.53 | 26.98 |
+| p2r1_fn_farl_cliph | R1m fn + FaRL + CLIP-H | 19.24 | 25.35 | 24.60 | 20.34 | 27.70 | 28.75 |
+| p2r1_hb03 | R1m fn + fc7 + CLIP-L, hard batches 0.3 | 19.15 | 25.44 | 23.21 | 21.48 | 28.31 | 28.75 |
+| p2r1_attr | R1m + attribute inputs | 19.21 | 25.46 | 23.81 | 21.34 | 28.92 | 27.79 |
+| p2r1_wg03 | R1m + within-gender 0.3 | 19.47 | 25.66 | 24.40 | 21.05 | 28.72 | 28.47 |
+| p2r1_mlp | R1m MLP 1024 | 18.78 | 25.80 | 25.00 | 21.91 | 28.51 | 27.79 |
+| p2r1_fn_se_clip | R1m fn + SENet + CLIP-L | 19.32 | 26.03 | 25.20 | 20.91 | 29.12 | 28.88 |
+| p2r1_fn_fc7 | R1m fn + fc7 | 20.86 | 26.10 | 25.79 | 20.06 | 30.35 | 28.20 |
+| p2r1_fn_r100 | R1m fn + r100 | 20.65 | 26.71 | 26.19 | 20.48 | 31.98 | 28.20 |
+| p2r3_fn_r100_clip | R3 fn + r100 + CLIP-L | 19.90 | 25.73 | 24.40 | 21.05 | 27.90 | 29.56 |
+| p2r3_fn_fc7_clip | R3 fn + fc7 + CLIP-L | 19.26 | 26.65 | 26.98 | 21.48 | 29.94 | 28.20 |
+| p2r3_fn_r100 | R3 fn + r100 | 21.11 | 27.65 | 28.17 | 20.06 | 31.98 | 30.38 |
+| p2r2_fn_r100_clip / farl_cliph / fc7_clip | R2 | 20.4-20.7 | 26.7-27.4 | | | | |
+
+- Our recipe beats nayeem's on every face set by 1.4-1.9 (EST). CLIP-family faces help both recipes. ArcFace r100 helps
+  next to CLIP (fn + r100 + CLIP 25.36 vs fn + fc7 + CLIP 25.51; all four 25.10).
+- Hard batches, within-gender, attributes, MLP on R1m: neutral (within 0.3).
+
+Families (`tv2.family`, equal weights):
+| Family | NG members | G members | CV | EST | ng_en | ng_bn | g_en | g_bn |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| fam1_r1 | 9 R1m heads | same | 18.44 | 25.13 | 23.81 | 20.63 | 27.90 | 28.20 |
+| **fam2_r1_g3** | 9 R1m heads | 9 R1m + 2 R3 (CLIP) | **18.36** | **24.71** | 23.81 | 20.63 | 26.88 | 27.52 |
+| fam3_all | + 3 R2 | + 3 R2 | 18.47 | 25.14 | 23.81 | 19.91 | 28.51 | 28.34 |
+| fam4_top4 | top 4 | top 3 + R3 | 18.42 | 24.95 | 23.61 | 20.48 | 27.90 | 27.79 |
+- fam2 + nayeem s08 (0.5/0.5, dev-only): 24.74, no gain: the v2 family already contains what s08 added.
+- Next: retrain the fam2 members on all identities (holdout false) for the CodaBench candidate.
+
+## Phase 1: data fixes (2026-10-07)
+| Run | Recipe | CV | EST | vs base |
+|---|---|---:|---:|---|
+| v1_final (base R1) | linear InfoNCE 0.05, identity-uniform, aug on | 20.38 | 26.18 | |
+| p1r1_noaug | R1 - aug | 20.40 | 26.53 | neutral |
+| p1r1_nomav2 | R1 - MAV v2 | 20.72 | 26.20 | neutral |
+| p1r1_clean | R1 - aug - MAV v2 | 20.61 | 26.38 | neutral |
+| p1r1_clean_s1500 | clean, 1,500 steps | 20.50 | 26.15 | neutral |
+| **p1r1_mix** | R1 + nayeem shares (FLAG 0.2), no aug | **19.37** | **25.51** | **-1.0 / -0.67** |
+| p1r1_mix_rows | same, identities by rows | 19.20 | 25.67 | tie with mix |
+| nay_t12 (base R2) | nayeem t12 recipe, shares, no aug | 21.34 | 27.48 | |
+| p1r2_aug | R2 + aug | 21.60 | 28.03 | worse |
+| p1r2_mav2 | R2 + MAV v2 0.05 | 21.08 | 27.57 | neutral |
+| p1r2_uniform | R2, identity-uniform | 24.54 | 28.27 | much worse |
+| p1r2_flag01 / flag03 | FLAG share 0.1 / 0.3 | 22.27 / 21.49 | 28.52 / 27.46 | 0.1 worse, 0.3 tie |
+| p1r2_long | 2,000 steps | 21.39 | 27.10 | neutral |
+| p1r2_vb02 | VoxBlink2 0.2 | 21.53 | 27.33 | neutral |
+
+Adopted data configuration: group shares FLAG 0.2, MAV v1 0.05, MAV v3 0.05, VoxCeleb2-dev 0.5, VoxCeleb2 test 0.1,
+VoxBlink2 0.1 (MAV v2 and VoxCeleb1 test unused), no FLAG augmented copies (`configs/r1m.yaml`).
+
+## Gate 0: parity (2026-10-07)
+- (a) tailor_v1 final_single through tv2: EST 26.18 (tv1 26.16), CV 20.38 (20.23). Pass.
+- (b) nayeem t12_e30k recipe on tailor features: 27.48 with the CV holdout; 26.40 trained on all identities
+  (nayeem: 25.74 original, re-runs 26.3-26.5). Pass. The holdout removes 14 of 70 FLAG identities; with FLAG at a
+  0.2 share that costs about 1.1. Our identity-uniform recipe loses nothing (26.21 full vs 26.18).
+- Consequence: choose with held-out runs (valid CV) + estimator; retrain finalists with `holdout: false`.
