@@ -36,6 +36,18 @@ Layer sweep (pass vgen2, `sweeps/p4_layers.yaml`, head fn+r100+CLIP-L; layer 12 
 l6 18.27 / 23.81, l9 18.28 / 23.87, l15 18.22 / 23.79, l18 18.14 / 24.16, l9+l15 18.19 / 23.77 (CV / EST).
 - All layers tie (CV within 0.25, EST within 0.6 = seed noise). Layer 12 stays.
 
+## Phase 4: WeSpeaker r34 fine-tuning (2026-10-08, `tv2/ft_voice.py`, `configs/ft_r34.yaml`) -> DROPPED
+Best single head (fn + r100 + CLIP-L; voices r293 + ECAPA + r34 + aud24_l12), 1 seed, r34 block recomputed from the
+fbank dump (`tv2/dump_voices.py`, 4 s VAD speech per clip; train: random 2 s crops; eval: centre of the speech).
+| Run | CV | EST | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|
+| ft_twin (r34 frozen, lr 0) | **18.30** | 23.84 | 21.43 | 20.20 | 26.88 | 26.84 |
+| ft_r34_lr1e5 (all r34 layers, lr 1e-5, 4,000 x 512) | 18.59 | 23.84 | 21.23 | 20.06 | 27.49 | 26.57 |
+- Lower training loss (2.71 vs 2.85) but no held-out gain: same as the CLIP fine-tune of tailor_v1. Stop rule: dropped;
+  partial unfreezing not tried (a milder version of the same). fbank dump deleted (regenerable in about 2 h).
+- Engineering notes: 512 x 200-frame batches overflowed the 12 GB GPU into shared memory (73 clips/s); chunked
+  checkpointing fixed it (471 clips/s, 4.4 GB). The dump with 12 decode workers (1.3 GB each) froze WSL once.
+
 ## Phase 3 (late): identity scaling curve (2026-10-08, `sweeps/p3_scale.yaml`, `train.id_frac`)
 Same head, fraction of external identities kept (FLAG always whole; nested hash subsets):
 | External ids | 12.5% | 25% | 50% | 100% |

@@ -93,7 +93,8 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
   re-embed any part found faulty. Never delete them.
 - 2026-10-07 (USER DECISION, C: was full and crashed WSL twice): raw media moved to `E:\FLAG27_archive\raw` (= /mnt/e/...;
   verified by file lists, sizes and SHA-1 samples). `tailor_data/raw/{vox1,nym_aug,youtube,mavceleb}` are symlinks to it;
-  `tailor_data/raw/vox2` (257 GB) and `challenge` stay local for now (user: keep what is where). The E: folder is protected:
+  `challenge` stays local. 2026-10-08 (USER DECISION): the local `tailor_data/raw/vox2` copy (257 GB, 8 zips + meta,
+  same sizes as on E:, re-downloadable from HF ProgramComputer/voxceleb) was deleted; `raw/vox2` is now a symlink to E: too. The E: folder is protected:
   files read-only, Windows ACL denies delete/rename for Everyone (undo only with user approval:
   `icacls E:\FLAG27_archive /remove:d *S-1-1-0`). Its README says only "Research data. Do not delete". WSL disk compacted
   2026-10-07 (vhdx 544 -> 422 GB, C: 4 -> 129 GB free): run `sudo fstrim -av` + diskpart `compact vdisk` again if C: fills.

@@ -18,7 +18,6 @@ import time
 
 import numpy as np
 import pandas as pd
-
 from tv1 import data as D
 
 OUT = D.REPO / "tailor_data" / "voices"
@@ -121,7 +120,8 @@ class Voices:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--workers", type=int, default=6, help="each decode worker grows to about 1.3 GB RSS; 12 workers "
+                    "filled 15.8 GB RAM + swap and froze WSL on 2026-10-08")
     ap.add_argument("--sources", nargs="*", help="restrict to these sources; default all")
     a = ap.parse_args()
     from tailor.extract import _init_worker
@@ -136,13 +136,14 @@ def main() -> None:
         with open(BLOB, "r+b") as fh:
             fh.truncate(n_rec * REC)
     J = jobs(a.sources)
-    done = set(zip(idx.source, idx.sha1))
-    J = J[[(s, h) not in done for s, h in zip(J.source, J.sha1)]]
+    done = set(zip(idx.source, idx.sha1, strict=True))
+    J = J[[(s, h) not in done for s, h in zip(J.source, J.sha1, strict=True)]]
     print(f"{len(J)} to dump ({n_rec} done)", flush=True)
     if not len(J):
         return
     new, errors, t0 = [], [], time.time()
-    with open(BLOB, "ab") as fh, mp.get_context("spawn").Pool(a.workers, initializer=_init_worker) as pool:
+    with open(BLOB, "ab") as fh, mp.get_context("spawn").Pool(a.workers, initializer=_init_worker,
+                                                            maxtasksperchild=250) as pool:  # recycle: bounded RSS
         for i, (src, sha, b, n, err) in enumerate(pool.imap_unordered(_load, J.to_dict("records"), chunksize=8), 1):
             if b is None:
                 errors.append((src, sha, err))
