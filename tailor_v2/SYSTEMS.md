@@ -5,6 +5,22 @@ Code: `tv2/system.py`. A system is write-once in `tailor_data/systems/<name>/` (
 sha256, git sha, row snapshot), and per member `seed<k>.pt` (trained head) + `seed<k>_stats.npz` (frozen scoring
 statistics from training rows: gender directions, voice-to-face age calibration).
 
+## p017_fam6_sa20_full (estimator 22.24, 2026-10-09; awaiting CodaBench)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| estimator (not CodaBench) | 20.24 | 19.06 | 24.85 | 24.80 | 22.24 |
+- Zip: `subs/tailor_v2_fam6_sa20_full.zip` (ledger p017). Family run `tailor_v2/runs/20261008T212929Z_fam6_sa20_full`;
+  holdout twin family `fam6_sa20` CV 16.95 / EST 22.70.
+- Same 4 heads, recipe and scoring as p016, all identities (`holdout: false`), with two training-data changes:
+  1. VoxBlink2 snapshot 12,714 face / 12,686 voice rows (3,313 speakers; p016 had 1,314).
+  2. South Asian identities as their own batch share 0.2 (`train.id_groups={sa: tailor_data/work/idsets/southasia_all.txt}`,
+     shares flag 0.2, mavv1 0.05, mavv3 0.05, vox2dev 0.4, vox2test 0.05, voxblink2 0.05, sa 0.2). The 1,063 ids:
+     VoxBlink2 language folders hi ur ta te ml mr gu pa ne si kn sd (608) + VoxCeleb2 dev speakers whose non-English
+     clips are mostly South Asian by VoxLingua LID (455; at least 3 such clips and half of the non-English ones).
+     Found automatically from language labels, no identity lookup. Copies of the id files: `idsets/` in the system.
+- Retrain: `tailor_v2/sweeps/q_sa20_fam.sh` (the `_full` half). Rescore: `python -m tv2.system verify
+  p017_fam6_sa20_full --zip subs/tailor_v2_fam6_sa20_full.zip` (2026-10-09: members within 5e-8, zip 1e-6).
+
 ## p016_fam6_l12_full (CodaBench 19.90, 2026-10-08)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|
@@ -45,11 +61,13 @@ PYTHONPATH=tailor_v1:tailor_v2 .venv/bin/python -m tv2.family fam6_cvtop4_l12_fu
 (The original runs had no rows_snapshot key: it was not needed then, VoxBlink2 had exactly those rows.)
 
 ### Score a new test set (e.g. the eval lists of 11 Nov, or another dataset)
-1. Features: add the files as a feature source in `tailor_v0/tailor/sources.py` (like `challenge`), then run the
-   tailor_v0 passes for it: `python -m tailor.extract <src> --pass <p>` for p in voice, vattr, face, fattr, fgen,
-   fgen2, vgen, then `--pass finalize`, `finalize_fgen`, `finalize_fgen2`, `finalize_vgen`. Encoders and
-   checkpoints are pinned in the code and in `docs/declarations.md`.
-2. Pairs: a parquet with `face_sha1`, `voice_sha1` (sha1 of the file bytes) and `track` (no_gender | gender).
-3. `python -m tv2.system score p016_fam6_l12_full --source <src> --pairs pairs.parquet --out sims.parquet`;
-   column `sim` is the similarity (higher = same). Write the submission with `flag.submit` (applies SCORE_SIGN).
+`tv2/evallists.py` (folder of FLAG-style lists: `<track>/<Lang>_test.txt`, lines `<pair_id> <voice> <face>`):
+```
+PYTHONPATH=tailor_v1:tailor_v2:tailor_v0:src .venv/bin/python -m tv2.evallists register eval <folder>   # source lists_eval
+... -m tv2.evallists extract eval            # all tailor_v0 passes + finalize (GPU, resumable; about 20 min for dev size)
+... -m tv2.evallists score eval p016_fam6_l12_full --out subs/<name>.zip
+```
+Dry run 2026-10-09 (dev lists registered as `lists_devdry`, extracted from the raw files, scored by the frozen system):
+max |score diff| vs `subs/tailor_v2_fam6_l12_full.zip` 4.9e-4 (GPU extraction jitter), estimator cells identical
+(21.23 / 19.91 / 26.17 / 25.61). Encoders and checkpoints are pinned in the code and in `docs/declarations.md`.
 Every pair is scored on its own from fixed models and training-only statistics (no Tier A or B).

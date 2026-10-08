@@ -53,9 +53,50 @@ def age_calibration(held: set[str], per_id: int = 20, voice_age: str = "age") ->
     return float(a0), float(b)
 
 
-def age_agreement(fsrc, fsha, vsrc, vsha, calib: tuple[float, float], voice_age: str = "age") -> np.ndarray:
-    """-|face age - calibrated voice age| / 10 per pair."""
-    a0, b = calib
+RIDGE_VE = ("wespeaker_r293", "ecapa_sb", "wespeaker_r34", "aud24_l12")
+
+
+def fit_voice_age(held: set[str], n: int = 200000, lam: float = 10.0) -> dict[str, np.ndarray]:
+    """Ridge from voice embeddings (RIDGE_VE) to the identity's mean MiVOLO face age, on TRAINING rows only
+    (2026-10-09: held-out clip r 0.85 vs 0.77 for the audeering age output)."""
+    import pandas as pd
+
+    from tv1.data import bank, rows_table
+
+    fr = rows_table("face")
+    fr = fr[~fr.identity.isin(held) & ~fr.aug.to_numpy()]
+    target = pd.Series(attr("face", "age", fr.source.to_numpy(), fr.sha1.to_numpy()), index=fr.identity.to_numpy())
+    target = target.groupby(level=0).mean()
+    vb = bank("voice", RIDGE_VE)
+    vr = vb.rows.reset_index(drop=True)
+    y = target.reindex(vr.identity.to_numpy()).to_numpy()
+    ok = np.flatnonzero(~np.isnan(y) & ~vr.identity.isin(held).to_numpy() & ~vr.aug.to_numpy())
+    pick = np.sort(np.random.default_rng(0).choice(ok, size=min(n, len(ok)), replace=False))
+    x = np.asarray(vb.x[pick], np.float64)
+    mu, ym = x.mean(0), y[pick].mean()
+    xc = x - mu
+    w = np.linalg.solve(xc.T @ xc + lam * np.eye(x.shape[1]), xc.T @ (y[pick] - ym))
+    return {"age_w": w.astype(np.float32), "age_mu": mu.astype(np.float32), "age_b": np.float32(ym)}
+
+
+def voice_age_ridge(vsrc, vsha, model: dict) -> np.ndarray:
+    from tv1.data import features
+
+    out = np.zeros(len(vsha), np.float32)
+    for src in np.unique(vsrc):
+        m = vsrc == src
+        out[m] = (features(src, list(RIDGE_VE), vsha[m]) - model["age_mu"]) @ model["age_w"] + model["age_b"]
+    return out
+
+
+def age_agreement(fsrc, fsha, vsrc, vsha, calib: tuple[float, float], voice_age: str = "age",
+                  model: dict | None = None) -> np.ndarray:
+    """-|face age - calibrated voice age| / 10 per pair (voice_age 'ridge': the learned regressor, already on the
+    face-age scale)."""
     fa = attr("face", "age", fsrc, fsha)
-    va = a0 + b * attr("voice", voice_age, vsrc, vsha)
+    if voice_age == "ridge":
+        va = voice_age_ridge(np.asarray(vsrc), np.asarray(vsha), model)
+    else:
+        a0, b = calib
+        va = a0 + b * attr("voice", voice_age, vsrc, vsha)
     return np.nan_to_num(-np.abs(fa - va) / 10.0)

@@ -9,6 +9,10 @@ cfg["train"] keys (defaults reproduce tailor_v1 identity-uniform sampling):
   aug: true                   keep FLAG augmented copies (nym aug faces/voices, train_shift)
   exclude: []                 source groups never used for training (e.g. [mavv2, vox1test])
   id_frac: {}                 fraction of identities kept per group ({external: 0.25} = every group but FLAG)
+  id_groups: {}               {new_group: file}: the listed identities form their own group for `shares` (e.g. the
+                              South Asian identities of VoxBlink2 and VoxCeleb2 dev, found by language ID)
+  keep_ids: {}                {group: file}: identities of that group not listed in the text file (one per line) are
+                              dropped (fixed subsets, e.g. VoxBlink2 by language region)
   batch, steps, lr, wd, warmup (fraction if < 1, else steps)
   hard_batches: 0.0           fraction of batches = anchor identity + its nearest same-gender identities
   hard_ids: 64                identities per hard batch (each repeated batch // hard_ids times)
@@ -90,6 +94,11 @@ class WindowSampler(Sampler):
 def identity_weights(vr: pd.DataFrame, id_index: pd.Index, tcfg: dict) -> np.ndarray:
     """Sampling weight per identity from group shares (tv1 default: uniform over identities)."""
     first = vr.drop_duplicates("identity").set_index("identity").source.map(group).reindex(id_index)
+    if tcfg.get("id_groups"):
+        from tv1 import data as D
+
+        for g, f in tcfg["id_groups"].items():
+            first[first.index.isin(set((D.REPO / f).read_text().split()))] = g
     shares = tcfg.get("shares")
     if not shares:
         return np.ones(len(id_index)) / len(id_index)
@@ -113,6 +122,18 @@ def subsample_ids(vr: pd.DataFrame, id_index: pd.Index, frac: dict) -> pd.Index:
     f = grp.map(lambda g: frac.get(g, frac.get("external", 1.0) if g != "flag" else 1.0)).to_numpy(np.float64)
     u = np.array([int(hashlib.md5(i.encode()).hexdigest()[:8], 16) / 2**32 for i in id_index])
     return id_index[u < f]
+
+
+def keep_listed(vr: pd.DataFrame, id_index: pd.Index, files: dict) -> pd.Index:
+    """Drop the identities of each listed group that are not in its id file."""
+    from tv1 import data as D
+
+    grp = vr.drop_duplicates("identity").set_index("identity").source.map(group).reindex(id_index)
+    ok = np.ones(len(id_index), bool)
+    for g, f in files.items():
+        keep = set((D.REPO / f).read_text().split())
+        ok &= ~((grp == g).to_numpy() & ~id_index.isin(keep))
+    return id_index[ok]
 
 
 def centroids(bank, rows_mask: np.ndarray, cls: np.ndarray, n_id: int, width: int) -> torch.Tensor:
@@ -141,6 +162,8 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
     id_index = pd.Index(sorted(set(fr.identity[fkeep]) & set(vr.identity[vkeep])))
     if tcfg.get("id_frac"):
         id_index = subsample_ids(vr[vkeep], id_index, tcfg["id_frac"])
+    if tcfg.get("keep_ids"):
+        id_index = keep_listed(vr[vkeep], id_index, tcfg["keep_ids"])
     w = identity_weights(vr[vkeep], id_index, tcfg)
     active = int((w > 0).sum())
     fs = Sampler(fr, fbank.x, id_index, fkeep)

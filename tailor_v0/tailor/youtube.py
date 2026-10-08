@@ -788,10 +788,17 @@ def full_frame_224(im):
     return im.resize((max(FACE_SIZE, round(w * s)), max(FACE_SIZE, round(h * s))))
 
 
-def run_vb2(limit, dry_run, workers=1, log=None, n_english=0, max_new=None, max_per_speaker=None):
+def run_vb2(limit, dry_run, workers=1, log=None, n_english=0, max_new=None, max_per_speaker=None, first_langs=None):
     log = log or _log("voxblink2")
     cands = load_vb2_candidates()
-    utts = select_diverse(cands, n_english=n_english, limit=limit, max_per_speaker=max_per_speaker)
+    if first_langs:  # 2026-10-09: South Asian speakers first (tailor_v2 region test: they help the FLAG lists most)
+        first = {x.lower() for x in first_langs}
+        utts = [*select_diverse([u for u in cands if u.language.lower() in first], n_english=n_english,
+                                max_per_speaker=max_per_speaker),
+                *select_diverse([u for u in cands if u.language.lower() not in first], n_english=n_english,
+                                max_per_speaker=max_per_speaker)][:limit]
+    else:
+        utts = select_diverse(cands, n_english=n_english, limit=limit, max_per_speaker=max_per_speaker)
     idx = Index("voxblink2")
     todo = [u for u in utts if not idx.done(u.uid)]
     global MORE_LEFT
@@ -910,6 +917,7 @@ def main(argv=None):
     ap.add_argument("--max-new", type=int, default=None, help="voxblink2: fetch at most N not-yet-done utterances, then exit 4 if more remain")
     ap.add_argument("--english", type=int, default=0, help="voxblink2: English utterance cap (0 = no English)")
     ap.add_argument("--max-per-speaker", type=int, default=None, help="voxblink2: utterances per speaker cap")
+    ap.add_argument("--first-langs", default="", help="voxblink2: comma list of language folders fetched first")
     ap.add_argument("--finalize", action="store_true", help="only rewrite index.parquet / extract vox1 wavs")
     ap.add_argument("--build-candidates", action="store_true", help="voxblink2: build candidate table from _meta")
     a = ap.parse_args(argv)
@@ -925,7 +933,8 @@ def main(argv=None):
     if a.ds == "vox1test":
         run_vox1(a.limit, a.dry_run, a.workers)
     else:
-        run_vb2(a.limit, a.dry_run, a.workers, n_english=a.english, max_new=a.max_new, max_per_speaker=a.max_per_speaker)
+        run_vb2(a.limit, a.dry_run, a.workers, n_english=a.english, max_new=a.max_new, max_per_speaker=a.max_per_speaker,
+                first_langs=[x for x in a.first_langs.split(",") if x] or None)
     if STOPPED:
         return 3  # stopped by YouTube or the network: back off, then resume
     return 4 if MORE_LEFT else 0  # 4: batch done, more candidates remain; 0: all processed

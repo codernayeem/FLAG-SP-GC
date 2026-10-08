@@ -16,10 +16,11 @@ while true; do
   echo "$(date '+%F %T') round start" >> $LOG
   # short rounds (1,500 new utterances, about an hour) so a shutdown never leaves much unembedded
   # 2026-10-08 (tailor_v2 scaling curve: more identities pay): at most 3 utterances per speaker, new speakers first
-  $PY -m tailor.youtube voxblink2 --workers 1 --english 0 --max-new 1500 --max-per-speaker 3; rc=$?
+  # 2026-10-09 (region test: South Asian speakers help the FLAG lists most): South Asian languages first, no Bengali
+  $PY -m tailor.youtube voxblink2 --workers 1 --english 0 --max-new 1500 --max-per-speaker 3 --first-langs hi,ur,ta,te,ml,mr,gu,pa,ne,si,kn,sd; rc=$?
   $PY -m tailor.youtube voxblink2 --finalize
   # embed everything fetched so far with every pass (parts skip finished clips); never next to head training (RAM/GPU)
-  while pgrep -f "tv2\.(run|sweep|family)|run_p4" > /dev/null; do sleep 120; done
+  while pgrep -f "tv2\.(run|sweep|family|ft_|evallists)|run_p4|sweeps/" > /dev/null; do sleep 120; done
   for w in voice vattr face fattr fgen fgen2 vgen; do
     $PY -m tailor.extract voxblink2 --pass $w --workers 6 >> tailor_data/logs/voxblink2_$w.out 2>&1
   done

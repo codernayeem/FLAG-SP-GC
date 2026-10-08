@@ -13,6 +13,8 @@ Sources:
   mavv1, mavv3       MAV-Celeb v1 / v3 train splits (faces jpg + voices wav), from the zips
   vox2test           VoxCeleb2 test mp4, every utterance (face = middle frame, voice = track)
   vox2dev_<k>        VoxCeleb2 dev mp4, every utterance of joined zip vox2_mp4_<k>.zip
+  lists_<name>       every file named by FLAG-style list files under a registered folder (eval lists, other test
+                     sets, dev dry runs); registry tailor_data/work/list_sources.json, written by tv2.evallists
 """
 
 from __future__ import annotations
@@ -155,7 +157,50 @@ def vox2(zip_name: str, prefix: str) -> pd.DataFrame:
     return _frame(rows)
 
 
+LIST_REGISTRY = "list_sources.json"
+
+
+def list_root(source: str) -> Path:
+    import json
+
+    reg = paths.data_root() / "work" / LIST_REGISTRY
+    roots = json.loads(reg.read_text()) if reg.exists() else {}
+    if source not in roots:
+        raise ValueError(f"{source} is not registered in {reg} (python -m tv2.evallists register)")
+    return Path(roots[source])
+
+
+def list_files(root: Path) -> list[tuple[str, str, Path]]:
+    """(track, list name, list file) of every FLAG-style list under root: <track>/<name>.txt."""
+    return [(f.parent.name, f.stem, f) for f in sorted(root.glob("*/*.txt"))]
+
+
+def lists(source: str) -> pd.DataFrame:
+    """One row per unique file content named by the lists (lines '<pair_id> <voice> <face>', paths relative to the
+    list's folder). No language ID and no drops: test inputs are only embedded."""
+    import hashlib
+
+    root = list_root(source)
+    seen: dict[tuple[str, str], dict] = {}
+    for track, name, f in list_files(root):
+        for line in f.read_text().split("\n"):
+            if not line.strip():
+                continue
+            _, voice, face = line.split()
+            for mod, rel in (("voice", voice), ("face", face)):
+                path = f.parent / rel
+                sha = hashlib.sha1(path.read_bytes()).hexdigest()
+                r = seen.setdefault((mod, sha), {"uid": f"{mod}:{path.relative_to(root)}", "modality": mod,
+                                                 "loader": "file", "ref": str(path), "sha1": sha, "external": False,
+                                                 "split": "test", "lists": set()})
+                r["lists"].add(f"{track}/{name}")
+    rows = [{**r, "lists": ",".join(sorted(r["lists"]))} for r in seen.values()]
+    return _frame(rows)
+
+
 def build(source: str) -> pd.DataFrame:
+    if source.startswith("lists_"):
+        return lists(source)
     if source == "challenge":
         return challenge()
     if source == "train_shift":

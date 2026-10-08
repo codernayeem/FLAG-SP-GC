@@ -106,6 +106,7 @@ def frozen_scorer(cfg: dict, stats: dict) -> S.Scorer:
     sc.fbank = sc.vbank = None  # only used by Scorer.cv (local CV), never by Scorer.dev
     sc.cohort = stats.get("cohort")
     sc.calib = tuple(stats["calib"]) if "calib" in stats else None
+    sc.age_model = {k: stats[k] for k in ("age_w", "age_mu", "age_b")} if "age_w" in stats else None
     sc.degender = set(sc.cfg.get("degender", []))
     if sc.degender:
         sc.dirs = {"face": stats["dir_face"], "voice": stats["dir_voice"]}
@@ -137,6 +138,8 @@ def freeze(name: str, ng: list[str], g: list[str], limits: dict | None, note: st
                     st["cohort"] = sc.cohort
                 if sc.calib is not None:
                     st["calib"] = np.array(sc.calib)
+                if getattr(sc, "age_model", None) is not None:
+                    st.update(sc.age_model)
                 if sc.degender:
                     st["dir_face"], st["dir_voice"] = sc.dirs["face"], sc.dirs["voice"]
                 np.savez(md / f"{ck.stem}_stats.npz", **st)

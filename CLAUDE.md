@@ -70,7 +70,12 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Current focus (2026-10-08): tailor_v2 (`tailor_v2/PLAN.md`, results `tailor_v2/NOTES.md`)
+## Current focus (2026-10-09): tailor_v2 (`tailor_v2/PLAN.md`, results `tailor_v2/NOTES.md`)
+- Newest candidate: p017 = system `p017_fam6_sa20_full`, estimator 22.24 (p016 23.23), `subs/tailor_v2_fam6_sa20_full.zip`,
+  awaiting the user's CodaBench upload. Lever: South Asian training identities (region test: CV -1.2 vs random ids of
+  the same count); the VoxBlink2 fetch takes South Asian language folders first (`--first-langs`), Bengali excluded.
+- Encoder fine-tuning is closed (CLIP-L, r34, FaceNet: no held-out gain). Eval path verified: `tv2/evallists.py`
+  (dev dry run reproduces p016), see `tailor_v2/SYSTEMS.md`.
 - **Best real CodaBench: p016 = 19.90** (ng_en 16.27, ng_bn 15.65, g_en 23.42, g_bn 24.25; `subs/tailor_v2_fam6_l12_full.zip`;
   estimator 23.23). Frozen as system `p016_fam6_l12_full`: how it was made, exact rescore and scoring of NEW test data in
   `tailor_v2/SYSTEMS.md` (USER REQUEST 2026-10-08: reproducibility, evaluation on other test sets, never lose the models).

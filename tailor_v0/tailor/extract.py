@@ -476,9 +476,15 @@ def finalize(source: str, manifest: pd.DataFrame, only: str | None = None) -> di
     return report
 
 
+def _source(name: str) -> str:
+    if name in sources.ALL_SOURCES or name.startswith("lists_"):
+        return name
+    raise argparse.ArgumentTypeError(f"unknown source {name}")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("source", choices=sources.ALL_SOURCES)
+    ap.add_argument("source", type=_source)
     ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "vgen2", "finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen", "finalize_vgen2"])
     ap.add_argument("--limit", type=int, default=0, help="pilot: evenly spread sample of N items")
     ap.add_argument("--workers", type=int, default=12)

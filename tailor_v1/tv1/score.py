@@ -7,6 +7,7 @@ Options (cfg["score"]):
                       adds w * P(same gender) from independent face (MiVOLO) and voice (audeering)
                       gender classifiers; per pair, no test statistics.
   age_agree: {w: 0.06, tracks: [no_gender, gender], voice: age}   voice: age (audeering 6-layer) | age24 (24-layer)
+                      | ridge (tv1.attrs.fit_voice_age: voice embeddings -> face age, fitted on TRAINING rows)
                       adds w * -|face age - voice age| / 10 (MiVOLO face age, audeering voice age mapped to
                       the face scale by a linear fit on TRAINING identities); per pair, no test statistics.
   degender: [gender]  tracks on which the male-female direction (estimated on TRAINING rows only) is
@@ -20,6 +21,16 @@ import pandas as pd
 import torch
 import torch.nn.functional as F
 
+_RIDGE: dict = {}
+
+
+def _ridge_cached(held: frozenset, n_rows: int, fit):
+    """One ridge fit per (training identities, voice rows): every seed and member of a run shares it."""
+    key = (held, n_rows)
+    if key not in _RIDGE:
+        _RIDGE[key] = fit(set(held))
+    return _RIDGE[key]
+
 
 class Scorer:
     def __init__(self, cfg: dict, model, fbank, vbank, id_index, held):
@@ -29,11 +40,14 @@ class Scorer:
         if "asnorm" in self.cfg:
             with torch.no_grad():
                 self.cohort = F.normalize(model.cls.w, dim=-1).cpu().numpy()
-        self.calib = None
+        self.calib, self.age_model = None, None
         if "age_agree" in self.cfg:
-            from tv1.attrs import age_calibration
+            from tv1.attrs import age_calibration, fit_voice_age
 
-            self.calib = age_calibration(held, voice_age=self.cfg["age_agree"].get("voice", "age"))
+            if self.cfg["age_agree"].get("voice", "age") == "ridge":
+                self.calib, self.age_model = (0.0, 1.0), _ridge_cached(frozenset(held), len(vbank.rows), fit_voice_age)
+            else:
+                self.calib = age_calibration(held, voice_age=self.cfg["age_agree"].get("voice", "age"))
         self.degender = set(self.cfg.get("degender", []))
         if self.degender:
             self.dirs = {m: _gender_dir(m, model, bank, held) for m, bank in (("face", fbank), ("voice", vbank))}
@@ -51,7 +65,8 @@ class Scorer:
         from tv1.attrs import age_agreement
 
         m = np.isin(track, aa.get("tracks", ["no_gender", "gender"]))
-        return s + aa.get("w", 0.06) * age_agreement(fsrc, fsha, vsrc, vsha, self.calib, aa.get("voice", "age")) * m
+        agr = age_agreement(fsrc, fsha, vsrc, vsha, self.calib, aa.get("voice", "age"), getattr(self, "age_model", None))
+        return s + aa.get("w", 0.06) * agr * m
 
     def agree(self, s: np.ndarray, pf: np.ndarray, pv: np.ndarray, track: np.ndarray) -> np.ndarray:
         ga = self.cfg.get("gender_agree")

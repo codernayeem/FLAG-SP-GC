@@ -36,6 +36,72 @@ Layer sweep (pass vgen2, `sweeps/p4_layers.yaml`, head fn+r100+CLIP-L; layer 12 
 l6 18.27 / 23.81, l9 18.28 / 23.87, l15 18.22 / 23.79, l18 18.14 / 24.16, l9+l15 18.19 / 23.77 (CV / EST).
 - All layers tie (CV within 0.25, EST within 0.6 = seed noise). Layer 12 stays.
 
+## Phase 5 (2026-10-09): bigger VoxBlink2 snapshot, region test, learned voice age
+Snapshot `rows_snapshot={voxblink2: {voice: 12686, face: 12714}}` (3,313 VoxBlink2 speakers vs 1,314 for p016).
+| Run | CV | EST | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|
+| fam6_cvtop4_l12 (p016 rows, holdout) | 17.88 | 23.73 | 21.83 | 20.06 | 27.70 | 25.34 |
+| fam6_vb2 (holdout) | **17.41** | 23.58 | 20.83 | 19.91 | 26.88 | 26.70 |
+| fam6_cvtop4_l12_full (= p016) | | 23.23 | 21.23 | 19.91 | 26.17 | 25.61 |
+| fam6_vb2_full | | 23.15 | 20.83 | 19.49 | 26.27 | 26.02 |
+| fam_vb2_full_top3 (no MLP head) | | 23.06 | 20.44 | 19.35 | 25.87 | 26.57 |
+- More VoxBlink2 identities: CV -0.47, estimator flat (all member changes within +-0.4). Not submitted.
+
+Region test (head p2r1_fn_r100_clip_l12, same snapshot, `train.keep_ids`; VoxBlink2 limited to 608 speakers):
+| VoxBlink2 ids | CV | FLAG ng | FLAG g | MAV heard g | EST | g_bn |
+|---|---:|---:|---:|---:|---:|---:|
+| 608 South Asian (hi ur ta te ml mr gu pa ne si kn sd) | **17.69** | **11.26** | **18.01** | **21.15** | 23.49 | 25.75 |
+| 608 random others | 18.90 | 12.68 | 19.43 | 22.90 | 23.91 | 27.11 |
+| all 3,313 | 18.24 | 12.56 | 18.25 | 21.75 | 23.43 | 26.43 |
+- South Asian identities help the South Asian lists (FLAG, MAV v1 Urdu) far beyond seed noise (CV -1.2 vs random,
+  seed std about 0.15); 608 of them match all 3,313 on the estimator. -> the fetch now takes South Asian language
+  folders first (`--first-langs`, 7,152 new speakers queued; Bengali stays excluded). Share test: below.
+
+South Asian share (`train.id_groups`: 1,063 ids = VoxBlink2 South Asian 608 + VoxCeleb2 dev with South Asian LID 455;
+their share taken from vox2dev / vox2test / voxblink2):
+| Run | sa share | CV | EST | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| p2r1_fn_r100_clip_l12_vb2 | 0 | 18.24 | 23.43 | 20.63 | 19.77 | 26.88 | 26.43 |
+| sa_s10 | 0.1 | 17.85 | 23.26 | 20.24 | 20.20 | 26.99 | 25.61 |
+| **sa_s20** | 0.2 | **17.58** | **22.83** | 20.44 | 20.20 | 25.87 | 24.80 |
+| sa_s30 | 0.3 | 17.59 | 23.43 | 21.63 | 20.34 | 26.07 | 25.68 |
+| fam6_vb2 (holdout) | 0 | 17.41 | 23.58 | 20.83 | 19.91 | 26.88 | 26.70 |
+| **fam6_sa20** (holdout) | 0.2 | **16.95** | **22.70** | 20.83 | 19.06 | 26.27 | 24.66 |
+| fam3_sa20 (holdout, no MLP head) | 0.2 | 16.99 | 22.56 | 20.44 | 19.63 | 25.66 | 24.52 |
+| fam6_vb2_full | 0 | | 23.15 | 20.83 | 19.49 | 26.27 | 26.02 |
+| **fam6_sa20_full** (system p017) | 0.2 | | **22.24** | 20.24 | 19.06 | 24.85 | 24.80 |
+- Every member improves on both CV and EST except the MLP head (EST -0.1 to -0.9, CV -0.3 to -0.7). The family gain
+  (-0.9 EST, -0.5 CV) is the first real step since p016. Frozen as p017 (4 heads, structure fixed before seeing the
+  family numbers; fam3 not chosen to avoid dev selection).
+
+Learned voice age (`score.age_agree.voice: ridge`, tv1.attrs.fit_voice_age: ridge from r293+ECAPA+r34+aud24_l12 to the
+identity's mean MiVOLO face age, training rows only): held-out clip r 0.85 vs 0.77 for the audeering age. Rescored
+(`tv2/rescore.py`, saved models, no retraining): single head w 0.06 18.18 / 23.14 (base 18.24 / 23.43), w 0.10
+18.34 / 23.46, w 0.15 18.81 / 24.12; family holdout 17.52 / 23.23 (base 17.41 / 23.58), family full EST 23.48 (base
+23.15). Inconsistent (+-0.35 = noise): DROPPED, the code stays as an option.
+
+## Phase 4: FaceNet tail fine-tuning (2026-10-09, `tv2/ft_face.py`, `configs/ft_facenet.yaml`) -> DROPPED
+Best single head (fn + r100 + CLIP-L; voices r293 + ECAPA + r34 + aud24_l12), 3 seeds, holdout CV; the facenet block is
+recomputed from the JPEG dump through a cached frozen trunk (input -> mixed_7a, 22.5 GB, parity cos 0.99975 vs the
+cached facenet embedding); BN statistics and dropout frozen. Data: VoxBlink2 snapshot 12,714 face / 12,686 voice rows
+(2,9k speakers, vs 1,3k for p016). LP-FT = stage 2 starts from the twin's head (1,500 steps, head lr 1e-4).
+| Run | trains | CV | EST | ng_en | ng_bn | g_en | g_bn |
+|---|---|---:|---:|---:|---:|---:|---:|
+| ftf_twin (frozen) | none | 18.29 | **23.20** | 20.63 | 19.49 | 27.09 | 25.61 |
+| ftf_b8 (LP-FT lr 1e-5) | block8 + linear/bn | 18.50 | 23.28 | 20.63 | 20.06 | 27.09 | 25.34 |
+| ftf_b8 WiSE 0.5 | | 18.28 | 23.26 | 20.24 | 19.91 | 27.29 | 25.61 |
+| ftf_b8_hi (LP-FT lr 1e-4) | block8 + linear/bn | 18.19 | 23.77 | 21.03 | 19.63 | 27.29 | 27.11 |
+| ftf_b8_hi WiSE 0.5 | | 18.32 | 23.43 | 20.63 | 20.06 | 27.29 | 25.75 |
+| ftf_r32_reg (LP-FT 3e-5, L2-SP 0.1, distill 1.0) | repeat_3[3:] + block8 + linear/bn | 18.38 | 23.30 | 20.44 | 19.77 | 27.09 | 25.89 |
+| ftf_r32_reg WiSE 0.5 | | 18.34 | 23.26 | 20.63 | 19.63 | 27.29 | 25.48 |
+| ftf_joint (head from scratch, lr 1e-5, 4,000 steps) | block8 + linear/bn | **18.03** | 23.20 | 20.04 | 19.63 | 27.09 | 26.02 |
+| family twin + joint | | 17.94 | 23.02 | | | | |
+- No variant beats the twin on the estimator; stronger updates trade MAV-heard CV for worse unseen/Bangla dev (b8_hi:
+  g_bn +1.5). The twin + joint family gain (-0.18) is the size any second member gives. Third encoder fine-tune
+  (CLIP-L, r34, FaceNet) without a held-out gain: encoder fine-tuning is closed.
+- Side result: the twin alone (one head, bigger VoxBlink2 snapshot) = 23.20 vs 23.31 for the same head on the p016 rows
+  (within seed noise). The bigger snapshot helps CV clearly, the estimator little (see fam6_vb2 below).
+
 ## Phase 4: WeSpeaker r34 fine-tuning (2026-10-08, `tv2/ft_voice.py`, `configs/ft_r34.yaml`) -> DROPPED
 Best single head (fn + r100 + CLIP-L; voices r293 + ECAPA + r34 + aud24_l12), 1 seed, r34 block recomputed from the
 fbank dump (`tv2/dump_voices.py`, 4 s VAD speech per clip; train: random 2 s crops; eval: centre of the speech).
