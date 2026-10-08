@@ -1,0 +1,11 @@
+# Phase 4: which layer of the audeering 24-layer model (pass vgen2), on the best single head p2r1_fn_r100_clip_l12
+# (CV 18.38, EST 23.31 with layer 12).
+base: tailor_v2/configs/r1m.yaml
+jobs: 1
+runs:
+  - {name: p4l_l6, set: ["face=[facenet,arcface_r100,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l6]"]}
+  - {name: p4l_l9, set: ["face=[facenet,arcface_r100,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l9]"]}
+  - {name: p4l_l15, set: ["face=[facenet,arcface_r100,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l15]"]}
+  - {name: p4l_l18, set: ["face=[facenet,arcface_r100,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l18]"]}
+  - {name: p4l_l9_l15, set: ["face=[facenet,arcface_r100,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l9,aud24_l15]"]}
+  - {name: p4l_l12_s1, set: ["face=[facenet,arcface_r100,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l12]", "seed=10"]}

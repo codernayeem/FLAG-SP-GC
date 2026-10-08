@@ -49,6 +49,15 @@ def sims(cfg, model, id_index, fbank, vbank, held, trials, pairs) -> tuple[np.nd
 
 
 def run(cfg: dict, log=print, estimate: bool = True) -> dict:
+    """rows_snapshot: {source: {modality: N}} trains on the first N rows of a growing source (tv2.system.snapshot),
+    e.g. {voxblink2: {voice: 8764, face: 8777}} = the rows of 2026-10-08 that systems p014-p016 were trained on."""
+    from tv2.system import snapshot
+
+    with snapshot(cfg.get("rows_snapshot")):
+        return _run(cfg, log, estimate)
+
+
+def _run(cfg: dict, log=print, estimate: bool = True) -> dict:
     t0 = time.time()
     name = cfg["name"]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

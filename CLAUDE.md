@@ -70,7 +70,14 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Current focus (2026-10-07): plan `tailor_v2/PLAN.md` (awaiting user approval; do not start before)
+## Current focus (2026-10-08): tailor_v2 (`tailor_v2/PLAN.md`, results `tailor_v2/NOTES.md`)
+- **Best real CodaBench: p016 = 19.90** (ng_en 16.27, ng_bn 15.65, g_en 23.42, g_bn 24.25; `subs/tailor_v2_fam6_l12_full.zip`;
+  estimator 23.23). Frozen as system `p016_fam6_l12_full`: how it was made, exact rescore and scoring of NEW test data in
+  `tailor_v2/SYSTEMS.md` (USER REQUEST 2026-10-08: reproducibility, evaluation on other test sets, never lose the models).
+- RULE: every system that goes to CodaBench is frozen with `python -m tv2.system freeze` (+ `verify`, copy to
+  `E:\FLAG27_archive\systems\`) and documented in `tailor_v2/SYSTEMS.md`. Run dirs (`tailor_v2/runs`) are git-ignored.
+- Training rows grow with the VoxBlink2 fetch: scoring statistics are frozen per system; retraining a past system uses
+  `rows_snapshot` (tv2.run). Estimator vs CodaBench is now -3.3 to -3.8 (p014-p016), ranking correct.
 - `tailor_v1/` CLOSED (`tailor_v1/README.md`). Best real CodaBench: p013 = 23.16 (ng_en 20.04, ng_bn 17.92, g_en 26.07,
   g_bn 28.61; `subs/tailor_v1_e3_clip_fc7.zip`, committed by USER DECISION).
 - `nayeem_v1/` (USER DECISION 2026-10-07): teammate's sub20 push imported from `nayeem_sub20_transfer_2026-10-08.zip` as an

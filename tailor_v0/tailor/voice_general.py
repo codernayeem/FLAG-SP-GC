@@ -107,3 +107,58 @@ class VoiceGeneralGPU:
 
     def __call__(self, items: list[dict]) -> dict[str, np.ndarray]:
         return TIMER("audeering_gen", self._run, [np.asarray(it["wav"], np.float32) for it in items])
+
+
+LAYERS = (6, 9, 15, 18)
+VGEN2_OUTPUTS = tuple(f"aud24_l{k}" for k in LAYERS)
+
+
+class VoiceLayersGPU(VoiceGeneralGPU):
+    """Pass `vgen2` (2026-10-08): more transformer layers of the 24-layer model (layer 12 beat the last layer in
+    tailor_v2 phase 4). Same input handling and masked mean pooling as `vgen`; the 6-layer model is not loaded."""
+
+    def __init__(self):
+        import torch
+        from transformers import Wav2Vec2Processor
+
+        self.torch = torch
+        self.batch, self.max_padded = 16, 16 * SR * 12
+        cls = AgeGenderModel.build()
+        self.proc = Wav2Vec2Processor.from_pretrained(AUDEERING[0], revision=AUDEERING[1])
+        self.m24 = cls.from_pretrained(AUDEERING24[0], revision=AUDEERING24[1]).to(DEVICE).eval().half()
+        common = {
+            "license": "cc-by-nc-sa-4.0 (card; non-commercial)",
+            "training_data": "card: fine-tuned from facebook/wav2vec2-large-robust on aGender, Mozilla Common Voice "
+            "(German subset per arXiv 2306.16962), TIMIT, VoxCeleb2",
+            "preprocessing": f"Wav2Vec2Processor normalisation, whole clip (centre {AUD_MAX_SEC} s if longer), "
+            "length-sorted padded batches with attention mask, masked mean pooling, fp16; embeddings L2-normalised",
+            "checkpoint": f"hf:{AUDEERING24[0]}@{AUDEERING24[1]}",
+        }
+        self.meta = {f"aud24_l{k}": {**common, "pooling": f"mean over time of hidden_states[{k}]"} for k in LAYERS}
+
+    def _run(self, wavs: list[np.ndarray]) -> dict[str, np.ndarray]:
+        torch = self.torch
+        n = len(wavs)
+        out = {f"aud24_l{k}": np.zeros((n, 1024), np.float32) for k in LAYERS}
+        clips = [self.proc(centre_crop(w, AUD_MAX_SEC * SR), sampling_rate=SR)["input_values"][0].astype(np.float32)
+                 for w in wavs]
+        for idx in sorted_batches([len(c) for c in clips], self.batch, self.max_padded):
+            L = max(len(clips[i]) for i in idx)
+            x = np.zeros((len(idx), L), np.float32)
+            mask = np.zeros((len(idx), L), np.int64)
+            for k, i in enumerate(idx):
+                x[k, : len(clips[i])] = clips[i]
+                mask[k, : len(clips[i])] = 1
+            lens = torch.tensor([len(clips[i]) for i in idx], device=DEVICE)
+            with torch.no_grad():
+                xt, mt = torch.from_numpy(x).to(DEVICE).half(), torch.from_numpy(mask).to(DEVICE)
+                hs = self.m24.wav2vec2(xt, attention_mask=mt, output_hidden_states=True).hidden_states
+                flen = self.m24._get_feat_extract_output_lengths(lens)
+                for k in LAYERS:
+                    h = hs[k]
+                    m = (torch.arange(h.shape[1], device=DEVICE)[None, :] < flen[:, None]).to(h.dtype)[..., None]
+                    out[f"aud24_l{k}"][idx] = ((h.float() * m).sum(1) / m.sum(1).float()).cpu().numpy()
+        return {k: l2n(v) for k, v in out.items()}
+
+    def __call__(self, items: list[dict]) -> dict[str, np.ndarray]:
+        return TIMER("audeering_layers", self._run, [np.asarray(it["wav"], np.float32) for it in items])

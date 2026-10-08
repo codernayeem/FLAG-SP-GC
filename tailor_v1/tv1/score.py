@@ -89,7 +89,9 @@ class Scorer:
                      vr.source.to_numpy()[trials.voice], vr.sha1.to_numpy()[trials.voice], track)
         return s
 
-    def dev(self, pairs: pd.DataFrame, fidx: pd.Index, fz: np.ndarray, vidx: pd.Index, vz: np.ndarray) -> pd.Series:
+    def dev(self, pairs: pd.DataFrame, fidx: pd.Index, fz: np.ndarray, vidx: pd.Index, vz: np.ndarray,
+            source: str = "challenge") -> pd.Series:
+        """Score a list (dev, or eval files extracted as feature source `source`); attributes are read from `source`."""
         f = fz[fidx.get_indexer(pairs.face_sha1)]
         v = vz[vidx.get_indexer(pairs.voice_sha1)]
         s = self.pairs(f, v, pairs.track.to_numpy())
@@ -97,10 +99,10 @@ class Scorer:
             from tv1.data import p_male
 
             n = len(pairs)
-            pf = p_male("face", np.array(["challenge"] * n), pairs.face_sha1.to_numpy())
-            pv = p_male("voice", np.array(["challenge"] * n), pairs.voice_sha1.to_numpy())
+            pf = p_male("face", np.array([source] * n), pairs.face_sha1.to_numpy())
+            pv = p_male("voice", np.array([source] * n), pairs.voice_sha1.to_numpy())
             s = self.agree(s, pf, pv, pairs.track.to_numpy())
-        ch = np.array(["challenge"] * len(pairs))
+        ch = np.array([source] * len(pairs))
         s = self.age(s, ch, pairs.face_sha1.to_numpy(), ch, pairs.voice_sha1.to_numpy(), pairs.track.to_numpy())
         return pd.Series(s, index=pairs.index)
 

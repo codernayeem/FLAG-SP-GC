@@ -28,6 +28,13 @@ Families with aud24_l12 in every member (configs `configs/p4fam/`; `_full` = ret
 - Every member gains 0.2 to 1.1 EST from aud24_l12; best single p2r1_fn_r100_clip_l12 CV 18.38 / EST 23.31 (full 23.08).
 - Family membership barely matters (EST 23.7 +- 0.1); fam6 picked on CV. Candidate p016 = `subs/tailor_v2_fam6_l12_full.zip`
   (EST 23.23 vs p015 24.68).
+- **CodaBench (2026-10-08): p016 = 19.90** (ng_en 16.27, ng_bn 15.65, g_en 23.42, g_bn 24.25); p015 20.98, p014 20.89.
+  Estimator gap now -3.3 to -3.8 (was -2.6 on p013), ranking correct on all three. Frozen as system
+  `p016_fam6_l12_full` (`SYSTEMS.md`): rescore verified exact.
+
+Layer sweep (pass vgen2, `sweeps/p4_layers.yaml`, head fn+r100+CLIP-L; layer 12 = 18.38 / 23.31, reseeded 18.38 / 23.58):
+l6 18.27 / 23.81, l9 18.28 / 23.87, l15 18.22 / 23.79, l18 18.14 / 24.16, l9+l15 18.19 / 23.77 (CV / EST).
+- All layers tie (CV within 0.25, EST within 0.6 = seed noise). Layer 12 stays.
 
 ## Phase 3 (late): identity scaling curve (2026-10-08, `sweeps/p3_scale.yaml`, `train.id_frac`)
 Same head, fraction of external identities kept (FLAG always whole; nested hash subsets):
