@@ -9,22 +9,23 @@ cd "$(dirname "$0")/.."
 export PATH="$HOME/.local/bin:$PATH"
 PY=.venv/bin/python
 LOG=tailor_data/logs/youtube_supervisor.log
-until grep -q "vox2dev_6: done" tailor_data/logs/run_all.log; do sleep 300; done
+export PYTHONPATH=tailor_v0 PYTHONUNBUFFERED=1
 backoff=3600
 while true; do
   t0=$(date +%s)
   echo "$(date '+%F %T') round start" >> $LOG
   # short rounds (1,500 new utterances, about an hour) so a shutdown never leaves much unembedded
-  $PY -m tailor.youtube voxblink2 --workers 1 --english 0 --max-new 1500; rc=$?
+  # 2026-10-08 (tailor_v2 scaling curve: more identities pay): at most 3 utterances per speaker, new speakers first
+  $PY -m tailor.youtube voxblink2 --workers 1 --english 0 --max-new 1500 --max-per-speaker 3; rc=$?
   $PY -m tailor.youtube voxblink2 --finalize
-  # embed everything fetched so far (parts skip finished clips)
-  $PY -c "
-import json, pathlib
-p = pathlib.Path('tailor_data/features/voxblink2/extract_report.json')
-if p.exists():
-    r = json.loads(p.read_text()); r['complete'] = False; p.write_text(json.dumps(r, indent=1))
-"
-  $PY -m tailor.run_all --sources voxblink2 >> tailor_data/logs/run_all.stdout 2>&1
+  # embed everything fetched so far with every pass (parts skip finished clips); never next to head training (RAM/GPU)
+  while pgrep -f "tv2\.(run|sweep|family)|run_p4" > /dev/null; do sleep 120; done
+  for w in voice vattr face fattr fgen fgen2 vgen; do
+    $PY -m tailor.extract voxblink2 --pass $w --workers 6 >> tailor_data/logs/voxblink2_$w.out 2>&1
+  done
+  for f in finalize finalize_fgen finalize_fgen2 finalize_vgen; do
+    $PY -m tailor.extract voxblink2 --pass $f >> tailor_data/logs/voxblink2_$f.out 2>&1
+  done
   echo "$(date '+%F %T') round end rc=$rc" >> $LOG
   [ "$rc" -eq 0 ] && { echo "$(date '+%F %T') all candidates processed" >> $LOG; break; }
   [ "$rc" -eq 4 ] && { backoff=3600; continue; }   # batch done, more to fetch: next round now

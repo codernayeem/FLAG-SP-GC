@@ -603,10 +603,11 @@ class Vb2Utt:
 
 
 def select_diverse(cands: list[Vb2Utt], n_english: int = 5000, per_turn: int = 2,
-                   limit: int | None = None, seed: int = 0) -> list[Vb2Utt]:
+                   limit: int | None = None, seed: int = 0, max_per_speaker: int | None = None) -> list[Vb2Utt]:
     """Round-robin over languages, then over that language's speakers (`per_turn` utterances of a speaker
     per visit, taken from different videos first). English stops after `n_english` utterances; every
-    other language is unbounded. Bengali is dropped. A prefix of the result is maximally diverse."""
+    other language is unbounded. Bengali is dropped. A prefix of the result is maximally diverse.
+    `max_per_speaker` caps utterances per speaker (identity breadth first: tailor_v2 scaling curve, 2026-10-08)."""
     rng = random.Random(seed)
     tree: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
     for u in cands:
@@ -620,7 +621,7 @@ def select_diverse(cands: list[Vb2Utt], n_english: int = 5000, per_turn: int = 2
             by_vid = defaultdict(list)
             for u in sorted(us, key=lambda u: (u.ytid, u.start)):
                 by_vid[u.ytid].append(u)
-            per_spk[spk] = round_robin(by_vid)
+            per_spk[spk] = round_robin(by_vid)[:max_per_speaker]
         keys = sorted(per_spk)
         rng.shuffle(keys)  # speaker visiting order is a seeded shuffle, not alphabetical
         ordered = []
@@ -787,10 +788,10 @@ def full_frame_224(im):
     return im.resize((max(FACE_SIZE, round(w * s)), max(FACE_SIZE, round(h * s))))
 
 
-def run_vb2(limit, dry_run, workers=1, log=None, n_english=0, max_new=None):
+def run_vb2(limit, dry_run, workers=1, log=None, n_english=0, max_new=None, max_per_speaker=None):
     log = log or _log("voxblink2")
     cands = load_vb2_candidates()
-    utts = select_diverse(cands, n_english=n_english, limit=limit)
+    utts = select_diverse(cands, n_english=n_english, limit=limit, max_per_speaker=max_per_speaker)
     idx = Index("voxblink2")
     todo = [u for u in utts if not idx.done(u.uid)]
     global MORE_LEFT
@@ -908,6 +909,7 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=1, help="concurrent videos (max 3)")
     ap.add_argument("--max-new", type=int, default=None, help="voxblink2: fetch at most N not-yet-done utterances, then exit 4 if more remain")
     ap.add_argument("--english", type=int, default=0, help="voxblink2: English utterance cap (0 = no English)")
+    ap.add_argument("--max-per-speaker", type=int, default=None, help="voxblink2: utterances per speaker cap")
     ap.add_argument("--finalize", action="store_true", help="only rewrite index.parquet / extract vox1 wavs")
     ap.add_argument("--build-candidates", action="store_true", help="voxblink2: build candidate table from _meta")
     a = ap.parse_args(argv)
@@ -923,7 +925,7 @@ def main(argv=None):
     if a.ds == "vox1test":
         run_vox1(a.limit, a.dry_run, a.workers)
     else:
-        run_vb2(a.limit, a.dry_run, a.workers, n_english=a.english, max_new=a.max_new)
+        run_vb2(a.limit, a.dry_run, a.workers, n_english=a.english, max_new=a.max_new, max_per_speaker=a.max_per_speaker)
     if STOPPED:
         return 3  # stopped by YouTube or the network: back off, then resume
     return 4 if MORE_LEFT else 0  # 4: batch done, more candidates remain; 0: all processed

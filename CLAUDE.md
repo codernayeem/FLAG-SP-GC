@@ -90,6 +90,9 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
   files read-only, Windows ACL denies delete/rename for Everyone (undo only with user approval:
   `icacls E:\FLAG27_archive /remove:d *S-1-1-0`). Its README says only "Research data. Do not delete". WSL disk compacted
   2026-10-07 (vhdx 544 -> 422 GB, C: 4 -> 129 GB free): run `sudo fstrim -av` + diskpart `compact vdisk` again if C: fills.
+  2026-10-08: the archive is read-only, so the growing VoxBlink2 fetch moved to a local copy: `tailor_data/raw/youtube` ->
+  `youtube_local/` (voxblink2 copied from E: and verified by full diff; `_meta`, `_old`, `vox1test` are symlinks to E:).
+  The E: copy of voxblink2 is the 2026-10-08 snapshot and stays untouched.
 - Raw data, embeddings and archives never go into git (`.gitignore` covers `/tailor_data/` and data extensions anywhere).
 - Work on branch `tailor/embeddings-v0`, not `main`.
 - Wespeaker dev embeddings checked 2026-10-05 (nym's no_gender dev wespeaker had been faulty): ours are clean (no NaN/zero/duplicates,

@@ -8,6 +8,7 @@ cfg["train"] keys (defaults reproduce tailor_v1 identity-uniform sampling):
   replace: false              sample batch identities with replacement (multi-positive SupCon) or distinct (InfoNCE)
   aug: true                   keep FLAG augmented copies (nym aug faces/voices, train_shift)
   exclude: []                 source groups never used for training (e.g. [mavv2, vox1test])
+  id_frac: {}                 fraction of identities kept per group ({external: 0.25} = every group but FLAG)
   batch, steps, lr, wd, warmup (fraction if < 1, else steps)
   hard_batches: 0.0           fraction of batches = anchor identity + its nearest same-gender identities
   hard_ids: 64                identities per hard batch (each repeated batch // hard_ids times)
@@ -103,6 +104,17 @@ def identity_weights(vr: pd.DataFrame, id_index: pd.Index, tcfg: dict) -> np.nda
     return w / w.sum()
 
 
+def subsample_ids(vr: pd.DataFrame, id_index: pd.Index, frac: dict) -> pd.Index:
+    """Keep a fixed fraction of the identities per source group (identity-scaling curve). Key 'external' = every
+    group but FLAG. Membership is a hash of the identity name, so smaller fractions are subsets of larger ones."""
+    import hashlib
+
+    grp = vr.drop_duplicates("identity").set_index("identity").source.map(group).reindex(id_index)
+    f = grp.map(lambda g: frac.get(g, frac.get("external", 1.0) if g != "flag" else 1.0)).to_numpy(np.float64)
+    u = np.array([int(hashlib.md5(i.encode()).hexdigest()[:8], 16) / 2**32 for i in id_index])
+    return id_index[u < f]
+
+
 def centroids(bank, rows_mask: np.ndarray, cls: np.ndarray, n_id: int, width: int) -> torch.Tensor:
     """Per identity: mean of the first encoder block (first `width` columns) over its training rows, L2."""
     idx = np.flatnonzero(rows_mask)
@@ -127,6 +139,8 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
     if tcfg.get("voice_filter") == "non_english_external":
         vkeep &= vr.english.to_numpy() | (vr.source.map(group) == "flag").to_numpy()
     id_index = pd.Index(sorted(set(fr.identity[fkeep]) & set(vr.identity[vkeep])))
+    if tcfg.get("id_frac"):
+        id_index = subsample_ids(vr[vkeep], id_index, tcfg["id_frac"])
     w = identity_weights(vr[vkeep], id_index, tcfg)
     active = int((w > 0).sum())
     fs = Sampler(fr, fbank.x, id_index, fkeep)
