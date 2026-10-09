@@ -11,6 +11,8 @@ cfg["train"] keys (defaults reproduce tailor_v1 identity-uniform sampling):
   id_frac: {}                 fraction of identities kept per group ({external: 0.25} = every group but FLAG)
   id_groups: {}               {new_group: file}: the listed identities form their own group for `shares` (e.g. the
                               South Asian identities of VoxBlink2 and VoxCeleb2 dev, found by language ID)
+  late: {from: 0.75, shares: {...}}   two-phase sampling: from that fraction of the steps on, identities are drawn with
+                              these shares instead (e.g. a target-region-heavy mix at the end of training)
   keep_ids: {}                {group: file}: identities of that group not listed in the text file (one per line) are
                               dropped (fixed subsets, e.g. VoxBlink2 by language region)
   batch, steps, lr, wd, warmup (fraction if < 1, else steps)
@@ -184,6 +186,12 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
     warm = tcfg.get("warmup", 200)
     warm = int(warm * steps) if warm < 1 else int(warm)
     wt = torch.as_tensor(w, dtype=torch.float32, device=DEV)
+    late = tcfg.get("late")
+    late_step, wt_late = steps, wt
+    if late:
+        late_step = int(float(late.get("from", 0.75)) * steps)
+        wl = identity_weights(vr[vkeep], id_index, {**tcfg, "shares": late["shares"]})
+        wt_late = torch.as_tensor(wl, dtype=torch.float32, device=DEV)
 
     hb, nbr = tcfg.get("hard_batches", 0.0), None
     if hb > 0:
@@ -209,7 +217,7 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
             a = torch.multinomial(wt, 1)
             y = nbr[a[0]].repeat_interleave(per)
         else:
-            y = torch.multinomial(wt, batch, replacement=replace)
+            y = torch.multinomial(wt_late if step >= late_step else wt, batch, replacement=replace)
         f, v = model.face(fs.draw(y)), model.voice(vs.draw(y))
         loss = masked_supcon(f, v, y, tau)  # equals symmetric InfoNCE when the batch identities are distinct
         if w_wg:

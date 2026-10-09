@@ -1,0 +1,17 @@
+# Night 1 (2026-10-09), stage 1: South Asian (sa) share design on the 2 probe heads (VoxBlink2 snapshot fixed).
+# Base = p017 training data: shares flag .2 mavv1 .05 mavv3 .05 vox2dev .4 vox2test .05 voxblink2 .05 sa .2
+heads: {a: tailor_v3/configs/head_a.yaml, b: tailor_v3/configs/head_b.yaml}
+runs:
+  - {name: n1_ref_sa20, set: []}
+  - {name: n1_ref_p016mix, set: ["train.id_groups={}", "train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.5, vox2test: 0.1, voxblink2: 0.1}"]}
+  - {name: n1_sa15, set: ["train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.45, vox2test: 0.05, voxblink2: 0.05, sa: 0.15}"]}
+  - {name: n1_sa25, set: ["train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.35, vox2test: 0.05, voxblink2: 0.05, sa: 0.25}"]}
+  - {name: n1_sa20_from_v2d, set: ["train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.3, vox2test: 0.1, voxblink2: 0.1, sa: 0.2}"]}
+  - {name: n1_sa20_flag10, set: ["train.shares={flag: 0.1, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.5, vox2test: 0.05, voxblink2: 0.05, sa: 0.2}"]}
+  - {name: n1_sa20_flag30, set: ["train.shares={flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.3, vox2test: 0.05, voxblink2: 0.05, sa: 0.2}"]}
+  - {name: n1_sa20_rows, set: ["train.within=rows"]}
+  - {name: n1_sa20_s6000, set: ["train.steps=6000"]}
+  - {name: n1_late75_sa40, set: ["train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.47, vox2test: 0.09, voxblink2: 0.08, sa: 0.06}", "train.late={from: 0.75, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.15, vox2test: 0.025, voxblink2: 0.025, sa: 0.4}}"]}
+  - {name: n1_late50_sa40, set: ["train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.47, vox2test: 0.09, voxblink2: 0.08, sa: 0.06}", "train.late={from: 0.5, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.15, vox2test: 0.025, voxblink2: 0.025, sa: 0.4}}"]}
+  - {name: n1_sa20_late75_sa40, set: ["train.late={from: 0.75, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.15, vox2test: 0.025, voxblink2: 0.025, sa: 0.4}}"]}
+  - {name: n1_sa20_late90_sa50, set: ["train.late={from: 0.9, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}"]}

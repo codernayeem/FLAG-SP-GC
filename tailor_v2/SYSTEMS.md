@@ -1,9 +1,22 @@
 # Frozen systems (how each submitted system was made, and how to score new data with it)
 
-Code: `tv2/system.py`. A system is write-once in `tailor_data/systems/<name>/` (read-only) with a second copy in
-`E:\FLAG27_archive\systems\<name>\` (delete-protected). Contents: `system.json` (members per track, configs, file
+Code: `tv2/system.py`. A system is write-once in `tailor_data/systems/<name>/` (read-only, local only). The off-disk
+copy is an AES-256 password zip `E:\FLAG27_archive\systems\<name>.zip` (delete-protected; open with 7-Zip; password
+held by the user, not stored here). Contents: `system.json` (members per track, configs, file
 sha256, git sha, row snapshot), and per member `seed<k>.pt` (trained head) + `seed<k>_stats.npz` (frozen scoring
 statistics from training rows: gender directions, voice-to-face age calibration).
+
+## p018_fam6_l85_full (estimator 21.71, 2026-10-09; awaiting CodaBench)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| estimator (not CodaBench) | 20.24 | 19.06 | 23.83 | 23.71 | 21.71 |
+- Zip: `subs/tailor_v3_fam6_l85_full.zip` (ledger p018). Family run `tailor_v3/runs/20261009T001855Z_fam6_l85_full`
+  (tailor_v3 = `TV_ROOT=tailor_v3`); holdout twin family `fam6_l85` CV 16.85 / EST 22.06.
+- Exactly p017 (same 4 heads, data snapshot, South Asian ids and shares, seeds 0-2, scoring) plus a two-phase
+  sampling schedule: from 85% of the steps on, identities are drawn with shares flag 0.3, mavv1 0.05, mavv3 0.05,
+  vox2dev 0.05, vox2test 0.025, voxblink2 0.025, sa 0.5 (`train.late={from: 0.85, shares: {...}}`).
+- Retrain: `tailor_v3/sweeps/n3_family.sh` (the `_full` half). Rescore: `TV_ROOT=tailor_v3 python -m tv2.system verify
+  p018_fam6_l85_full --zip subs/tailor_v3_fam6_l85_full.zip` (2026-10-09: members within 6e-8, zip 1e-6).
 
 ## p017_fam6_sa20_full (estimator 22.24, 2026-10-09; awaiting CodaBench)
 | | ng_en | ng_bn | g_en | g_bn | overall |

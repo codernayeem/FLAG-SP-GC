@@ -1,0 +1,51 @@
+# tailor_v3 probe head = p2r1_fn_r100_fc7_clip_l12 with p017's training data (snapshot + South Asian share 0.2)
+name: head_b
+seed: 0
+seeds: 3
+split_seed: 0
+face:
+- facenet
+- arcface_r100
+- vggface_fc7
+- clip_vitl14
+voice:
+- wespeaker_r293
+- ecapa_sb
+- wespeaker_r34
+- aud24_l12
+model:
+  dim: 256
+  p_in: 0.7
+  hidden: 0
+  tau: 0.05
+  center: true
+train:
+  batch: 512
+  steps: 4000
+  lr: 0.001
+  wd: 0.0001
+  warmup: 200
+  aug: false
+  shares:
+    flag: 0.2
+    mavv1: 0.05
+    mavv3: 0.05
+    vox2dev: 0.4
+    vox2test: 0.05
+    voxblink2: 0.05
+    sa: 0.2
+  id_groups:
+    sa: tailor_data/work/idsets/southasia_all.txt
+score:
+  degender:
+  - gender
+  gender_agree:
+    w: 0.03
+    tracks:
+    - no_gender
+  age_agree:
+    w: 0.06
+rows_snapshot:
+  voxblink2:
+    voice: 12686
+    face: 12714

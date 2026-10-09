@@ -1,0 +1,10 @@
+# Night 1, stage 2: confirm the two-phase schedules with 5 NEW seeds (10-14) + neighbours of the best (late90_sa50).
+heads: {a: tailor_v3/configs/head_a.yaml, b: tailor_v3/configs/head_b.yaml}
+runs:
+  - {name: n2_ref_sa20, set: ["seed=10", "seeds=5"]}
+  - {name: n2_late90_sa50, set: ["seed=10", "seeds=5", "train.late={from: 0.9, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}"]}
+  - {name: n2_late75_sa40, set: ["seed=10", "seeds=5", "train.late={from: 0.75, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.15, vox2test: 0.025, voxblink2: 0.025, sa: 0.4}}"]}
+  - {name: n2_late90_sa40_flag40, set: ["seed=10", "seeds=5", "train.late={from: 0.9, shares: {flag: 0.4, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.4}}"]}
+  - {name: n2_late95_sa50, set: ["seed=10", "seeds=5", "train.late={from: 0.95, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}"]}
+  - {name: n2_late85_sa50, set: ["seed=10", "seeds=5", "train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}"]}
+  - {name: n2_late90_sa60, set: ["seed=10", "seeds=5", "train.late={from: 0.9, shares: {flag: 0.25, mavv1: 0.05, mavv3: 0.025, vox2dev: 0.05, vox2test: 0.0125, voxblink2: 0.0125, sa: 0.6}}"]}

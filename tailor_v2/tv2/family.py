@@ -22,7 +22,7 @@ from tv2.run import ROOT, append_row
 
 
 def run_dir(name: str):
-    for root in (ROOT / "runs", D.REPO / "tailor_v1" / "runs"):
+    for root in dict.fromkeys((ROOT / "runs", D.REPO / "tailor_v2" / "runs", D.REPO / "tailor_v1" / "runs")):
         c = sorted(root.glob(f"*_{name}"))
         c = [d for d in c if (d / "dev_sim.parquet").exists()]
         if c:

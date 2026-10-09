@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,7 +29,7 @@ from tv1.run import cv_from_scores, set_key, summary
 from tv1.train import project
 from tv2.train import fit
 
-ROOT = D.REPO / "tailor_v2"
+ROOT = Path(os.environ.get("TV_ROOT", D.REPO / "tailor_v2")).resolve()  # TV_ROOT=tailor_v3: runs + results.csv there
 RESULTS = ROOT / "results.csv"
 
 

@@ -73,6 +73,10 @@ their share taken from vox2dev / vox2test / voxblink2):
 - Every member improves on both CV and EST except the MLP head (EST -0.1 to -0.9, CV -0.3 to -0.7). The family gain
   (-0.9 EST, -0.5 CV) is the first real step since p016. Frozen as p017 (4 heads, structure fixed before seeing the
   family numbers; fam3 not chosen to avoid dev selection).
+- Which ids carry it (single head, sa share 0.2; sa_s20 = 17.58 / 22.83): VoxBlink2 South Asian only (608 ids, at most
+  3 clips each) 18.10 / 23.66 (worse than no share: few clips per oversampled id); looser VoxCeleb2 LID rule (+21 ids)
+  17.55 / 22.86; + MAV v1 and v2 in the group (share 0.25) 17.85 / 22.88; + MAV v2 only 17.69 / 22.89. The gain comes
+  from South Asian ids with MANY clips (VoxCeleb2 dev) -> fetch cap raised to 6 clips per speaker (still breadth-first).
 
 Learned voice age (`score.age_agree.voice: ridge`, tv1.attrs.fit_voice_age: ridge from r293+ECAPA+r34+aud24_l12 to the
 identity's mean MiVOLO face age, training rows only): held-out clip r 0.85 vs 0.77 for the audeering age. Rescored
