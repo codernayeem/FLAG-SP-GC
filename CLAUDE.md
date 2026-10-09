@@ -71,8 +71,10 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
 ## Current focus (2026-10-09): tailor_v2 (`tailor_v2/PLAN.md`, results `tailor_v2/NOTES.md`)
-- Newest candidate: p018 = system `p018_fam6_l85_full`, estimator 21.71 (p017 22.24, p016 23.23),
-  `subs/tailor_v3_fam6_l85_full.zip`, awaiting the user's CodaBench upload (p017 = `subs/tailor_v2_fam6_sa20_full.zip`).
+- Newest candidate: p019 = system `p019_fam6_s1sp50_full`, estimator 21.39 (p018 21.71, p017 22.24, p016 23.23),
+  `subs/tailor_v3_fam6_s1sp50_full.zip`: p018 recipe on VoxBlink2 snapshot s1 with South Asian ids split into
+  VoxCeleb2 / VoxBlink2 groups (a merged group dilutes the VoxCeleb2 ids and is worse). Awaiting CodaBench
+  (p018 = `subs/tailor_v3_fam6_l85_full.zip`, p017 = `subs/tailor_v2_fam6_sa20_full.zip`).
   Work folder now `tailor_v3/` (PLAN, NOTES, probe.py; `TV_ROOT=tailor_v3`). Lever: South Asian training identities (region test: CV -1.2 vs random ids of
   the same count); the VoxBlink2 fetch takes South Asian language folders first (`--first-langs`), Bengali excluded.
 - Encoder fine-tuning is closed (CLIP-L, r34, FaceNet: no held-out gain). Eval path verified: `tv2/evallists.py`

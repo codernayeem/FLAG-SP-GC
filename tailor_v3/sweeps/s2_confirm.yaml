@@ -1,0 +1,40 @@
+# Stage 3b: confirm the s1 split variants with 5 NEW seeds (10-14); compare n5_ref_l85 (CV 17.71, EST 22.12) and
+# n5_tau04_dim128 (17.24, 21.71), same seeds, old snapshot.
+heads:
+  a: tailor_v3/configs/head_a.yaml
+  b: tailor_v3/configs/head_b.yaml
+runs:
+- name: s2_split
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 15971, face: 16014}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s1.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.086, savb: 0.114}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.215, savb: 0.285}}'
+  - seed=10
+  - seeds=5
+- name: s2_split50
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 15971, face: 16014}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s1.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - seed=10
+  - seeds=5
+- name: s2_split_t4d128
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 15971, face: 16014}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s1.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.086, savb: 0.114}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.215, savb: 0.285}}'
+  - model.tau=0.04
+  - model.dim=128
+  - seed=10
+  - seeds=5
+- name: s2_split_sa30     # more South Asian ids in phase 1 (sa total 0.3, taken from vox2dev)
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 15971, face: 16014}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s1.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.3, vox2test: 0.05, voxblink2: 0.05, sa: 0.129, savb: 0.171}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.215, savb: 0.285}}'
+  - seed=10
+  - seeds=5

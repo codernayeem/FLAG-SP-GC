@@ -1,0 +1,54 @@
+# Night 1, stage 5: confirm stage-4 winners with 5 NEW seeds (10-14), p018 recipe
+heads:
+  a: tailor_v3/configs/head_a.yaml
+  b: tailor_v3/configs/head_b.yaml
+runs:
+- name: n5_ref_l85
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - seed=10
+  - seeds=5
+- name: n5_tau04
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - seed=10
+  - seeds=5
+  - model.tau=0.04
+- name: n5_tau03
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - seed=10
+  - seeds=5
+  - model.tau=0.03
+- name: n5_dim128
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - seed=10
+  - seeds=5
+  - model.dim=128
+- name: n5_tau04_dim128
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - seed=10
+  - seeds=5
+  - model.tau=0.04
+  - model.dim=128
+- name: n5_lr5e4
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - seed=10
+  - seeds=5
+  - train.lr=0.0005
+- name: n5_tau04_lr5e4
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - seed=10
+  - seeds=5
+  - model.tau=0.04
+  - train.lr=0.0005
+- name: n5_b256
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - seed=10
+  - seeds=5
+  - train.batch=256

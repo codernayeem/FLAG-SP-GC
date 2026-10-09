@@ -1,0 +1,29 @@
+# Stage 3 (user go 2026-10-09): new VoxBlink2 snapshot s1 (rows finalized 09:45: voice 15,971, face 16,014;
+# 1,697 South Asian VoxBlink2 speakers vs 608 in p018). p018 recipe (late 0.85), probe heads, seeds 0-2.
+# Within a group sampling is uniform over identities, so a single merged group would cut the VoxCeleb2 part of the
+# sa share from 43% (455 of 1,063) to 21%; the split variants keep the mix fixed.
+heads:
+  a: tailor_v3/configs/head_a.yaml
+  b: tailor_v3/configs/head_b.yaml
+runs:
+- name: s1_old            # new rows, old sa list: new speakers only in the 0.05 voxblink2 share
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 15971, face: 16014}}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+- name: s1_all            # one merged sa group (2,152 ids)
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 15971, face: 16014}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/southasia_all_s1.txt}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+- name: s1_split          # p018 mix kept: sa (VoxCeleb2) 43%, savb (VoxBlink2) 57% of the old sa share
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 15971, face: 16014}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s1.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.086, savb: 0.114}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.215, savb: 0.285}}'
+- name: s1_split50        # 50/50
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 15971, face: 16014}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s1.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'

@@ -6,6 +6,23 @@ held by the user, not stored here). Contents: `system.json` (members per track, 
 sha256, git sha, row snapshot), and per member `seed<k>.pt` (trained head) + `seed<k>_stats.npz` (frozen scoring
 statistics from training rows: gender directions, voice-to-face age calibration).
 
+## p019_fam6_s1sp50_full (estimator 21.39, 2026-10-09; awaiting CodaBench)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| estimator (not CodaBench) | 19.64 | 19.49 | 23.01 | 23.43 | 21.39 |
+- Zip: `subs/tailor_v3_fam6_s1sp50_full.zip` (ledger p019). Family run `tailor_v3/runs/20261009T045218Z_fam6_s1sp50_full`
+  (`TV_ROOT=tailor_v3`); holdout twin family `fam6_s1sp50` CV 16.69 / EST 21.75 (p018 twin 16.85 / 22.06).
+- p018 (same 4 heads, seeds 0-2, two-phase schedule, scoring) with two data changes:
+  1. VoxBlink2 snapshot s1: 16,014 face / 15,971 voice rows (`--snapshot voxblink2:voice=15971,face=16014`), 1,697
+     South Asian VoxBlink2 speakers (p018: 608).
+  2. South Asian ids in two groups, so the new VoxBlink2 speakers do not dilute the VoxCeleb2 ones:
+     `train.id_groups={sa: idsets/vox2dev_southasia.txt, savb: idsets/vb2_southasia_s1.txt}` (copies in the system's
+     `idsets/`), shares flag 0.2, mavv1 0.05, mavv3 0.05, vox2dev 0.4, vox2test 0.05, voxblink2 0.05, sa 0.1, savb 0.1;
+     from 85% of the steps: flag 0.3, mavv1 0.05, mavv3 0.05, vox2dev 0.05, vox2test 0.025, voxblink2 0.025, sa 0.25,
+     savb 0.25.
+- Retrain: `tailor_v3/sweeps/s3_family.sh` (the `_full` half). Rescore: `TV_ROOT=tailor_v3 python -m tv2.system verify
+  p019_fam6_s1sp50_full --zip subs/tailor_v3_fam6_s1sp50_full.zip` (2026-10-09: members within 4e-8, zip 1e-6).
+
 ## p018_fam6_l85_full (estimator 21.71, 2026-10-09; awaiting CodaBench)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|

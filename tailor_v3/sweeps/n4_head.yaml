@@ -1,0 +1,52 @@
+# Night 1, stage 4: head hyperparameters under the p018 recipe (sa 0.2 + late 15% sa 0.5 / flag 0.3); seeds 0-2
+heads:
+  a: tailor_v3/configs/head_a.yaml
+  b: tailor_v3/configs/head_b.yaml
+runs:
+- name: n4_ref_l85
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+- name: n4_tau04
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - model.tau=0.04
+- name: n4_tau07
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - model.tau=0.07
+- name: n4_dim384
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - model.dim=384
+- name: n4_dim128
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - model.dim=128
+- name: n4_pin06
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - model.p_in=0.6
+- name: n4_pin08
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - model.p_in=0.8
+- name: n4_lr2e3
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - train.lr=0.002
+- name: n4_lr5e4
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - train.lr=0.0005
+- name: n4_b1024
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - train.batch=1024
+- name: n4_b256
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - train.batch=256
+- name: n4_wd1e3
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - train.wd=0.001

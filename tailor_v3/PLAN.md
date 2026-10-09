@@ -19,3 +19,6 @@ training; the VoxBlink2 snapshot stays fixed until a stage says otherwise (new r
    the end of training).
 2. Finalists: 5 seeds; then all 4 family heads (holdout -> CV, all identities -> EST); p018 if it beats p017 on both.
 3. New South Asian VoxBlink2 speakers (fetch with `--first-langs`, cap 6 clips): new snapshot, same recipe.
+   Snapshot s1 (2026-10-09 09:45, user go): voice 15,971 / face 16,014 rows, 1,697 South Asian VoxBlink2 speakers
+   (`idsets/vb2_southasia_s1.txt`; + 455 VoxCeleb2 = `southasia_all_s1.txt`). Sweep `sweeps/s1_snapshot.yaml`:
+   old sa list vs merged group vs split groups (sa = VoxCeleb2, savb = VoxBlink2) at the p018 mix and 50/50.
