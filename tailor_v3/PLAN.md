@@ -1,4 +1,4 @@
-# tailor_v3: target-region training data (started 2026-10-09)
+# tailor_v3: target-region training data (started 2026-10-09, CLOSED 2026-10-09: summary README.md, next tailor_v4/)
 
 Starting point: system p017 (`tailor_v2/SYSTEMS.md`), estimator 22.24. Its gain came from South Asian (sa) training
 identities as their own batch share (region test: 608 South Asian VoxBlink2 speakers beat 608 random ones by 1.2 CV).

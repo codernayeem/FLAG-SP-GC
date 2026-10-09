@@ -170,3 +170,10 @@ Full family (`sweeps/s3_family.sh`, split50, p018 settings, 4 heads, seeds 0-2):
 | fam6_s1sp50 / _full | **16.69** | **21.39** | 19.64 | 19.49 | 23.01 | 23.43 |
 - Wins both: frozen as p019_fam6_s1sp50_full (`tailor_v2/SYSTEMS.md`), zip `subs/tailor_v3_fam6_s1sp50_full.zip`.
   ng_bn is 0.4 worse than p018 (within noise), the other three cells better.
+
+## CodaBench (relayed by the user 2026-10-09)
+| System | CodaBench | ng_en | ng_bn | g_en | g_bn | EST |
+|---|---:|---:|---:|---:|---:|---:|
+| p017 | 18.63 | 14.68 | 15.08 | 21.18 | 23.57 | 22.24 |
+| p019 | **17.90** | 14.09 | 15.22 | 19.14 | 23.16 | 21.39 |
+- Estimator -3.5 to -3.6 vs CodaBench, ranking correct. tailor_v3 closed: `README.md`; next `tailor_v4/PLAN.md`.

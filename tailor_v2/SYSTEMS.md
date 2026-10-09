@@ -6,9 +6,10 @@ held by the user, not stored here). Contents: `system.json` (members per track, 
 sha256, git sha, row snapshot), and per member `seed<k>.pt` (trained head) + `seed<k>_stats.npz` (frozen scoring
 statistics from training rows: gender directions, voice-to-face age calibration).
 
-## p019_fam6_s1sp50_full (estimator 21.39, 2026-10-09; awaiting CodaBench)
+## p019_fam6_s1sp50_full (CodaBench 17.90, best so far; 2026-10-09)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-09) | **14.09** | **15.22** | **19.14** | **23.16** | **17.90** |
 | estimator (not CodaBench) | 19.64 | 19.49 | 23.01 | 23.43 | 21.39 |
 - Zip: `subs/tailor_v3_fam6_s1sp50_full.zip` (ledger p019). Family run `tailor_v3/runs/20261009T045218Z_fam6_s1sp50_full`
   (`TV_ROOT=tailor_v3`); holdout twin family `fam6_s1sp50` CV 16.69 / EST 21.75 (p018 twin 16.85 / 22.06).
@@ -35,9 +36,10 @@ statistics from training rows: gender directions, voice-to-face age calibration)
 - Retrain: `tailor_v3/sweeps/n3_family.sh` (the `_full` half). Rescore: `TV_ROOT=tailor_v3 python -m tv2.system verify
   p018_fam6_l85_full --zip subs/tailor_v3_fam6_l85_full.zip` (2026-10-09: members within 6e-8, zip 1e-6).
 
-## p017_fam6_sa20_full (estimator 22.24, 2026-10-09; awaiting CodaBench)
+## p017_fam6_sa20_full (CodaBench 18.63, 2026-10-09)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-09) | **14.68** | **15.08** | **21.18** | **23.57** | **18.63** |
 | estimator (not CodaBench) | 20.24 | 19.06 | 24.85 | 24.80 | 22.24 |
 - Zip: `subs/tailor_v2_fam6_sa20_full.zip` (ledger p017). Family run `tailor_v2/runs/20261008T212929Z_fam6_sa20_full`;
   holdout twin family `fam6_sa20` CV 16.95 / EST 22.70.

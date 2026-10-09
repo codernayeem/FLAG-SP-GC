@@ -70,18 +70,20 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Current focus (2026-10-09): tailor_v2 (`tailor_v2/PLAN.md`, results `tailor_v2/NOTES.md`)
-- Newest candidate: p019 = system `p019_fam6_s1sp50_full`, estimator 21.39 (p018 21.71, p017 22.24, p016 23.23),
-  `subs/tailor_v3_fam6_s1sp50_full.zip`: p018 recipe on VoxBlink2 snapshot s1 with South Asian ids split into
-  VoxCeleb2 / VoxBlink2 groups (a merged group dilutes the VoxCeleb2 ids and is worse). Awaiting CodaBench
-  (p018 = `subs/tailor_v3_fam6_l85_full.zip`, p017 = `subs/tailor_v2_fam6_sa20_full.zip`).
-  Work folder now `tailor_v3/` (PLAN, NOTES, probe.py; `TV_ROOT=tailor_v3`). Lever: South Asian training identities (region test: CV -1.2 vs random ids of
-  the same count); the VoxBlink2 fetch takes South Asian language folders first (`--first-langs`), Bengali excluded.
-- Encoder fine-tuning is closed (CLIP-L, r34, FaceNet: no held-out gain). Eval path verified: `tv2/evallists.py`
-  (dev dry run reproduces p016), see `tailor_v2/SYSTEMS.md`.
-- **Best real CodaBench: p016 = 19.90** (ng_en 16.27, ng_bn 15.65, g_en 23.42, g_bn 24.25; `subs/tailor_v2_fam6_l12_full.zip`;
-  estimator 23.23). Frozen as system `p016_fam6_l12_full`: how it was made, exact rescore and scoring of NEW test data in
-  `tailor_v2/SYSTEMS.md` (USER REQUEST 2026-10-08: reproducibility, evaluation on other test sets, never lose the models).
+## Current focus (2026-10-09): tailor_v3 CLOSED (`tailor_v3/README.md`); tailor_v4 planned (`tailor_v4/PLAN.md`)
+- **Best real CodaBench: p019 = 17.90** (ng_en 14.09, ng_bn 15.22, g_en 19.14, g_bn 23.16; system `p019_fam6_s1sp50_full`,
+  `subs/tailor_v3_fam6_s1sp50_full.zip`, estimator 21.39, holdout CV 16.69). p017 = 18.63 (estimator 22.24),
+  p016 = 19.90 (estimator 23.23); p018 (estimator 21.71) not on CodaBench. Estimator vs CodaBench now -3.5 to -3.6.
+- Lever: South Asian training identities (region test: CV -1.2 vs random ids of the same count), as their own batch
+  groups: `sa` = 455 VoxCeleb2 dev ids, `savb` = South Asian VoxBlink2 speakers (a merged group dilutes the VoxCeleb2
+  ids and is worse), two-phase sampling (last 15% of steps region-heavy). The VoxBlink2 fetch takes South Asian
+  language folders first (`--first-langs`), Bengali excluded.
+- tailor_v4 (USER DECISION 2026-10-09): retrain only once the fetch has a very good amount of South Asian VoxBlink2
+  speakers (proposed trigger 4,000+ embedded; status `python tailor_v4/snapshot.py`). Until then no retrains on new rows.
+- Encoder fine-tuning is closed (CLIP-L, r34, FaceNet: no held-out gain). Head settings, cue weights and new encoder
+  heads are saturated (tailor_v3 night 1). Eval path verified: `tv2/evallists.py` (dev dry run reproduces p016), see
+  `tailor_v2/SYSTEMS.md` (how every system was made, exact rescore, scoring of NEW test data; USER REQUEST 2026-10-08:
+  reproducibility, never lose the models).
 - RULE: every system that goes to CodaBench is frozen with `python -m tv2.system freeze` (+ `verify`) and documented in
   `tailor_v2/SYSTEMS.md`. Run dirs (`tailor_v2/runs`) are git-ignored. Copies (USER DECISION 2026-10-09: others can
   reach E:): the plain system stays LOCAL only (`tailor_data/systems/<name>/`, read-only); E: gets only an AES-256
