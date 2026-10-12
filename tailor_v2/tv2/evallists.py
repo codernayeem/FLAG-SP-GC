@@ -22,8 +22,9 @@ import pandas as pd
 from tv1 import data as D
 from tv1 import estimate as E
 
-PASSES = ["voice", "vattr", "face", "fattr", "fgen", "fgen2", "vgen"]
-FINALIZE = ["finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen"]
+# vgen3 (2026-10-13): VoxBlink2 WeSpeaker encoders, needed by p021/p022 (vb2_samr100ft)
+PASSES = ["voice", "vattr", "face", "fattr", "fgen", "fgen2", "vgen", "vgen3"]
+FINALIZE = ["finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen", "finalize_vgen3"]
 REGISTRY = D.REPO / "tailor_data" / "work" / "list_sources.json"
 
 

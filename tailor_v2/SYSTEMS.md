@@ -143,3 +143,7 @@ Dry run 2026-10-09 (dev lists registered as `lists_devdry`, extracted from the r
 max |score diff| vs `subs/tailor_v2_fam6_l12_full.zip` 4.9e-4 (GPU extraction jitter), estimator cells identical
 (21.23 / 19.91 / 26.17 / 25.61). Encoders and checkpoints are pinned in the code and in `docs/declarations.md`.
 Every pair is scored on its own from fixed models and training-only statistics (no Tier A or B).
+Dry run 2026-10-13 for p021/p022 (the eval extraction had no `vgen3` pass, so these systems could not have scored eval
+lists; fixed in `tv2/evallists.py` PASSES/FINALIZE): `lists_devdry` + vgen3, scored by `p022_fam6_add100ft_full_agecue_en`
+and `p021_fam6_add100ft_full`: max |score diff| vs the CodaBench zips 8.6e-4 (extraction jitter), p022 estimator cells
+identical (19.44 / 16.93 / 24.03 / 22.21 = 20.65). The language rule reaches eval lists through the `lang` column.
