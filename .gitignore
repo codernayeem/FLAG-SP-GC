@@ -96,3 +96,6 @@ test/*.zip
 /tailor_v1/cache/
 /tailor_v1/runs/
 /tailor_v2/runs/
+/tailor_v3/runs/
+/tailor_v4/runs/
+/tailor_v5/runs/

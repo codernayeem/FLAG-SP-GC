@@ -1,0 +1,124 @@
+heads:
+  a: tailor_v5/configs/head_a.yaml
+  b: tailor_v5/configs/head_b.yaml
+runs:
+- name: ref
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+- name: loo_flag
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+- name: loo_mavv1
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+- name: loo_mavv3
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+- name: loo_vox2dev
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+- name: loo_vox2test
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+- name: loo_voxblink2
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0, sa: 0.25, savb: 0.25}}'
+- name: loo_sa
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0, savb: 0.25}}'
+- name: loo_savb
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0}}'
+- name: n750
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/vb2_sa_rest_750.txt, sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/v5/vb2_sa_750.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1, xsa: 0}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25, xsa: 0}}'
+- name: n1500
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/vb2_sa_rest_1500.txt, sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/v5/vb2_sa_1500.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1, xsa: 0}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25, xsa: 0}}'
+- name: n3000
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/vb2_sa_rest_3000.txt, sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/v5/vb2_sa_3000.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1, xsa: 0}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25, xsa: 0}}'
+- name: reg_nosa
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/sa_all_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, xsa: 0}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, xsa: 0}}'
+- name: reg_sa_vox2
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/sa_all_s2.txt, tgt: tailor_data/work/idsets/vox2dev_southasia.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, xsa: 0, tgt: 0.2}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, xsa: 0, tgt: 0.5}}'
+- name: reg_vb2_hi
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/sa_all_s2.txt, tgt: tailor_data/work/idsets/v5/vb2_hi_455.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, xsa: 0, tgt: 0.2}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, xsa: 0, tgt: 0.5}}'
+- name: reg_vb2_ur
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/sa_all_s2.txt, tgt: tailor_data/work/idsets/v5/vb2_ur_455.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, xsa: 0, tgt: 0.2}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, xsa: 0, tgt: 0.5}}'
+- name: reg_vb2_drav
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/sa_all_s2.txt, tgt: tailor_data/work/idsets/v5/vb2_drav_455.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, xsa: 0, tgt: 0.2}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, xsa: 0, tgt: 0.5}}'
+- name: reg_vb2_saoth
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/sa_all_s2.txt, tgt: tailor_data/work/idsets/v5/vb2_saoth_455.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, xsa: 0, tgt: 0.2}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, xsa: 0, tgt: 0.5}}'
+- name: reg_vb2_nonsa
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/sa_all_s2.txt, tgt: tailor_data/work/idsets/v5/vb2_nonsa_455.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, xsa: 0, tgt: 0.2}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, xsa: 0, tgt: 0.5}}'
+- name: reg_vox2_nonsa
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={xsa: tailor_data/work/idsets/v5/sa_all_s2.txt, tgt: tailor_data/work/idsets/v5/vox2_nonsa_455.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, xsa: 0, tgt: 0.2}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, xsa: 0, tgt: 0.5}}'

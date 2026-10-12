@@ -34,7 +34,8 @@ def load_model(run: str, seed_file: str = "seed0.pt"):
     cfg = ck["cfg"]
     fbank, vbank = D.bank("face", tuple(cfg["face"])), D.bank("voice", tuple(cfg["voice"]))
     keep_f, keep_v = np.ones(len(fbank.rows), bool), np.ones(len(vbank.rows), bool)
-    centers = (make_center(cfg["face"], fbank, keep_f, n=1000), make_center(cfg["voice"], vbank, keep_v, n=1000))
+    centers = (make_center(cfg["face"], fbank, keep_f, n=1000), make_center(cfg["voice"], vbank, keep_v, n=1000,
+                                                                                      nap_k=int((cfg["model"].get("nap") or {}).get("k", 0))))
     model = Model(fbank.x.shape[1], vbank.x.shape[1], len(ck["id_index"]), {**cfg["model"], "w_cls": 0.0}, centers).to(DEV)
     model.load_state_dict(ck["state"])
     model.eval()

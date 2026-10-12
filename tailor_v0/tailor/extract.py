@@ -42,10 +42,10 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 WATCHDOG_S = 600  # no decoded item for this long -> abort (a lost task would otherwise hang imap)
 
 _ZIPS: dict[str, zipfile.ZipFile] = {}
-PASSES = ("voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "vgen2")
+PASSES = ("voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "vgen2", "vgen3")
 # attribute passes (age / gender / language models, tailor.attributes) reuse the decoding of the
 # embedding passes but run separately, so finished embeddings are never recomputed
-MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face", "fgen": "face", "fgen2": "face", "vgen": "voice", "vgen2": "voice"}
+MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face", "fgen": "face", "fgen2": "face", "vgen": "voice", "vgen2": "voice", "vgen3": "voice"}
 ATTR_OUTPUTS = ("mivolo_v2", "insightface_genderage", "audeering_age_gender", "moorlee_gender",
                 "commonlanguage_lid", "commonlanguage_lid_probs")
 
@@ -101,7 +101,7 @@ def load_item(job: tuple[dict, str]) -> dict:
 
                 wav, out["shift"] = degrade(wav, out["sha1"])
             out["wav"], out["dur"] = wav, len(wav) / 16000
-            if which == "voice":  # attribute models take the whole clip; no VAD / windows
+            if which in ("voice", "vgen3"):  # attribute models take the whole clip; no VAD / windows
                 segs, st = canonical_segments(wav)
                 out.update(st)
                 out["segs"], out["fbank"] = segs, [fbank(x) for x in segs]
@@ -260,6 +260,12 @@ def process(batch: list[dict], which: str, models: dict, external: bool) -> dict
             for b in ok:
                 rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b.get("dur", float("nan")),
                              "img_h": b.get("img_h", 0), "img_w": b.get("img_w", 0)})
+    elif which == "vgen3":  # VoxBlink2 WeSpeaker encoders: windowed like the voice pass, no LID (already done)
+        if ok:
+            out = models[which](ok)
+            for b in ok:
+                rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b["dur"], "speech": b["speech"],
+                             "n_win": b["n_win"]})
     else:
         if ok:
             emb = models["face"]([b["face"] for b in ok])
@@ -288,6 +294,11 @@ def load_models(which: str, external: bool) -> tuple[dict, dict]:
         from tailor.voice_general import VoiceGeneralGPU
 
         m = VoiceGeneralGPU()
+        return {which: m}, m.meta
+    if which == "vgen3":
+        from tailor.voice_vb2 import VoiceVB2GPU
+
+        m = VoiceVB2GPU()
         return {which: m}, m.meta
     if which == "vgen2":
         from tailor.voice_general import VoiceLayersGPU
@@ -319,7 +330,14 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
     external = bool(manifest.external.any())
     wanted = manifest[manifest.modality.isin((MODALITY_OF[which], "av"))]
     skip = store.done_uids()
-    if which in ("vattr", "fattr", "vgen", "vgen2") and external:
+    if getattr(a, "retry_errors", False):
+        e = store.table("errors")
+        # content errors (no audio stream, too short) are permanent and are missing from every encoder alike
+        errs = set(e.uid[~e.error.str.startswith("ValueError")]) if len(e) else set()
+        # an item redone in a later part is no longer missing; finalize reads only the items tables
+        skip -= errs - set(store.table("items").uid)
+        say(f"[{which}] retrying {len(errs & set(wanted.uid))} items recorded as errors")
+    if which in ("vattr", "fattr", "vgen", "vgen2", "vgen3") and external:
         # attribute models only see what the voice pass (language ID) kept: no Bengali ever
         need = set(manifest.uid[manifest.modality.isin(("voice", "av"))])
         if not need <= PartStore(root, "voice").done_uids():
@@ -422,10 +440,11 @@ def finalize(source: str, manifest: pd.DataFrame, only: str | None = None) -> di
         from tailor.general import GEN_OUTPUTS
         from tailor.general2 import GEN2_OUTPUTS
         from tailor.voice_general import VGEN2_OUTPUTS, VGEN_OUTPUTS
+        from tailor.voice_vb2 import VGEN3_OUTPUTS
 
         # only the current encoder set OF THIS PASS (older face parts hold a discarded vggface_fc7; the
         # current one comes from the fgen pass and must not be overwritten by those)
-        allowed = {"voice": VOICE_OUTPUTS, "face": FACE_OUTPUTS, "fgen": GEN_OUTPUTS, "fgen2": GEN2_OUTPUTS, "vgen": VGEN_OUTPUTS, "vgen2": VGEN2_OUTPUTS}.get(which, ATTR_OUTPUTS)
+        allowed = {"voice": VOICE_OUTPUTS, "face": FACE_OUTPUTS, "fgen": GEN_OUTPUTS, "fgen2": GEN2_OUTPUTS, "vgen": VGEN_OUTPUTS, "vgen2": VGEN2_OUTPUTS, "vgen3": VGEN3_OUTPUTS}.get(which, ATTR_OUTPUTS)
         names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")} & set(allowed))
         for n in names:
             arr = np.concatenate([np.load(p / f"e_{n}.npy") for p in parts if (p / f"e_{n}.npy").exists()])
@@ -485,12 +504,14 @@ def _source(name: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("source", type=_source)
-    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "vgen2", "finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen", "finalize_vgen2"])
+    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "vgen2", "vgen3", "finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen", "finalize_vgen2", "finalize_vgen3"])
     ap.add_argument("--limit", type=int, default=0, help="pilot: evenly spread sample of N items")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--part", type=int, default=512, help="items per part file (small: WSL restarts lose at most one part)")
     ap.add_argument("--inflight", type=int, default=768, help="max decoded items waiting for the GPU")
+    ap.add_argument("--retry-errors", action="store_true",
+                    help="redo items this pass recorded as transient errors (out of memory, read errors); 2026-10-12")
     a = ap.parse_args(argv)
     os.environ.setdefault("FLAG_SB_SAVEDIR", os.path.expanduser("~/.cache/tailor_models/sb_ecapa"))
 

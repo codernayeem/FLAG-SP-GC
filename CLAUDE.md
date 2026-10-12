@@ -70,8 +70,17 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Current focus (2026-10-09): tailor_v3 CLOSED (`tailor_v3/README.md`); tailor_v4 planned (`tailor_v4/PLAN.md`)
-- **Best real CodaBench: p019 = 17.90** (ng_en 14.09, ng_bn 15.22, g_en 19.14, g_bn 23.16; system `p019_fam6_s1sp50_full`,
+## Current focus (2026-10-13): tailor_v5 (`tailor_v5/PLAN.md`, `NOTES.md`): data attribution + methods/analysis for a paper
+- tailor_v5 so far (all in `tailor_v5/NOTES.md`): A data attribution (leave-one-group-out, savb scaling, region test:
+  region matters within VoxCeleb2, not within VoxBlink2; dropping MAV v3 helps); B1 voice language-shift NAP and B2
+  cross-modal cohort AS-norm negative; B5 VoxBlink2 WeSpeaker encoder (vb2_samr100ft) -> p021; B4 attribute analysis
+  (gender+age alone EST 34.55 < FOP baseline; the system's EER on attribute-matched negatives is ~31 vs ~14; the age cue
+  helps English and hurts Bangla) -> p022. Sweeps run detached via `tailor_v5/queue.sh`; logs `tailor_v5/runs/*.out`.
+  The VoxBlink2 fetch of all non-Bengali languages keeps running (`tailor_v0/youtube_supervisor.sh`).
+- **Best real CodaBench: p022 = 17.42** (ng_en 13.69, ng_bn 13.94, g_en 19.96, g_bn 22.07; = p021 with the age cue
+  only on English lists, `score_override` in system.json; estimator 20.65). p021 = 17.69 (ng_en 13.69, ng_bn 14.22, g_en 19.96, g_bn 22.89; tailor_v5
+  `fam6_add100ft_full`: no MAV v3 + vb2_samr100ft voice encoder; estimator 21.21; a tie with p020). p020 = 17.83 (ng_en 14.09, ng_bn 14.51, g_en 19.96, g_bn 22.75; tailor_v4, 6,190 South Asian
+  VoxBlink2 speakers; a tie with p019). p019 = 17.90 (ng_en 14.09, ng_bn 15.22, g_en 19.14, g_bn 23.16; system `p019_fam6_s1sp50_full`,
   `subs/tailor_v3_fam6_s1sp50_full.zip`, estimator 21.39, holdout CV 16.69). p017 = 18.63 (estimator 22.24),
   p016 = 19.90 (estimator 23.23); p018 (estimator 21.71) not on CodaBench. Estimator vs CodaBench now -3.5 to -3.6.
 - Lever: South Asian training identities (region test: CV -1.2 vs random ids of the same count), as their own batch
@@ -85,7 +94,8 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
   `tailor_v2/SYSTEMS.md` (how every system was made, exact rescore, scoring of NEW test data; USER REQUEST 2026-10-08:
   reproducibility, never lose the models).
 - RULE: every system that goes to CodaBench is frozen with `python -m tv2.system freeze` (+ `verify`) and documented in
-  `tailor_v2/SYSTEMS.md`. Run dirs (`tailor_v2/runs`) are git-ignored. Copies (USER DECISION 2026-10-09: others can
+  `tailor_v2/SYSTEMS.md`. USER DECISION 2026-10-11: the E: password-zip ARCHIVE is only for a huge result, i.e. a
+  CodaBench gain of at least 1-2 points over the best, confirmed by the user (p020 17.83 was archived anyway on 2026-10-12 because the user asked to keep it). Run dirs (`tailor_v2/runs`) are git-ignored. Copies (USER DECISION 2026-10-09: others can
   reach E:): the plain system stays LOCAL only (`tailor_data/systems/<name>/`, read-only); E: gets only an AES-256
   password zip `E:\FLAG27_archive\systems\<name>.zip` (Windows 7-Zip: `7z a -tzip -mem=AES256 -p<password>`; test
   it, compare sha256 after the copy). The password is the user's; never write it into any file, doc or memory.

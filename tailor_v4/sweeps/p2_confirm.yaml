@@ -1,0 +1,36 @@
+heads:
+  a: tailor_v4/configs/head_a.yaml
+  b: tailor_v4/configs/head_b.yaml
+runs:
+- name: c_s2_5050
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - seed=10
+  - seeds=5
+- name: c_s2_4060
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.08, savb: 0.12}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.2, savb: 0.3}}'
+  - seed=10
+  - seeds=5
+- name: c_s2_sa30
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.3, vox2test: 0.05, voxblink2: 0.05, sa: 0.12, savb: 0.18}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.2, savb: 0.3}}'
+  - seed=10
+  - seeds=5
+- name: c_ref_s1
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 15971, face: 16014}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s1.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - seed=10
+  - seeds=5

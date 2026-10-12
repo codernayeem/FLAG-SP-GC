@@ -42,12 +42,19 @@ def cache_emb(source: str, encoder: str) -> np.ndarray:
 def gather(source: str, encoder: str, sha1: np.ndarray) -> np.ndarray:
     """float32 L2-normalised rows of one encoder for the given sha1s."""
     rows = cache_index(source, encoder).reindex(sha1).to_numpy()
-    if np.isnan(rows.astype(float)).any():
-        raise KeyError(f"{source}/{encoder}: {np.isnan(rows.astype(float)).sum()} sha1 missing")
-    rows = rows.astype(np.int64)
+    miss = np.isnan(rows.astype(float))
+    if miss.any():
+        # 2026-10-12: an encoder added later can lack a few training rows whose audio changed or failed since the
+        # first pass (VoxBlink2 file-name collision, transient errors). Those rows get a zero block in that encoder
+        # only; never for challenge (train/dev) rows, and never more than 1 in 10,000.
+        if source not in EXTERNAL or miss.sum() > max(1, len(rows) // 10000):
+            raise KeyError(f"{source}/{encoder}: {miss.sum()} sha1 missing")
+        print(f"WARNING {source}/{encoder}: {miss.sum()} of {len(rows)} sha1 missing, zero block", flush=True)
+    rows = np.where(miss, 0, rows).astype(np.int64)
     order = np.argsort(rows)
     x = np.empty((len(rows), cache_emb(source, encoder).shape[1]), np.float32)
     x[order] = cache_emb(source, encoder)[rows[order]]
+    x[miss] = 0.0
     x /= np.linalg.norm(x, axis=1, keepdims=True).clip(1e-8)
     return x
 

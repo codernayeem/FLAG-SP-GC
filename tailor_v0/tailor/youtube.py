@@ -788,15 +788,20 @@ def full_frame_224(im):
     return im.resize((max(FACE_SIZE, round(w * s)), max(FACE_SIZE, round(h * s))))
 
 
-def run_vb2(limit, dry_run, workers=1, log=None, n_english=0, max_new=None, max_per_speaker=None, first_langs=None):
+def run_vb2(limit, dry_run, workers=1, log=None, n_english=0, max_new=None, max_per_speaker=None, first_langs=None,
+            first_breadth=None):
     log = log or _log("voxblink2")
     cands = load_vb2_candidates()
     if first_langs:  # 2026-10-09: South Asian speakers first (tailor_v2 region test: they help the FLAG lists most)
         first = {x.lower() for x in first_langs}
-        utts = [*select_diverse([u for u in cands if u.language.lower() in first], n_english=n_english,
-                                max_per_speaker=max_per_speaker),
-                *select_diverse([u for u in cands if u.language.lower() not in first], n_english=n_english,
-                                max_per_speaker=max_per_speaker)][:limit]
+        fc = [u for u in cands if u.language.lower() in first]
+        utts = select_diverse(fc, n_english=n_english, max_per_speaker=max_per_speaker)
+        if first_breadth:  # 2026-10-09 (tailor_v4 waits for South Asian speakers): every speaker gets this many first
+            head = select_diverse(fc, n_english=n_english, max_per_speaker=first_breadth)
+            seen = {u.uid for u in head}
+            utts = [*head, *(u for u in utts if u.uid not in seen)]
+        utts = [*utts, *select_diverse([u for u in cands if u.language.lower() not in first], n_english=n_english,
+                                       max_per_speaker=max_per_speaker)][:limit]
     else:
         utts = select_diverse(cands, n_english=n_english, limit=limit, max_per_speaker=max_per_speaker)
     idx = Index("voxblink2")
@@ -850,10 +855,12 @@ def run_vb2(limit, dry_run, workers=1, log=None, n_english=0, max_new=None, max_
                     y = grab_audio(ca, u.start, u.end)
                     im, note = vb2_face(grab_frame(cv, (u.start + u.end) / 2), u.box, info.get("ref_h", 720))
                     stem = vb2_stem(u.language, u.speaker, u.ytid, u.start)
-                    write_wav(stem.with_suffix(".wav"), y)
-                    save_jpg(im, stem.with_suffix(".jpg"))
-                    idx.add(_vb2_row(u, "ok", face=str(stem.with_suffix(".jpg")),
-                                     voice=str(stem.with_suffix(".wav")), secs=time.time() - t1, note=note))
+                    # 2026-10-12: append, not with_suffix: "<ytid>_16.36" + with_suffix gave "<ytid>_16.wav", so two
+                    # segments starting in the same second overwrote each other (9 of 46,560 clips until then)
+                    wav, jpg = stem.parent / f"{stem.name}.wav", stem.parent / f"{stem.name}.jpg"
+                    write_wav(wav, y)
+                    save_jpg(im, jpg)
+                    idx.add(_vb2_row(u, "ok", face=str(jpg), voice=str(wav), secs=time.time() - t1, note=note))
                 except Exception as e:
                     idx.add(_vb2_row(u, "fail", getattr(e, "reason", "decode"), note=str(e)[:200]))
             log.info(f"video {vid}: {len(us)} utts in {time.time() - t0:.1f}s")
@@ -918,6 +925,8 @@ def main(argv=None):
     ap.add_argument("--english", type=int, default=0, help="voxblink2: English utterance cap (0 = no English)")
     ap.add_argument("--max-per-speaker", type=int, default=None, help="voxblink2: utterances per speaker cap")
     ap.add_argument("--first-langs", default="", help="voxblink2: comma list of language folders fetched first")
+    ap.add_argument("--first-breadth", type=int, default=None,
+                    help="voxblink2: every --first-langs speaker gets this many utterances before any gets more")
     ap.add_argument("--finalize", action="store_true", help="only rewrite index.parquet / extract vox1 wavs")
     ap.add_argument("--build-candidates", action="store_true", help="voxblink2: build candidate table from _meta")
     a = ap.parse_args(argv)
@@ -934,7 +943,7 @@ def main(argv=None):
         run_vox1(a.limit, a.dry_run, a.workers)
     else:
         run_vb2(a.limit, a.dry_run, a.workers, n_english=a.english, max_new=a.max_new, max_per_speaker=a.max_per_speaker,
-                first_langs=[x for x in a.first_langs.split(",") if x] or None)
+                first_langs=[x for x in a.first_langs.split(",") if x] or None, first_breadth=a.first_breadth)
     if STOPPED:
         return 3  # stopped by YouTube or the network: back off, then resume
     return 4 if MORE_LEFT else 0  # 4: batch done, more candidates remain; 0: all processed

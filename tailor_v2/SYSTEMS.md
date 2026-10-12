@@ -6,6 +6,46 @@ held by the user, not stored here). Contents: `system.json` (members per track, 
 sha256, git sha, row snapshot), and per member `seed<k>.pt` (trained head) + `seed<k>_stats.npz` (frozen scoring
 statistics from training rows: gender directions, voice-to-face age calibration).
 
+## p022_fam6_add100ft_full_agecue_en (CodaBench 17.42, best so far; 2026-10-13)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-13) | **13.69** | **13.94** | **19.96** | **22.07** | **17.42** |
+| estimator (not CodaBench) | 19.44 | 16.93 | 24.03 | 22.21 | 20.65 |
+- Zip: `subs/tailor_v5_fam6_add100ft_full_noagebn.zip` (ledger p022). Same members, seeds and statistics as p021; one
+  system-level scoring rule in `system.json` `score_override: {age_agree: {langs: [English]}}`: the age-agreement cue
+  (+0.06 x age agreement) is applied only on English lists. Language = list metadata (list file name), like the track;
+  each pair is still scored on its own. Chosen on the estimator (tailor_v5 NOTES B4/B4b); CodaBench confirmed it.
+- Frozen with `python -m tv2.system freeze ... --score-override "{age_agree: {langs: [English]}}"`; verified: English
+  rows of every member within 5e-8 of the run dev_sim, zip within 1e-6. Eval lists: `tv2.evallists` passes `lang`.
+- Not archived on E: (gain < 1-2 points).
+
+## p021_fam6_add100ft_full (CodaBench 17.69, best so far, a tie with p020; 2026-10-13)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-13) | **13.69** | **14.22** | **19.96** | **22.89** | **17.69** |
+| estimator (not CodaBench) | 19.44 | 18.21 | 24.03 | 23.16 | 21.21 |
+- Zip: `subs/tailor_v5_fam6_add100ft_full.zip` (ledger p021). Made by `tailor_v5/sweeps/chain_vb2.sh` -> `f_vb2.sh add100ft
+  vb2_samr100ft` (`TV_ROOT=tailor_v5`); holdout twin `fam6_add100ft` CV 15.98 / EST 21.66.
+- p020 recipe (snapshot s2, `savb = vb2_southasia_s2.txt`) with two changes: MAV-Celeb v3 share 0 (`mavv3: 0` in both
+  phases) and a 5th voice encoder `vb2_samr100ft` (WeSpeaker SimAM-ResNet100, VoxBlink2-pretrained, VoxCeleb2
+  fine-tuned; `tailor_v0/tailor/voice_vb2.py`, pass `vgen3`). NEW DATA must be extracted with the `vgen3` pass too.
+- One VoxBlink2 training row (file-name collision, tailor_v5/NOTES.md B5) has a zero block in that encoder
+  (`tv1.data.gather`).
+- Frozen locally (verified: members within 5e-8, zip 1e-6). Not archived on E: (gain < 1-2 points).
+
+## p020_fam6_v4_5050_full (CodaBench 17.83, tie with p019; 2026-10-10)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-11) | **14.09** | **14.51** | **19.96** | **22.75** | **17.83** |
+| estimator (not CodaBench) | 19.05 | 19.06 | 23.63 | 23.43 | 21.29 |
+- Zip: `subs/tailor_v4_fam6_v4_5050_full.zip` (ledger p020). Made unattended by `tailor_v4/auto.py` (`TV_ROOT=tailor_v4`,
+  decisions in `tailor_v4/STATUS.md`); holdout twin `fam6_v4_5050` CV 16.55 / EST 21.87.
+- p019 recipe with VoxBlink2 snapshot s2 (`--snapshot voxblink2:voice=32326,face=32569`) and
+  `savb = idsets/vb2_southasia_s2.txt` (6,190 South Asian VoxBlink2 speakers; copies in the system's `idsets/`).
+- Frozen locally (verified: members within 5e-8, zip 1e-6). Archived on E: 2026-10-12 by USER DECISION ("keep it", password
+  given): `E:\FLAG27_archive\systems\p020_fam6_v4_5050_full.zip`, AES-256, 7-Zip test OK, extracted copy identical to the
+  local system, sha256 582196ba5a37d27e8b1918ce7fc1555b2582e13b70368f74f93d03581945ccc3 (temp and E: copies match).
+
 ## p019_fam6_s1sp50_full (CodaBench 17.90, best so far; 2026-10-09)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|

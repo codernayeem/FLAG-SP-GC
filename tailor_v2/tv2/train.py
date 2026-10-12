@@ -138,6 +138,44 @@ def keep_listed(vr: pd.DataFrame, id_index: pd.Index, files: dict) -> pd.Index:
     return id_index[ok]
 
 
+def fill_nap(center, bank, vr: pd.DataFrame, keep: np.ndarray, nap: dict, log=print) -> None:
+    """Voice nuisance attribute projection (tailor_v5), from TRAINING rows only. Per encoder block, the top-k
+    directions of within-identity differences of clip means, after the block's centering + L2:
+      mode lang (default): an identity's English clips minus its non-English clips (language shift of one speaker)
+      mode session: two random halves of an identity's English clips (same language: session/channel control)
+      mode random: k random orthonormal directions (dimension-loss control)
+    nap: {k, mode, per (clips per side, 8), min_rows (2), max_ids (4000)}."""
+    k, mode = int(nap["k"]), nap.get("mode", "lang")
+    per, mr, cap = int(nap.get("per", 8)), int(nap.get("min_rows", 2)), int(nap.get("max_ids", 4000))
+    rng = np.random.default_rng(0)
+    if mode == "random":
+        for i, (a, b) in enumerate(center.blocks):
+            q, _ = np.linalg.qr(rng.standard_normal((b - a, k)))
+            getattr(center, f"p{i}").copy_(torch.as_tensor(q, dtype=torch.float32))
+        log(f"  nap random k={k}")
+        return
+    d = pd.DataFrame({"i": vr.identity.to_numpy(), "en": vr.english.to_numpy(), "row": np.arange(len(vr))})[keep]
+    if mode == "session":
+        d = d[d.en].sample(frac=1.0, random_state=0)
+        d["en"] = d.groupby("i").cumcount() % 2 == 0
+    c = d.groupby(["i", "en"]).size().unstack(fill_value=0)
+    ok = c.index[(c.get(True, 0) >= mr) & (c.get(False, 0) >= mr)].to_numpy()
+    ok = rng.permutation(ok)[:cap]
+    d = d[d.i.isin(set(ok))].sample(frac=1.0, random_state=1).groupby(["i", "en"]).head(per).sort_values("row")
+    x = np.asarray(bank.x[d.row.to_numpy()], np.float32)
+    r = math.sqrt(center.k)
+    for i, (a, b) in enumerate(center.blocks):
+        y = x[:, a:b] * r - getattr(center, f"m{i}").cpu().numpy()
+        y /= np.linalg.norm(y, axis=1, keepdims=True) + 1e-12
+        m = pd.DataFrame(y).groupby([d.i.to_numpy(), d.en.to_numpy()]).mean()
+        diff = m.xs(True, level=1).to_numpy() - m.xs(False, level=1).loc[m.xs(True, level=1).index].to_numpy()
+        _, sv, vt = np.linalg.svd(diff, full_matrices=False)
+        getattr(center, f"p{i}").copy_(torch.as_tensor(vt[:k].T.copy(), dtype=torch.float32))
+        if i == 0:
+            log(f"  nap {mode} k={k}: {len(ok)} identities, {len(d)} clips; block0 top-k energy "
+                f"{float((sv[:k] ** 2).sum() / (sv ** 2).sum()):.2f}")
+
+
 def centroids(bank, rows_mask: np.ndarray, cls: np.ndarray, n_id: int, width: int) -> torch.Tensor:
     """Per identity: mean of the first encoder block (first `width` columns) over its training rows, L2."""
     idx = np.flatnonzero(rows_mask)
@@ -176,7 +214,11 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
     sex = torch.as_tensor((identity_gender().reindex(id_index) == "m").to_numpy(), device=DEV)
     centers = (None, None)
     if mcfg.get("center", True):
-        centers = (make_center(cfg["face"], fbank, fkeep), make_center(cfg["voice"], vbank, vkeep))
+        nap = mcfg.get("nap") or {}
+        centers = (make_center(cfg["face"], fbank, fkeep),
+                   make_center(cfg["voice"], vbank, vkeep, nap_k=int(nap.get("k", 0))))
+        if nap.get("k"):
+            fill_nap(centers[1], vbank, vr, vkeep & vr.identity.isin(id_index).to_numpy(), nap, log)
     model = Model(fbank.x.shape[1], vbank.x.shape[1], len(id_index), {**mcfg, "w_cls": 0.0}, centers).to(DEV)
 
     batch, steps = tcfg.get("batch", 512), tcfg.get("steps", 4000)

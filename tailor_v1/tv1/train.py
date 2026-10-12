@@ -141,7 +141,7 @@ def fit(cfg: dict, fbank, vbank, held: set[str], log=print) -> tuple[Model, pd.I
     return model, id_index
 
 
-def make_center(encoders: list[str], bank, keep: np.ndarray, n: int = 200000):
+def make_center(encoders: list[str], bank, keep: np.ndarray, n: int = 200000, nap_k: int = 0):
     """Center module with per-block means over (a sample of) the TRAINING rows."""
     from tv1.data import ATTR, cache_emb
     from tv1.model import Center
@@ -158,7 +158,7 @@ def make_center(encoders: list[str], bank, keep: np.ndarray, n: int = 200000):
         tot += np.asarray(bank.x[rows[a : a + 20000]], np.float32).sum(0)
     mean = tot / len(rows)
     means = [torch.as_tensor((mean[a:b] * np.sqrt(k)).astype(np.float32)) for a, b in blocks]
-    return Center(blocks, means)
+    return Center(blocks, means, nap_k)
 
 
 @torch.no_grad()

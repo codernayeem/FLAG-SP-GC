@@ -1,6 +1,7 @@
 """Frozen submission systems: everything needed to score any (face, voice) list again without retraining.
 
 python -m tv2.system freeze NAME --ng run1,run2 --g run1,run2 [--snapshot voxblink2:voice=8764,face=8777] [--note ...]
+python -m tv2.system freeze ... --score-override "{age_agree: {langs: [English]}}"   # system-level scoring rule (p022)
 python -m tv2.system verify NAME [--zip subs/x.zip]     # rescore dev from the frozen files; must match exactly
 python -m tv2.system score NAME --source SRC --pairs pairs.parquet --out sims.parquet
 
@@ -93,7 +94,9 @@ def load_model(ckpt: dict) -> Model:
     cfg, state = ckpt["cfg"], ckpt["state"]
     centers = (None, None)
     if cfg["model"].get("center", True):
-        centers = tuple(Center(blocks(cfg[m]), [torch.zeros(b - a) for a, b in blocks(cfg[m])]) for m in ("face", "voice"))
+        nap = {"face": 0, "voice": int((cfg["model"].get("nap") or {}).get("k", 0))}  # tailor_v5 voice NAP buffers
+        centers = tuple(Center(blocks(cfg[m]), [torch.zeros(b - a) for a, b in blocks(cfg[m])], nap[m])
+                        for m in ("face", "voice"))
     fd, vd = in_dims(cfg)
     model = Model(fd, vd, len(ckpt["id_index"]), {**cfg["model"], "w_cls": 0.0}, centers)
     model.load_state_dict(state)
@@ -113,7 +116,18 @@ def frozen_scorer(cfg: dict, stats: dict) -> S.Scorer:
     return sc
 
 
-def freeze(name: str, ng: list[str], g: list[str], limits: dict | None, note: str = "") -> Path:
+def with_override(cfg: dict, override: dict | None) -> dict:
+    """cfg with system-level scoring overrides merged into cfg["score"] (one level deep: {age_agree: {langs: [...]}})."""
+    if not override:
+        return cfg
+    sc = dict(cfg.get("score", {}) or {})
+    for k, v in override.items():
+        sc[k] = {**(sc.get(k) or {}), **v} if isinstance(v, dict) else v
+    return {**cfg, "score": sc}
+
+
+def freeze(name: str, ng: list[str], g: list[str], limits: dict | None, note: str = "",
+           score_override: dict | None = None) -> Path:
     out = SYSTEMS / name
     if out.exists():
         raise FileExistsError(f"{out} exists; systems are write-once")
@@ -122,7 +136,7 @@ def freeze(name: str, ng: list[str], g: list[str], limits: dict | None, note: st
     with snapshot(limits):
         for run in dict.fromkeys(ng + g):
             rd = run_dir(run)
-            cfg = yaml.safe_load((rd / "config.yaml").read_text())
+            cfg = with_override(yaml.safe_load((rd / "config.yaml").read_text()), score_override)
             held = SP.holdout_ids(cfg.get("split_seed", 0))  # tv2.run scores every model with the CV holdout excluded
             fbank, vbank = D.bank("face", tuple(cfg["face"])), D.bank("voice", tuple(cfg["voice"]))
             md = out / "members" / run
@@ -152,7 +166,7 @@ def freeze(name: str, ng: list[str], g: list[str], limits: dict | None, note: st
     meta = {"name": name, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"), "git_sha": git,
             "tracks": {"no_gender": ng, "gender": g}, "weights": "equal (mean of member similarities per track)",
             "member_similarity": "mean over the member's seeds of tv1.score.Scorer.dev with frozen stats",
-            "snapshot": limits or {}, "note": note, "members": members}
+            "snapshot": limits or {}, "score_override": score_override or {}, "note": note, "members": members}
     (out / "system.json").write_text(json.dumps(meta, indent=1))
     return out
 
@@ -172,7 +186,7 @@ def score(name: str, pairs: pd.DataFrame, source: str = "challenge") -> pd.DataF
             ckpt = torch.load(ck, map_location="cpu", weights_only=False)
             model = load_model(ckpt)
             stats = dict(np.load(md / f"{ck.stem}_stats.npz"))
-            sc = frozen_scorer(ckpt["cfg"], stats)
+            sc = frozen_scorer(with_override(ckpt["cfg"], meta.get("score_override")), stats)
             s = sc.dev(pairs, pd.Index(fu), project(model.face, fx), pd.Index(vu), project(model.voice, vx), source=source)
             sims.append(s.to_numpy(np.float64))
         member_sim[run] = np.mean(sims, 0)
@@ -195,9 +209,16 @@ def verify(name: str, zip_path: str | None = None) -> dict:
     pairs = D.dev_pairs()
     res = score(name, pairs)
     rep = {}
+    # a score_override changes some rows on purpose: members are compared on the rows it leaves alone
+    # (age_agree.langs: the other languages), the zip on all rows
+    keep = np.ones(len(pairs), bool)
+    langs = ((meta.get("score_override") or {}).get("age_agree") or {}).get("langs")
+    if langs:
+        keep = pairs.lang.isin(langs).to_numpy()
+        rep["member_rows_compared"] = int(keep.sum())
     for run, m in meta["members"].items():
         ref = pd.read_parquet(D.REPO / m["run_dir"] / "dev_sim.parquet").sim.to_numpy(np.float64)
-        rep[run] = float(np.abs(res[f"sim:{run}"].to_numpy() - ref).max())
+        rep[run] = float(np.abs(res[f"sim:{run}"].to_numpy() - ref)[keep].max())
     if zip_path:
         tmp = SYSTEMS / name / "verify_dev.zip"
         E.write_dev_zip(res.sim, pairs, tmp)
@@ -221,6 +242,8 @@ def main() -> None:
     f.add_argument("--g", required=True)
     f.add_argument("--snapshot", help="source:modality=N,modality=N")
     f.add_argument("--note", default="")
+    f.add_argument("--score-override", help="YAML dict merged into every member's score config, e.g. "
+                   "'{age_agree: {langs: [English]}}' (recorded in system.json)")
     v = sp.add_parser("verify")
     v.add_argument("name")
     v.add_argument("--zip")
@@ -235,7 +258,8 @@ def main() -> None:
         if a.snapshot:
             src, rest = a.snapshot.split(":")
             limits = {src: {k: int(n) for k, n in (kv.split("=") for kv in rest.split(","))}}
-        print(freeze(a.name, a.ng.split(","), a.g.split(","), limits, a.note))
+        print(freeze(a.name, a.ng.split(","), a.g.split(","), limits, a.note,
+                     yaml.safe_load(a.score_override) if a.score_override else None))
     elif a.cmd == "verify":
         print(json.dumps(verify(a.name, a.zip), indent=1))
     else:

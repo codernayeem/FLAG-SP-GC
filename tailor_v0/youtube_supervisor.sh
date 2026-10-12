@@ -18,14 +18,18 @@ while true; do
   # 2026-10-08 (tailor_v2 scaling curve: more identities pay): at most 3 utterances per speaker, new speakers first
   # 2026-10-09 (region test: South Asian speakers help the FLAG lists most): South Asian languages first, no Bengali;
   # cap 6 per speaker (still breadth-first: 2 per speaker per pass; oversampled South Asian ids need more clips)
-  $PY -m tailor.youtube voxblink2 --workers 1 --english 0 --max-new 1500 --max-per-speaker 6 --first-langs hi,ur,ta,te,ml,mr,gu,pa,ne,si,kn,sd; rc=$?
+  # 2026-10-09 12:25 (user: speed up for tailor_v4): 2 clips for EVERY South Asian speaker before any 3rd clip, 2 workers
+  # (the Resolver keeps its 1-2.5 s spacing between URL resolutions across workers; bot checks still end the round)
+  # 2026-10-11 (user: pull other languages too; South Asian breadth pass done): every non-Bengali language, round-robin
+  # over languages, 2 clips per speaker (identity breadth; language balance for the tailor_v5 region study)
+  $PY -m tailor.youtube voxblink2 --workers 2 --english 0 --max-new 1500 --max-per-speaker 2; rc=$?
   $PY -m tailor.youtube voxblink2 --finalize
   # embed everything fetched so far with every pass (parts skip finished clips); never next to fine-tuning or eval extraction
   while pgrep -f "tv2\.(ft_|evallists)" > /dev/null; do sleep 120; done  # 2026-10-09: head runs (2-3 GB GPU) may share the GPU
-  for w in voice vattr face fattr fgen fgen2 vgen; do
+  for w in voice vattr face fattr fgen fgen2 vgen vgen3; do  # vgen3 (2026-10-12): VoxBlink2 WeSpeaker encoders
     $PY -m tailor.extract voxblink2 --pass $w --workers 6 >> tailor_data/logs/voxblink2_$w.out 2>&1
   done
-  for f in finalize finalize_fgen finalize_fgen2 finalize_vgen; do
+  for f in finalize finalize_fgen finalize_fgen2 finalize_vgen finalize_vgen3; do
     $PY -m tailor.extract voxblink2 --pass $f >> tailor_data/logs/voxblink2_$f.out 2>&1
   done
   echo "$(date '+%F %T') round end rc=$rc" >> $LOG

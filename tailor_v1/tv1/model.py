@@ -11,20 +11,29 @@ from torch import nn
 
 class Center(nn.Module):
     """Per encoder block: undo the 1/sqrt(k) scale, subtract the TRAINING mean, L2, rescale.
-    blocks: list of (start, end); means: list of tensors; columns after the last block pass through."""
+    blocks: list of (start, end); means: list of tensors; columns after the last block pass through.
+    nap_k > 0 (tailor_v5): per block, a fixed nuisance subspace p_i (d x nap_k, orthonormal, from TRAINING rows) is
+    projected out after centering (nuisance attribute projection); zero buffers = no-op until they are filled."""
 
-    def __init__(self, blocks: list[tuple[int, int]], means: list[torch.Tensor]):
+    def __init__(self, blocks: list[tuple[int, int]], means: list[torch.Tensor], nap_k: int = 0):
         super().__init__()
         self.blocks = blocks
         self.k = len(blocks)
+        self.nap_k = nap_k
         for i, m in enumerate(means):
             self.register_buffer(f"m{i}", m.float())
+            if nap_k:
+                self.register_buffer(f"p{i}", torch.zeros(m.numel(), nap_k))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         r = math.sqrt(self.k)
         parts = []
         for i, (a, b) in enumerate(self.blocks):
-            parts.append(F.normalize(x[:, a:b] * r - getattr(self, f"m{i}"), dim=-1) / r)
+            y = x[:, a:b] * r - getattr(self, f"m{i}")
+            if self.nap_k:
+                p = getattr(self, f"p{i}")
+                y = y - (y @ p) @ p.T
+            parts.append(F.normalize(y, dim=-1) / r)
         end = self.blocks[-1][1]
         if end < x.shape[1]:
             parts.append(x[:, end:])

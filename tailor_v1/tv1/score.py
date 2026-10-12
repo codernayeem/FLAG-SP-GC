@@ -3,6 +3,11 @@
 Options (cfg["score"]):
   asnorm: {k: 200}    adaptive S-norm against the training identity prototypes (classifier weights).
                       Uses no dev/eval inputs, so it is NOT Tier A.
+  asnorm: {k: 200, cohort: protos, ids: file}   (tailor_v5) cross-modal cohort: a face is normalised against the
+                      VOICE prototypes of training identities (mean tower embedding of up to 8 clips) and a voice
+                      against their FACE prototypes; `ids` restricts the cohort to a listed group (e.g. the target
+                      region). Training identities only (held-out CV ids excluded): not Tier A. `scale` (fixed
+                      constant) brings the z-scores back to the cosine range so the attribute cue weights keep their effect.
   gender_agree: {w: 0.03, tracks: [no_gender]}
                       adds w * P(same gender) from independent face (MiVOLO) and voice (audeering)
                       gender classifiers; per pair, no test statistics.
@@ -10,6 +15,8 @@ Options (cfg["score"]):
                       | ridge (tv1.attrs.fit_voice_age: voice embeddings -> face age, fitted on TRAINING rows)
                       adds w * -|face age - voice age| / 10 (MiVOLO face age, audeering voice age mapped to
                       the face scale by a linear fit on TRAINING identities); per pair, no test statistics.
+                      langs: [English] (2026-10-13, p022) applies the cue only on lists of those languages (list
+                      metadata, like the track; the cue hurts the Bangla lists); only Scorer.dev knows the list language.
   degender: [gender]  tracks on which the male-female direction (estimated on TRAINING rows only) is
                       projected out of both embeddings before the cosine. Track is list metadata.
 """
@@ -38,8 +45,11 @@ class Scorer:
         self.fbank, self.vbank = fbank, vbank
         self.cohort = None
         if "asnorm" in self.cfg:
-            with torch.no_grad():
-                self.cohort = F.normalize(model.cls.w, dim=-1).cpu().numpy()
+            if self.cfg["asnorm"].get("cohort", "cls") == "protos":
+                self.cohort = _protos(model, fbank, vbank, id_index, held, self.cfg["asnorm"].get("ids"))
+            else:
+                with torch.no_grad():
+                    self.cohort = F.normalize(model.cls.w, dim=-1).cpu().numpy()
         self.calib, self.age_model = None, None
         if "age_agree" in self.cfg:
             from tv1.attrs import age_calibration, fit_voice_age
@@ -52,19 +62,24 @@ class Scorer:
         if self.degender:
             self.dirs = {m: _gender_dir(m, model, bank, held) for m, bank in (("face", fbank), ("voice", vbank))}
 
-    def _stats(self, z: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    def _stats(self, z: np.ndarray, modality: str = "face") -> tuple[np.ndarray, np.ndarray]:
         k = self.cfg["asnorm"].get("k", 200)
-        s = z @ self.cohort.T
+        c = self.cohort
+        if c.ndim == 3:  # (face protos, voice protos): score each side against the OTHER modality's prototypes
+            c = c[1] if modality == "face" else c[0]
+        s = z @ c.T
         top = -np.sort(-s, axis=1)[:, :k]
         return top.mean(1), top.std(1) + 1e-6
 
-    def age(self, s, fsrc, fsha, vsrc, vsha, track) -> np.ndarray:
+    def age(self, s, fsrc, fsha, vsrc, vsha, track, lang=None) -> np.ndarray:
         aa = self.cfg.get("age_agree")
         if not aa:
             return s
         from tv1.attrs import age_agreement
 
         m = np.isin(track, aa.get("tracks", ["no_gender", "gender"]))
+        if lang is not None and "langs" in aa:
+            m &= np.isin(lang, aa["langs"])
         agr = age_agreement(fsrc, fsha, vsrc, vsha, self.calib, aa.get("voice", "age"), getattr(self, "age_model", None))
         return s + aa.get("w", 0.06) * agr * m
 
@@ -84,9 +99,9 @@ class Scorer:
             v[m] = _remove(v[m], self.dirs["voice"])
         s = (f * v).sum(1)
         if self.cohort is not None:
-            mf, sf = self._stats(f)
-            mv, sv = self._stats(v)
-            s = 0.5 * ((s - mf) / sf + (s - mv) / sv)
+            mf, sf = self._stats(f, "face")
+            mv, sv = self._stats(v, "voice")
+            s = 0.5 * ((s - mf) / sf + (s - mv) / sv) * self.cfg["asnorm"].get("scale", 1.0)  # scale: keep cue weights
         return s
 
     def cv(self, f: np.ndarray, v: np.ndarray, trials) -> np.ndarray:
@@ -118,8 +133,28 @@ class Scorer:
             pv = p_male("voice", np.array([source] * n), pairs.voice_sha1.to_numpy())
             s = self.agree(s, pf, pv, pairs.track.to_numpy())
         ch = np.array([source] * len(pairs))
-        s = self.age(s, ch, pairs.face_sha1.to_numpy(), ch, pairs.voice_sha1.to_numpy(), pairs.track.to_numpy())
+        s = self.age(s, ch, pairs.face_sha1.to_numpy(), ch, pairs.voice_sha1.to_numpy(), pairs.track.to_numpy(),
+                     pairs.lang.to_numpy() if "lang" in pairs else None)
         return pd.Series(s, index=pairs.index)
+
+
+def _protos(model, fbank, vbank, id_index, held, ids_file: str | None = None, per: int = 8) -> np.ndarray:
+    """(2, n, d): L2 mean tower embedding of up to `per` non-augmented clips per training identity, face and voice."""
+    from tv1 import data as D
+    from tv1.train import project
+
+    ids = pd.Index(id_index).difference(pd.Index(sorted(held)))
+    if ids_file:
+        ids = ids.intersection(pd.Index((D.REPO / ids_file).read_text().split()))
+    out = []
+    for tower, bank in ((model.face, fbank), (model.voice, vbank)):
+        r = bank.rows.reset_index(drop=True)
+        d = pd.DataFrame({"i": r.identity.to_numpy(), "row": np.arange(len(r))})[~r.aug.to_numpy() & r.identity.isin(ids).to_numpy()]
+        d = d.sample(frac=1.0, random_state=0).groupby("i").head(per).sort_values("row")
+        z = project(tower, bank.x[d.row.to_numpy()])
+        m = pd.DataFrame(z).groupby(d.i.to_numpy()).mean().reindex(ids).to_numpy()
+        out.append(m / np.linalg.norm(m, axis=1, keepdims=True))
+    return np.stack(out).astype(np.float32)
 
 
 def _remove(z: np.ndarray, d: np.ndarray) -> np.ndarray:
