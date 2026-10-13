@@ -1,0 +1,10 @@
+# Phase 4 option 1: audeering wav2vec2 age/gender hidden states as extra voice blocks (pass vgen).
+# Base = best single head p2r1_fn_r100_fc7_clip (CV 18.94, EST 25.10).
+base: tailor_v2/configs/r1m.yaml
+jobs: 1
+runs:
+  - {name: p4o1_a24, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_hidden]"]}
+  - {name: p4o1_a6, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud6_hidden]"]}
+  - {name: p4o1_a24l12, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l12]"]}
+  - {name: p4o1_age24, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "score.age_agree.voice=age24"]}
+  - {name: p4o1_a24_attr, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_hidden,aud24_age_gender]"]}

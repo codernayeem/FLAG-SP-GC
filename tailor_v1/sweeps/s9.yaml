@@ -1,0 +1,6 @@
+base: tailor_v1/configs/best_clip.yaml
+jobs: 1
+runs:
+  - {name: s9_fn_fc7_clip, set: ["face=[facenet,vggface_fc7,clip_vitl14]"]}
+  - {name: s9_fc7_clip, set: ["face=[vggface_fc7,clip_vitl14]"]}
+  - {name: s9_fnse_fc7_clip, set: ["face=[facenet,senet50_vggface2,vggface_fc7,clip_vitl14]"]}

@@ -1,0 +1,10 @@
+# Phase 2, recipes R2 (nayeem NG, t12) and R3 (nayeem G, t16) x face sets (attributes kept; no windows with fc7: GPU memory)
+base: tailor_v2/configs/nay_t12.yaml
+jobs: 1
+runs:
+  - {name: p2r2_fn_r100_clip, set: ["face=[facenet,arcface_r100,clip_vitl14,mivolo_v2]"]}
+  - {name: p2r2_fn_farl_cliph, set: ["face=[facenet,farl_b16,clip_vith14,mivolo_v2]"]}
+  - {name: p2r2_fn_fc7_clip, set: ["face=[facenet,vggface_fc7,clip_vitl14,mivolo_v2]", "train.win_p=0.0"]}
+  - {name: p2r3_fn_r100, set: ["model.w_wg=0.3", "train.hard_batches=0.6", "train.steps=1465", "train.win_p=0.0", "train.shares={flag: 0.3, mavv1: 0.1, mavv3: 0.1, vox2dev: 0.5}"]}
+  - {name: p2r3_fn_r100_clip, set: ["face=[facenet,arcface_r100,clip_vitl14,mivolo_v2]", "model.w_wg=0.3", "train.hard_batches=0.6", "train.steps=1465", "train.win_p=0.0", "train.shares={flag: 0.3, mavv1: 0.1, mavv3: 0.1, vox2dev: 0.5}"]}
+  - {name: p2r3_fn_fc7_clip, set: ["face=[facenet,vggface_fc7,clip_vitl14,mivolo_v2]", "model.w_wg=0.3", "train.hard_batches=0.6", "train.steps=1465", "train.win_p=0.0", "train.shares={flag: 0.3, mavv1: 0.1, mavv3: 0.1, vox2dev: 0.5}"]}

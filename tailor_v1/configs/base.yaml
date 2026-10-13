@@ -1,0 +1,8 @@
+name: base
+seed: 0
+split_seed: 0
+face: [arcface_r100]
+voice: [wespeaker_r293]
+model: {dim: 256, p_in: 0.5, hidden: 0, margin: 0.2, scale: 30.0, w_cls: 1.0, w_nce: 1.0, tau: 0.07}
+train: {batch: 512, steps: 4000, lr: 0.001, wd: 0.0001, warmup: 200, aug: true, domains: {flag: 1.0, mav: 1.0, vox: 1.0, other: 1.0}}
+score: {}

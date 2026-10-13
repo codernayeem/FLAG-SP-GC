@@ -1,0 +1,11 @@
+base: tailor_v1/configs/nce.yaml
+jobs: 2
+runs:
+  - {name: s4_base}
+  - {name: s4_attr, set: ["face=[facenet,senet50_vggface2,mivolo_v2,insightface_genderage]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,audeering_age_gender]"]}
+  - {name: s4_attr_mivolo_aud, set: ["face=[facenet,senet50_vggface2,mivolo_v2]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,audeering_age_gender]"]}
+  - {name: s4_seed1, set: ["seed=1"]}
+  - {name: s4_seed2, set: ["seed=2"]}
+  - {name: s4_seed3, set: ["seed=3"]}
+  - {name: s4_fn3, set: ["face=[facenet,senet50_vggface2,arcface_r100]"]}
+  - {name: s4_wavlm, set: ["voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,wavlm_sv,ecapa_org]"]}

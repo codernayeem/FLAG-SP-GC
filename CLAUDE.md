@@ -35,18 +35,27 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 
 ## Rules and ethics (hard constraints)
 - Pretrained face/voice encoders are allowed. Every encoder, checkpoint and external dataset MUST be recorded in `docs/declarations.md` the moment it is first used.
+- ORGANISER FAQ EMAIL (relayed by the user 2026-10-05; supersedes the earlier oral answer on Bengali data):
+  - Test data: no training, adaptation, fine-tuning or ANY supervised/unsupervised processing of test inputs: no clustering,
+    test-time adaptation, score normalisation, score calibration, cohort construction, pseudo-labelling, or any parameter,
+    statistic, representation or decision rule derived from the test set. => Tier A is FORBIDDEN. Every dev/eval pair is
+    scored independently from fixed models and training-only statistics.
+  - Bengali speech must not be used to train, fine-tune or adapt an audio encoder. Audio encoders pretrained on VoxCeleb1/2 or
+    VoxBlink2 are fine. We treat our voice projection head as audio-side training, so Bengali-LID clips stay dropped.
+  - Any face encoder is allowed. Every external dataset, pretrained model and resource must be documented in the system description.
+  - Submissions already made with a forbidden setting must be removed from CodaBench (Tier A ones: p005, p006, p009 and later fusions of them).
 - `ALLOW_BENGALI_PRETRAINED = False` (config). Do not use any model whose training data includes Bengali speech (MMS, XLS-R, w2v-BERT 2.0, Whisper encoders, Common Voice Bengali, etc.) until the organisers explicitly allow it.
 - No manual labelling or manual inspection-driven decisions on dev/eval samples. Everything touching dev/eval inputs must be fully automatic and identical for every pair.
 - Never link dataset subjects to external identity sources. Do not run celebrity recognition, reverse image search, name lookup, or anything that maps a face/voice to a real-world identity.
 - Do not redistribute raw data or features publicly. Kaggle datasets holding them stay PRIVATE.
-- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled cohorts, within-modality neighbour smoothing): **True since 2026-09-26 by USER DECISION** (the teammate's V3 submission, 31.06 dev, already uses same-modality kNN smoothing). Always keep a no-Tier-A backup system for the eval phase (eval plan E3) in case the organisers object. Code must support both settings.
+- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled test cohorts, within-modality neighbour smoothing): **FORBIDDEN since 2026-10-05 (organiser FAQ email)**. `flag.config.TRANSDUCTIVE_TIER_A = False`. AS-norm against TRAINING cohorts (e.g. classifier prototypes) is fine.
 - `TRANSDUCTIVE_TIER_B` (anything that uses the pair-list co-occurrence structure, e.g. cluster-to-cluster assignment from which faces and voices appear together in trials): FORBIDDEN. Do not implement it. If you notice a change that would make scores depend on which other pairs are in the list beyond Tier A, stop and flag it.
 - Never use dev CodaBench feedback to tune more than a handful of high-level switches. Hyperparameters are chosen on local CV.
-- `ALLOW_EXTERNAL_DATA = True` since 2026-09-26 by USER DECISION ("do whatever it takes", then "use it now"): MAV-Celeb v1 (English-Urdu) and v3 (English-German) from the organisers' own Drive, train splits only (their test labels are hidden). VoxCeleb2 (HF ProgramComputer/voxceleb, CC-BY-4.0) also allowed since 2026-09-26 by USER DECISION ("go ahead more aggressively to beat 19.13"); Bengali-LID clips are dropped. Every external source goes into docs/declarations.md; keep one system trained without external data as a fallback.
+- `ALLOW_EXTERNAL_DATA = True` since 2026-09-26 by USER DECISION ("do whatever it takes", then "use it now"): MAV-Celeb v1 (English-Urdu) and v3 (English-German) from the organisers' own Drive, train splits only (their test labels are hidden). VoxCeleb2 (HF ProgramComputer/voxceleb, CC-BY-4.0) also allowed since 2026-09-26 by USER DECISION ("go ahead more aggressively to beat 19.13"); Bengali-LID clips are dropped. Every external source goes into docs/declarations.md. 2026-10-05: the organisers allowed the external data (relayed by the user), so no no-external-data fallback is needed.
 - The evaluation plan PDF (5 pages, read in full on 2026-09-26) does NOT answer any of the three email questions (Bengali-pretrained encoders, label-free use of test inputs, external data). Its only system rule is "A pretrained encoder for faces or voices is allowed", plus the mandatory 2-page description and working code link. The email is still needed.
 
 ## Engineering invariants
-- Python package `flag/` lives in `skt/flag/` (team layout: `skt/` = Shakhoyat, `nayeem*/` = Nayeem; pyproject `where = ["skt"]`), configs in `configs/*.yaml`, experiments are `python -m flag.run <config>`.
+- Python packages: `flag/` in `src/flag/` (library: data, metrics, models, scoring, submit) and `tailor/` in `tailor_v0/tailor/` (embedding extraction); pyproject `where = ["src", "tailor_v0"]`, configs in `configs/*.yaml`, experiments are `python -m flag.run <config>`.
 - Features are cached as float16 `.npy` + a parquet index, one row per unique file content (sha1, representative path, emb_row), one folder per encoder: `features/<encoder_name>/{index.parquet,emb.npy,meta.json}` (voice encoders also `windows.npy` + `windows.parquet`). meta.json records checkpoint id, preprocessing, date, code git sha. Look up by sha1 (`flag.features.cache.lookup`, `flag.models.bank.block`).
 - Every experiment writes `runs/<timestamp>_<confighash>/` with config, git sha, local CV table (4 EERs + overall + bootstrap 95% CI), and dev predictions.
 - Seeds fixed; deterministic where possible.
@@ -61,8 +70,91 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Project state (updated 2026-09-26; keep this section current, details in docs/log/)
-- Dev estimator `flag.estimator`:
+## Current focus (2026-10-13): tailor_v5 CLOSED (`tailor_v5/PLAN.md`, `NOTES.md` closing summary); next version not started
+- tailor_v5 so far (all in `tailor_v5/NOTES.md`): A data attribution (leave-one-group-out, savb scaling, region test:
+  region matters within VoxCeleb2, not within VoxBlink2; dropping MAV v3 helps); B1 voice language-shift NAP and B2
+  cross-modal cohort AS-norm negative; B5 VoxBlink2 WeSpeaker encoder (vb2_samr100ft) -> p021; B4 attribute analysis
+  (gender+age alone EST 34.55 < FOP baseline; the system's EER on attribute-matched negatives is ~31 vs ~14; the age cue
+  helps English and hurts Bangla) -> p022. Sweeps run detached via `tailor_v5/queue.sh`; logs `tailor_v5/runs/*.out`.
+  The VoxBlink2 fetch (`tailor_v0/youtube_supervisor.sh`) runs again since 2026-10-13 22:23 (USER: resume; it had
+  stopped with a WSL restart). It embeds on the GPU after every round: do not start GPU sweeps next to that phase.
+- tailor_v5 D (2026-10-13, USER REQUEST: 10-20 fusion/loss techniques on the best recipe; NOTES D, `analysis/d_study.md`):
+  27 variants, pre-registered selection; only the SigLIP sigmoid loss wins on CV and estimator; fusion architectures do
+  not help -> p023. LESSON: run head sweeps with ONE GPU worker (two side by side are 5-20x slower each under WSL).
+  The PC is shared now: run GPU work only when the user says start.
+- **Best real CodaBench: p023 = 17.14** (ng_en 13.69, ng_bn 14.08, g_en 19.14, g_bn 21.66; = p022 recipe with the SigLIP
+  loss; system `p023_fam6_d1_siglip_full`, `subs/tailor_v5_fam6_d1_siglip_full.zip`, estimator 20.38, holdout CV 15.64).
+  p022 = 17.42 (ng_en 13.69, ng_bn 13.94, g_en 19.96, g_bn 22.07; = p021 with the age cue
+  only on English lists, `score_override` in system.json; estimator 20.65). p021 = 17.69 (ng_en 13.69, ng_bn 14.22, g_en 19.96, g_bn 22.89; tailor_v5
+  `fam6_add100ft_full`: no MAV v3 + vb2_samr100ft voice encoder; estimator 21.21; a tie with p020). p020 = 17.83 (ng_en 14.09, ng_bn 14.51, g_en 19.96, g_bn 22.75; tailor_v4, 6,190 South Asian
+  VoxBlink2 speakers; a tie with p019). p019 = 17.90 (ng_en 14.09, ng_bn 15.22, g_en 19.14, g_bn 23.16; system `p019_fam6_s1sp50_full`,
+  `subs/tailor_v3_fam6_s1sp50_full.zip`, estimator 21.39, holdout CV 16.69). p017 = 18.63 (estimator 22.24),
+  p016 = 19.90 (estimator 23.23); p018 (estimator 21.71) not on CodaBench. Estimator vs CodaBench now -3.2 to -3.6.
+- Lever: South Asian training identities (region test: CV -1.2 vs random ids of the same count), as their own batch
+  groups: `sa` = 455 VoxCeleb2 dev ids, `savb` = South Asian VoxBlink2 speakers (a merged group dilutes the VoxCeleb2
+  ids and is worse), two-phase sampling (last 15% of steps region-heavy). The VoxBlink2 fetch takes South Asian
+  language folders first (`--first-langs`), Bengali excluded.
+- tailor_v4 (USER DECISION 2026-10-09): retrain only once the fetch has a very good amount of South Asian VoxBlink2
+  speakers (proposed trigger 4,000+ embedded; status `python tailor_v4/snapshot.py`). Until then no retrains on new rows.
+- Encoder fine-tuning is closed (CLIP-L, r34, FaceNet: no held-out gain). Head settings, cue weights and new encoder
+  heads are saturated (tailor_v3 night 1). Eval path verified: `tv2/evallists.py` (dev dry run reproduces p016), see
+  `tailor_v2/SYSTEMS.md` (how every system was made, exact rescore, scoring of NEW test data; USER REQUEST 2026-10-08:
+  reproducibility, never lose the models).
+- RULE: every system that goes to CodaBench is frozen with `python -m tv2.system freeze` (+ `verify`) and documented in
+  `tailor_v2/SYSTEMS.md`. USER DECISION 2026-10-11: the E: password-zip ARCHIVE is only for a huge result, i.e. a
+  CodaBench gain of at least 1-2 points over the best, confirmed by the user (p020 17.83 was archived anyway on 2026-10-12 because the user asked to keep it). Run dirs (`tailor_v2/runs`) are git-ignored. Copies (USER DECISION 2026-10-09: others can
+  reach E:): the plain system stays LOCAL only (`tailor_data/systems/<name>/`, read-only); E: gets only an AES-256
+  password zip `E:\FLAG27_archive\systems\<name>.zip` (Windows 7-Zip: `7z a -tzip -mem=AES256 -p<password>`; test
+  it, compare sha256 after the copy). The password is the user's; never write it into any file, doc or memory.
+- Training rows grow with the VoxBlink2 fetch: scoring statistics are frozen per system; retraining a past system uses
+  `rows_snapshot` (tv2.run). Estimator vs CodaBench is now -3.3 to -3.8 (p014-p016), ranking correct.
+- `tailor_v1/` CLOSED (`tailor_v1/README.md`). Best real CodaBench: p013 = 23.16 (ng_en 20.04, ng_bn 17.92, g_en 26.07,
+  g_bn 28.61; `subs/tailor_v1_e3_clip_fc7.zip`, committed by USER DECISION).
+- `nayeem_v1/` (USER DECISION 2026-10-07): teammate's sub20 push imported from `nayeem_sub20_transfer_2026-10-08.zip` as an
+  experiment direction (best CodaBench s08 = 22.47, 116 MLP heads, Kaggle-trained, dev scores only, no weights). Study:
+  `tailor_v2/STUDY_nayeem_v1.md`. Never run its `final.py`, `run.py --eval`, `tailor/evalpull.py` or `lib.score_gt`
+  (they read the estimator's label file). No Kaggle: train locally.
+- Candidate `subs/fuse_nayeem_s08_tailor_p013_w05.zip` (estimator 24.75) is dev-only (s08 cannot score eval lists).
+
+## Embeddings (done 2026-10-05)
+- ALL embeddings are extracted (`tailor_data/features/`, 16 sources, 6 face + 5 voice encoders + attributes). Recipes,
+  columns and loading code: `tailor_v0/README.md`; a transferable bundle `flag27_embeddings_tailor_v0.zip` has its own README.
+- Raw media (`tailor_data/raw/`, 306 GB) and the code in `tailor_v0/` are KEPT on purpose, to re-download, re-extract or
+  re-embed any part found faulty. Never delete them.
+- 2026-10-07 (USER DECISION, C: was full and crashed WSL twice): raw media moved to `E:\FLAG27_archive\raw` (= /mnt/e/...;
+  verified by file lists, sizes and SHA-1 samples). `tailor_data/raw/{vox1,nym_aug,youtube,mavceleb}` are symlinks to it;
+  `challenge` stays local. 2026-10-08 (USER DECISION): the local `tailor_data/raw/vox2` copy (257 GB, 8 zips + meta,
+  same sizes as on E:, re-downloadable from HF ProgramComputer/voxceleb) was deleted; `raw/vox2` is now a symlink to E: too. The E: folder is protected:
+  files read-only, Windows ACL denies delete/rename for Everyone (undo only with user approval:
+  `icacls E:\FLAG27_archive /remove:d *S-1-1-0`). Its README says only "Research data. Do not delete". WSL disk compacted
+  2026-10-07 (vhdx 544 -> 422 GB, C: 4 -> 129 GB free): run `sudo fstrim -av` + diskpart `compact vdisk` again if C: fills.
+  2026-10-08: the archive is read-only, so the growing VoxBlink2 fetch moved to a local copy: `tailor_data/raw/youtube` ->
+  `youtube_local/` (voxblink2 copied from E: and verified by full diff; `_meta`, `_old`, `vox1test` are symlinks to E:).
+  The E: copy of voxblink2 is the 2026-10-08 snapshot and stays untouched.
+- Raw data, embeddings and archives never go into git (`.gitignore` covers `/tailor_data/` and data extensions anywhere).
+- Work on branch `tailor/embeddings-v0`, not `main`.
+- Wespeaker dev embeddings checked 2026-10-05 (nym's no_gender dev wespeaker had been faulty): ours are clean (no NaN/zero/duplicates,
+  emb == mean of windows, agreement with ecapa_sb/ecapa_org consistent across all four dev lists).
+- `ground_truth_estimator/` (teammate's tool, untracked, USER DECISION 2026-10-05): a black-box scorer that returns the 4 EERs + overall
+  for a submission zip (about 9% on the CodaBench 9.07 purified submission; deviation roughly -1.5 to +2 points vs CodaBench).
+  Allowed use: ONLY `python ground_truth_estimator/evaluate_submission.py <zip|dir>` to read the printed EER table.
+  Rules:
+  - Never open, print, grep, load, summarise or copy from `ground_truth_labels.csv/json` or the code's label tables, and never use
+    the `celebrity_name`/`face_id` columns for anything. Do not train, calibrate, pseudo-label or select pairs with them.
+  - USER DECISION 2026-10-05 (supersedes "hyperparameters on local CV only" and "a handful of switches"): use the estimator as
+    much as useful, on every candidate. Always report local CV AND estimator side by side; the user weighs the estimator more
+    (CV can miss domain shift). Deviation is -1.5 to +2 vs CodaBench, so gaps under ~2 points are ties. Data point 2026-10-07:
+    p013 estimator 25.75 vs CodaBench 23.16 (-2.6; per cell ng_en -4.8, ng_bn -1.9, g_en -3.5, g_bn -0.3): on our systems
+    the estimator is pessimistic, most on English lists. Use it for ranking, not as a CodaBench prediction. Prefer configs that
+    win on both (dev and eval identities differ, so pure dev selection can overfit). Always pass `--polarity distance`.
+  - Log each estimator number in `docs/RESULTS.md` marked "estimator, not CodaBench"; never call it a leaderboard number.
+  - It is committed to this private working repo (user decision 2026-10-05; this repo is NOT the one submitted to the organisers). Before any
+    public or organiser-facing repo is made, leave `ground_truth_estimator/` out of it, and never mention it in the paper or code release.
+  - Open risk, flagged to the user: the labels were built from real-world identities of dev subjects. If the organisers object, stop
+    using it and fall back to local CV + CodaBench.
+
+## Project state (snapshot of 2026-09-26, Kaggle era; the 'Current focus' above is newer; details in docs/log/)
+- (REMOVED 2026-10-05, `flag.estimator` and the `skt_v*`/`nayeem_*` zips it read are gone) old pseudo-label dev estimator:
   - Pseudo-labels come from p006: the top 50% of pairs in each list.
   - The proxy is mapped to real dev EER per cell. Leave-one-out error is 1-4 points; Spearman 0.80.
   - It cannot rank anything above p006 (p006 is its floor). Use it only for choosing what to submit and for sanity checks, never for hyperparameters.
@@ -126,7 +218,7 @@ Lessons:
 - Outputs of an ERRORED kernel are not attached as kernel sources; resume from a dataset instead (`flag.kaggle.sync resume`, `push --resume-from dataset:<name>`). Still open: the dataset resume reported `resumed: 0` (parts not found); investigate before relying on it.
 
 ### Decisions made along the way
-- package folder `skt/flag/` (was `src/flag/`, renamed 2026-09-26 to match the team layout); `python -m flag.tasks <target>` mirrors every Makefile target (no make on this Windows box).
+- package folder `src/flag/` (2026-10-05: old `skt/`, `nayeem*/`, `nym*/`, `skt_v*/`, `dev_estimated_ground_truth*`, `archive/`, `scratch/` removed; they stay in git history); `python -m flag.tasks <target>` mirrors every Makefile target (no make on this Windows box).
 - Duplicate check on provided voice features uses cosine >= 0.99, not exact equality (jitter above).
 - Local trial lists: positives are the original same-segment (face, voice) rows; voices pooled to a 0.82 unique ratio; positive rate 0.5 (true dev rate unknown).
 - Fusion CLI default normalises with fixed statistics from local CV; per-list z-score/rank are Tier A and refuse while the switch is off.
@@ -138,9 +230,10 @@ Lessons:
 3. Before the repo goes public (27 Nov): `dataset/meta_file_train_set.csv` and `dataset/drive_link.txt` (teammate commit b904e12) are in git history; publish from a fresh repo or rewrite history. `docs/gpu_budget.csv` and `docs/kaggle_jobs.csv` contain the Kaggle username. `python -m flag.release_check` lists all findings.
 4. Licences marked "verify before release" in docs/declarations.md (insightface models, AdaFace, WavLM); ICASSP author kit URL unverified.
 
-### Next steps
-1. Features are done: faces (arcface_r50/r100, adaface_ir101, face_attr, face_quality), voices (wespeaker_r293/r34, ecapa_sb, ecapa_sb_pool, wavlm_sv), shift caches, voice_attr(+__shift) from wespeaker_r293; all published as private `flag27-feat-*` datasets.
-2. Pull batch 4 (b4std, b4gen) and batch 5 (scored composite heads), re-compose the best std/gen pair with `flag.compose`.
-3. After SCORE_SIGN is set: first real submission = the best composite's dev_scores; log every upload in the ledger and in RESULTS.md.
-4. External data (P05) stays future work unless the user asks.
-5. Before 10 Nov: add a model backend to `flag.eval_phase`, freeze, dry run.
+### Next steps (rewritten 2026-10-05)
+1. Train heads on the tailor embeddings (`tailor_data/features/`, see `tailor_v0/README.md`): re-test which face/voice encoder pairs work
+   (the Kaggle-era lessons above used vggface_fc7 + wespeaker_r293 on 70 ids; external identities from MAV-Celeb/VoxCeleb2 are now available).
+   Features per source are read by sha1 (`flag.features.cache`); training runs on CPU or the local RTX 4070.
+2. Score with `ground_truth_estimator/evaluate_submission.py` (rules in "Current focus"); real CodaBench uploads stay the human's job.
+3. Before 10 Nov: add a model backend to `flag.eval_phase`, freeze, dry run. No Tier A anywhere (forbidden).
+4. Old Kaggle-era material kept for reference only: `configs/p2*`, `docs/RESULTS.md`, `docs/log`, `ledger.csv` (real CodaBench results).

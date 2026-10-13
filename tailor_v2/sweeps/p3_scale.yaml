@@ -1,0 +1,11 @@
+# Phase 3 (late): identity scaling curve. Fraction of external identities kept (FLAG always all; group shares fixed),
+# on the best single head p2r1_fn_r100_fc7_clip (= the 1.0 point, CV 18.94, EST 25.10). Rising at 1.0 = more identities
+# (more VoxBlink2) should pay.
+base: tailor_v2/configs/r1m.yaml
+jobs: 1
+runs:
+  - {name: p3s_ext012, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "train.id_frac={external: 0.125}"]}
+  - {name: p3s_ext025, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "train.id_frac={external: 0.25}"]}
+  - {name: p3s_ext050, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "train.id_frac={external: 0.5}"]}
+  - {name: p3s_vb2_000, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "train.id_frac={voxblink2: 0.0}"]}
+  - {name: p3s_vb2_050, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]", "train.id_frac={voxblink2: 0.5}"]}

@@ -1,0 +1,10 @@
+# Parity (a): tailor_v1 final_single through the tv2 trainer (tv1: estimator 26.16 single seed, CV 20.23)
+name: v1_final
+seed: 0
+seeds: 3
+split_seed: 0
+face: [facenet, vggface_fc7, clip_vitl14]
+voice: [wespeaker_r293, ecapa_sb, wespeaker_r34]
+model: {dim: 256, p_in: 0.7, hidden: 0, tau: 0.05, center: true}
+train: {batch: 512, steps: 4000, lr: 0.001, wd: 0.0001, warmup: 200, aug: true}
+score: {degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}

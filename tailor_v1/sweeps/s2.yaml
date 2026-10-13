@@ -1,0 +1,15 @@
+base: tailor_v1/configs/base.yaml
+jobs: 3
+runs:
+  - {name: s2_fn_w293, set: ["face=[facenet]"]}
+  - {name: s2_fnse_w293, set: ["face=[facenet,senet50_vggface2]"]}
+  - {name: s2_fn_w293ec, set: ["face=[facenet]", "voice=[wespeaker_r293,ecapa_sb]"]}
+  - {name: s2_fnse_w293ecr34, set: ["face=[facenet,senet50_vggface2]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34]"]}
+  - {name: s2_fn_p08, set: ["face=[facenet]", "model.p_in=0.8"]}
+  - {name: s2_fn_p09_d192, set: ["face=[facenet]", "model.p_in=0.9", "model.dim=192"]}
+  - {name: s2_fn_aamonly, set: ["face=[facenet]", "model.w_nce=0"]}
+  - {name: s2_fn_nceonly, set: ["face=[facenet]", "model.w_cls=0"]}
+  - {name: s2_fn_sg1, set: ["face=[facenet]", "model.w_nce_sg=1.0"]}
+  - {name: s2_fn_flag5, set: ["face=[facenet]", "train.domains={flag: 5, mav: 2, vox: 1, other: 1}"]}
+  - {name: s2_fn_2stage, set: ["face=[facenet]", "train.stages=[{steps: 4000}, {steps: 1500, lr: 0.0003, domains: {flag: 1, mav: 1, vox: 0, other: 0}}]"]}
+  - {name: s2_fn_mlp, set: ["face=[facenet]", "model.hidden=1024"]}

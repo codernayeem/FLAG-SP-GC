@@ -1,0 +1,11 @@
+base: tailor_v1/configs/recipe.yaml
+jobs: 2
+runs:
+  - {name: s5_rec_degender, set: ["score={gender_agree: {w: 0.03, tracks: [no_gender]}, degender: [gender]}"]}
+  - {name: s5_rec_linear, set: ["model.hidden=0", "model.p_in=0.7"]}
+  - {name: s5_rec_nocenter, set: ["model.center=false"]}
+  - {name: s5_rec_tau07, set: ["model.tau=0.07"]}
+  - {name: s5_rec_nce, set: ["model.w_supcon=0", "model.w_nce=1", "train.per_id=1"]}
+  - {name: s5_rec_noagree, set: ["score={}"]}
+  - {name: s5_lin_center, set: ["model.hidden=0", "model.p_in=0.7", "model.w_supcon=0", "model.w_nce=1", "train.per_id=1", "model.tau=0.07", "train.batch=512", "score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}}", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34]"]}
+  - {name: s5_lin_center_noagree, set: ["model.hidden=0", "model.p_in=0.7", "model.w_supcon=0", "model.w_nce=1", "train.per_id=1", "model.tau=0.07", "train.batch=512", "score={degender: [gender]}", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34]"]}

@@ -65,10 +65,40 @@ nayeem/kaggle_benchmark_dataset/
 
 
 # ---- Build artifacts ----
-skt/flag/_build_sha.txt
+src/flag/_build_sha.txt
 
 # ---- Scratch temporary staging and pull directories ----
 scratch/pulled_*/
 scratch/staging_*/
 /submission_*.zip
 test/*.zip
+
+# ---- tailor: raw media, features, local venv ----
+/tailor_data/
+/flag27_embeddings_*.zip
+
+# ---- never commit raw media or embeddings anywhere in the repo ----
+*.npz
+*.parquet
+*.wav
+*.flac
+*.mp3
+*.mp4
+*.jpg
+*.jpeg
+*.zip
+*.pkl
+*.safetensors
+*.ckpt
+
+
+# ---- tailor_v1 runs and caches ----
+/tailor_v1/cache/
+/tailor_v1/runs/
+/tailor_v2/runs/
+/tailor_v3/runs/
+/tailor_v4/runs/
+/tailor_v5/runs/
+
+# advisory lock files of shared result csvs (tv2.run.locked)
+*.csv.lock

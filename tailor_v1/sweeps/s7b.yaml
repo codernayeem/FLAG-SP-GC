@@ -1,0 +1,6 @@
+base: tailor_v1/configs/best.yaml
+jobs: 1
+runs:
+  - {name: s7_fc7, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}", "face=[vggface_fc7]"]}
+  - {name: s7_fn_fc7, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}", "face=[facenet,vggface_fc7]"]}
+  - {name: s7_fnse_fc7, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.06}}", "face=[facenet,senet50_vggface2,vggface_fc7]"]}

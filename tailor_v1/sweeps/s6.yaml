@@ -1,0 +1,7 @@
+base: tailor_v1/configs/best.yaml
+jobs: 1
+runs:
+  - {name: s6_win03, set: ["train.win_p=0.3"]}
+  - {name: s6_win06, set: ["train.win_p=0.6"]}
+  - {name: s6_win06_s8, set: ["train.win_p=0.6", "train.win_span=8"]}
+  - {name: s6_win06_8k, set: ["train.win_p=0.6", "train.steps=8000"]}

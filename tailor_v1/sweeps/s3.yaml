@@ -1,0 +1,15 @@
+base: tailor_v1/configs/nce.yaml
+jobs: 2
+runs:
+  - {name: s3_nce}
+  - {name: s3_nce_degender, set: ["score={degender: [gender]}"]}
+  - {name: s3_nce_b2048, set: ["train.batch=2048"]}
+  - {name: s3_nce_b4096_s8k, set: ["train.batch=4096", "train.steps=8000"]}
+  - {name: s3_nce_tau05, set: ["model.tau=0.05"]}
+  - {name: s3_nce_tau10, set: ["model.tau=0.1"]}
+  - {name: s3_nce_p03, set: ["model.p_in=0.3"]}
+  - {name: s3_nce_p07, set: ["model.p_in=0.7"]}
+  - {name: s3_nce_sg, set: ["model.w_nce_sg=1.0"]}
+  - {name: s3_sgonly, set: ["model.w_nce=0", "model.w_nce_sg=1.0"]}
+  - {name: s3_nce_mlp, set: ["model.hidden=2048"]}
+  - {name: s3_nce_d512, set: ["model.dim=512"]}

@@ -1,0 +1,32 @@
+# Night 1, stage 8: new encoder sets as single heads under the p018 recipe (holdout, seeds 0-2); ref = head_a l85 17.71 / 22.41
+base: tailor_v3/configs/head_a.yaml
+jobs: 1
+runs:
+- name: n8_siglip
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - face=[facenet, arcface_r100, siglip2_so400m]
+- name: n8_cliph_r100
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - face=[facenet, arcface_r100, clip_vith14]
+- name: n8_adaface
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - face=[facenet, adaface_ir101, clip_vitl14]
+- name: n8_fc7_clip_lin
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - face=[facenet, vggface_fc7, clip_vitl14]
+- name: n8_clipl_cliph
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - face=[facenet, arcface_r100, clip_vitl14, clip_vith14]
+- name: n8_wavlm
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - voice=[wespeaker_r293, ecapa_sb, wespeaker_r34, aud24_l12, wavlm_sv]
+- name: n8_ecapaorg
+  set:
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.5}}'
+  - voice=[wespeaker_r293, ecapa_org, wespeaker_r34, aud24_l12]

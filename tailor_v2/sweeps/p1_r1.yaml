@@ -1,0 +1,10 @@
+# Phase 1, recipe R1 (tailor_v1 linear InfoNCE): data fixes. Base = v1_final (identity-uniform, aug on, MAV v2 + VoxCeleb1 test in)
+base: tailor_v2/configs/v1_final.yaml
+jobs: 1
+runs:
+  - {name: p1r1_noaug, set: ["train.aug=false"]}
+  - {name: p1r1_nomav2, set: ["train.exclude=[mavv2]"]}
+  - {name: p1r1_clean, set: ["train.aug=false", "train.exclude=[mavv2]"]}
+  - {name: p1r1_mix, set: ["train.aug=false", "train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.5, vox2test: 0.1, voxblink2: 0.1}"]}
+  - {name: p1r1_mix_rows, set: ["train.aug=false", "train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.5, vox2test: 0.1, voxblink2: 0.1}", "train.within=rows"]}
+  - {name: p1r1_clean_s1500, set: ["train.aug=false", "train.exclude=[mavv2]", "train.steps=1500"]}

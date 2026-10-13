@@ -2,6 +2,15 @@
 
 Code for the FLAG 2027 challenge (ICASSP 2027 Grand Challenge). Rules and working conventions are in `CLAUDE.md`, background in `RESEARCH_BRIEF.md`, and pretrained models and data used are listed in `docs/declarations.md`.
 
+## Layout
+
+- `src/flag/`: library (data index, metrics, heads, scoring, fusion, submit, ledger).
+- `tailor_v0/tailor/`: embedding extraction for every encoder and source (see `tailor_v0/README.md`).
+- `ground_truth_estimator/`: local scorer for submission zips (see `CLAUDE.md` for the rules of use).
+- `ledger.csv`: log of CodaBench uploads; `competition resource/`: organiser code (FOP baseline, scorer).
+- `tailor_data/` (gitignored): raw media, features, reports. Never committed.
+- `configs/`, `tests/`, `docs/`, `paper/`.
+
 ## Setup
 
 ```bash

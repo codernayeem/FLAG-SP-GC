@@ -1,0 +1,11 @@
+# Phase 1, recipe R2 (nayeem t12): data choices around the parity config (MIX shares, no aug, no MAV v2)
+base: tailor_v2/configs/nay_t12.yaml
+jobs: 1
+runs:
+  - {name: p1r2_aug, set: ["train.aug=true"]}
+  - {name: p1r2_mav2, set: ["train.shares={flag: 0.2, mavv1: 0.05, mavv2: 0.05, mavv3: 0.05, vox2dev: 0.45, vox2test: 0.1, voxblink2: 0.1}"]}
+  - {name: p1r2_uniform, set: ["train.shares=null", "train.exclude=[mavv2, vox1test]"]}
+  - {name: p1r2_flag01, set: ["train.shares={flag: 0.1, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.6, vox2test: 0.1, voxblink2: 0.1}"]}
+  - {name: p1r2_flag03, set: ["train.shares={flag: 0.3, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.1, voxblink2: 0.1}"]}
+  - {name: p1r2_long, set: ["train.steps=2000"]}
+  - {name: p1r2_vb02, set: ["train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0.05, vox2dev: 0.4, vox2test: 0.1, voxblink2: 0.2}"]}

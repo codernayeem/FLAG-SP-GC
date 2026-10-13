@@ -1,0 +1,13 @@
+base: tailor_v1/configs/best_clip.yaml
+jobs: 2
+runs:
+  - {name: s8_p05, set: ["model.p_in=0.5"]}
+  - {name: s8_p08, set: ["model.p_in=0.8"]}
+  - {name: s8_d512, set: ["model.dim=512"]}
+  - {name: s8_tau05, set: ["model.tau=0.05"]}
+  - {name: s8_tau10, set: ["model.tau=0.1"]}
+  - {name: s8_8k, set: ["train.steps=8000"]}
+  - {name: s8_mlp, set: ["model.hidden=1024", "model.p_hidden=0.5"]}
+  - {name: s8_attr, set: ["face=[facenet,senet50_vggface2,clip_vitl14,mivolo_v2]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,audeering_age_gender]"]}
+  - {name: s8_age10, set: ["score={degender: [gender], gender_agree: {w: 0.03, tracks: [no_gender]}, age_agree: {w: 0.1}}"]}
+  - {name: s8_fncd, set: ["face=[facenet,clip_vitl14,dinov2_vitl14]"]}

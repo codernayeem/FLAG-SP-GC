@@ -1,0 +1,14 @@
+# Phase 2, recipe R1m (linear InfoNCE tau 0.05, Phase 1 data mix) x face sets, plus nayeem's options on R1m
+base: tailor_v2/configs/r1m.yaml
+jobs: 1
+runs:
+  - {name: p2r1_fn_r100, set: ["face=[facenet,arcface_r100]"]}
+  - {name: p2r1_fn_r100_clip, set: ["face=[facenet,arcface_r100,clip_vitl14]"]}
+  - {name: p2r1_fn_farl_cliph, set: ["face=[facenet,farl_b16,clip_vith14]"]}
+  - {name: p2r1_fn_se_clip, set: ["face=[facenet,senet50_vggface2,clip_vitl14]"]}
+  - {name: p2r1_fn_fc7, set: ["face=[facenet,vggface_fc7]"]}
+  - {name: p2r1_fn_r100_fc7_clip, set: ["face=[facenet,arcface_r100,vggface_fc7,clip_vitl14]"]}
+  - {name: p2r1_hb03, set: ["train.hard_batches=0.3", "train.hard_ids=64"]}
+  - {name: p2r1_wg03, set: ["model.w_wg=0.3"]}
+  - {name: p2r1_attr, set: ["face=[facenet,vggface_fc7,clip_vitl14,mivolo_v2]", "voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,audeering_age_gender]"]}
+  - {name: p2r1_mlp, set: ["model.hidden=1024", "model.p_hidden=0.6", "model.p_in=0.5"]}
