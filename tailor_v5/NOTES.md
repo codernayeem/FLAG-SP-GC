@@ -196,3 +196,126 @@ effect is real on CodaBench, smaller than the estimator said. Frozen `p022_fam6_
 `--score-override "{age_agree: {langs: [English]}}"` (new: `tv1.score` `age_agree.langs`, `tv2.system` score_override),
 verified against the uploaded zip (1e-6). The ridge-age zip (`subs/tailor_v5_p021_ridgeage.zip`, EST 20.97) was not
 uploaded.
+
+## C1. Attribute-matched negatives in training, 2026-10-13: NEGATIVE (`sweeps/c1_attr.yaml`, `c1_matched.py`)
+p022 recipe (no MAV v3 + vb2_samr100ft, age cue on English lists only), seeds 0-2, 2-head family. New trainer options
+(`tv2.train`): `attr_neg {w, band}` = extra SupCon term whose negatives are only same-gender identities within band
+years (identity age = mean MiVOLO face age of training rows); `attr_batches {p, band}` = fraction p of batches drawn
+from one anchor's gender + age band. cv_matched / cv_mismatched = CV EER on attribute-matched / mismatched negatives.
+| run | CV | EST | ng_en | ng_bn | g_en | g_bn | cv_matched | cv_mismatched |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| c1_ref | 16.32 | 20.65 | 19.25 | 17.78 | 23.22 | 22.34 | 33.07 | 13.68 |
+| c1_wg03 (gender-only term) | 16.30 | 20.59 | 19.25 | 17.78 | 23.01 | 22.34 | 33.11 | 13.65 |
+| c1_an03_b5 | 16.40 | 20.82 | 19.44 | 18.07 | 23.42 | 22.34 | 32.92 | 13.80 |
+| c1_an10_b5 | 16.45 | 20.95 | 19.84 | 18.21 | 23.42 | 22.34 | 32.72 | 13.79 |
+| c1_an03_b10 | 16.41 | 20.77 | 19.44 | 18.07 | 23.22 | 22.34 | 32.84 | 13.72 |
+| c1_ab25_b5 | 16.30 | 20.93 | 19.64 | 17.64 | 23.42 | 23.02 | 33.26 | 13.71 |
+| c1_ab50_b5 | 16.36 | 20.79 | 19.44 | 18.21 | 23.01 | 22.48 | 33.25 | 13.70 |
+| c1_ab25_an03 | 16.35 | 21.06 | 19.64 | 18.21 | 23.63 | 22.75 | 33.20 | 13.61 |
+Nothing moves: overall CV within 0.15, EST within 0.4 (all worse or tie), and the matched-negative EER stays at
+32.7-33.3 even with 1.0 x a loss made only of matched negatives. With frozen encoder features, extra pressure on
+same-gender, same-age negatives does not find more identity information. Reading for the paper: on these features the
+face-voice association beyond gender and age is weak (~33% EER on matched negatives, i.e. about two thirds correct)
+and is not limited by how the head is trained; it would need features that carry it (region/accent, as the South
+Asian data and the B1 NAP result suggest), not a different loss. Not used.
+
+## D. Fusion and loss study (USER REQUEST 2026-10-13; plan PLAN.md section D, rules `d_select.py`)
+Started 2026-10-13 17:16 (`sweeps/chain_d.sh`). Two probe workers side by side were 5-20x slower each on this GPU under
+WSL, so the chain uses one worker; the screen restarted 18:04 after the fix below. Results: `analysis/d_study.md`.
+
+### D0. Score-level fusion of the 4 p022 members (`d_scorefuse.py add100ft`, `analysis/d_scorefuse.md`): no gain
+| method | CV | EST | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|
+| mean (= p022, self-check passes) | 15.98 | 20.65 | 19.44 | 16.93 | 24.03 | 22.21 |
+| znorm (CV impostor statistics) | 16.01 | 20.67 | 19.25 | 17.07 | 24.03 | 22.34 |
+| cvw (per-track 0.1 grid on CV) | 15.83 | 20.76 | 19.25 | 17.35 | 24.24 | 22.21 |
+| lr (per-track logistic regression on CV) | 16.15 | 20.72 | 19.44 | 17.21 | 24.03 | 22.21 |
+Equal weights are as good as anything fitted on CV: the members are close in quality and their errors correlate.
+
+### Reproducibility fix (2026-10-13 18:00), and a free noise measurement
+The first D trainer drew the face and voice rows before running either tower, and split the SupCon loss into two
+halves, so with default settings it was not bit-identical to the trainer before D. The same random numbers went to
+different uses, which is equivalent to a different seed. Fixed: outside mixup the loop draws, embeds, draws, embeds
+as before, and with no main-loss option the loss is `masked_supcon` itself. Checked: weight checksums of the d_ref head
+equal the HEAD trainer after 1 and 300 steps (44014.067784123 both). The screen restarted with this code; the 3 rows
+from before the fix are kept as `dx_neworder_*` in results.csv. Same config, different random stream:
+dx_neworder_ref CV 16.43 / EST 20.79 vs c1_ref 16.32 / 20.65 (+0.11 / +0.14), consistent with the noise scales in the
+selection rule (0.15 CV, 0.35 EST). The restarted d_ref should reproduce c1_ref exactly.
+
+### D1. Screen (2026-10-13 18:04-20:39, seeds 0-2, probe family; full table `analysis/d_study.md`)
+Reference d_ref = c1_ref exactly (CV 16.32 / EST 20.65). Passed (z <= -1, dCV <= +0.10, dEST <= +0.30), best first:
+d_siglip 15.91 / 20.41 (z -3.42), d_ltau 15.80 / 20.78 (-3.10), d_tau04_dim128 16.02 / 20.68 (-1.91), d_rkdx 16.06 /
+20.68 (-1.65), d_rkds 16.08 / 20.67 (-1.54), d_hcl 16.20 / 20.57 (-1.03; 6th, outside the cap of 5 for confirmation).
+Ties (|z| < 1): d_ls, d_late_blk, d_late, d_bgate, d_ema (best g_bn 21.93), d_margin, d_steps8k, d_mlp (best ng_bn
+16.79, EST +0.35), d_gadv, d_unif. Worse: d_mixup, d_intra, d_hb03, d_batch1024, d_aug, d_proxy, d_bdrop25.
+Readings:
+- Every passer changes the contrastive objective or its temperature; no fusion architecture passes. Richer fusion
+  overfits the training domain: d_gated CV -0.30 but EST +2.35, d_attn +1.59 / +2.58, d_adapter -0.40 / +0.65.
+  Plain concatenation into one linear map is as good as anything here.
+- The relation-structure term helps equally with a cross-modal teacher (rkdx) and with the tower's own input (rkds):
+  the gain is from keeping the encoders' similarity structure, not from cross-modal transfer. Not a novelty claim.
+- d_xbm (cross-batch memory 4096 from 25% of steps) breaks training: loss 3.1 -> 6.4 when the memory starts, CV 21.10,
+  EST 28.28, all seeds and both heads. Likely drift of stale embeddings in a fast-moving linear head (lr 1e-3);
+  a bug is not ruled out (not investigated).
+
+### D2. Confirmation (seeds 10-14, reference dc_ref CV 16.59 / EST 20.77) and combinations
+| run | CV | EST | ng_en | ng_bn | g_en | g_bn | dCV | dEST | z | screen z |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| dc_d_siglip | 16.03 | 20.49 | 19.25 | 17.64 | 22.40 | 22.68 | -0.56 | -0.28 | -4.53 | -3.42 |
+| dc_d_rkds | 16.16 | 20.51 | 19.64 | 17.78 | 22.00 | 22.62 | -0.43 | -0.26 | -3.61 | -1.54 |
+| dc_d_ltau | 16.01 | 20.92 | 19.44 | 17.78 | 22.20 | 24.25 | -0.58 | +0.15 | -3.44 | -3.10 |
+| dc_d_rkdx | 16.16 | 20.77 | 19.44 | 18.21 | 22.40 | 23.02 | -0.43 | 0.00 | -2.87 | -1.65 |
+| dc_d_tau04_dim128 | 16.28 | 20.73 | 19.44 | 17.78 | 23.22 | 22.48 | -0.31 | -0.04 | -2.18 | -1.91 |
+| dk_siglip+rkds | 17.03 | 21.01 | 20.63 | 17.50 | 23.01 | 22.89 | +0.44 | +0.24 | | |
+| dk_siglip+rkds+tau04_dim128 (tau unused by siglip: = +dim128) | 18.04 | 21.37 | 20.83 | 17.35 | 24.13 | 23.16 | +1.45 | +0.60 | | |
+All five confirm. SigLIP is the only one better on both numbers in both seed sets; its gain sits on g_en (screen 22.00,
+confirm 22.40 vs 23.22 / 23.42). The learned temperature costs g_bn in both seed sets (23.98, 24.25 vs 22.34, 22.75).
+Gains do not add: siglip + rkds (w 0.5, tuned for SupCon whose loss is ~3; the siglip loss is ~7) is worse than either
+alone. Final pick by the rule: d_siglip -> family fam6_d1 (p022 recipe + model.loss=siglip), started 21:41.
+
+### D3. Final family fam6_d1 = p022 recipe + model.loss=siglip (2026-10-13 21:41-21:57)
+| family | CV (holdout) | EST (all ids) | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|
+| p022 (fam6_add100ft, age cue English only) | 15.98 | 20.65 | 19.44 | 16.93 | 24.03 | 22.21 |
+| fam6_d1 (+ siglip) | 15.64 | 20.38 | 19.44 | 16.50 | 23.22 | 22.34 |
+Every holdout member gains CV 0.39-0.51 (r100_clip 16.45 -> 15.94, r100_fc7_clip 16.57 -> 16.18, mlp 17.43 -> 16.99,
+farl_cliph 17.22 -> 16.81). The family gains less (-0.34 CV, -0.27 EST): the members' errors correlate more. Gains on
+ng_bn and g_en, g_bn +0.13. The mlp member is less stable under siglip (CV per seed 17.85 / 17.41 / 16.79).
+Score-level fusion of the d1 members (D0 method): mean 20.38, znorm 20.43, cvw 20.48, lr 20.52: equal mean again best.
+Frozen as p023_fam6_d1_siglip_full (verified, members within 5e-8), zip subs/tailor_v5_fam6_d1_siglip_full.zip.
+
+### D summary
+27 head variants on one recipe, pre-registered selection. Only changes to the contrastive objective help; the SigLIP
+sigmoid loss is the one change better on CV and on the estimator in two seed sets and in the 4-member family. Fusion
+architectures (gate, attention, per-encoder projections, adapters, block dropout) do not help: plain concatenation
+into one linear map is as good or better, and the input-dependent ones overfit the training domain (EST +2.3 to +2.6).
+Gains do not add (siglip + relation term is worse than either). Score-level fusion adds nothing over the equal mean.
+
+## CodaBench p023 (2026-10-13, relayed by the user): 17.14 (13.69 / 14.08 / 19.14 / 21.66), new best by 0.28
+| cell | p022 | p023 | CodaBench delta | estimator delta |
+|---|---:|---:|---:|---:|
+| ng_en | 13.69 | 13.69 | 0.00 | 0.00 |
+| ng_bn | 13.94 | 14.08 | +0.14 | -0.43 |
+| g_en | 19.96 | 19.14 | -0.82 | -0.81 |
+| g_bn | 22.07 | 21.66 | -0.41 | +0.13 |
+| overall | 17.42 | 17.14 | -0.28 | -0.27 |
+The overall gain matches the estimator (-0.28 vs -0.27) and the g_en gain matches exactly; the Bangla cells move by
+less than 0.5 in opposite directions to the estimator (within its per-cell noise). Estimator gap -3.24. Not archived
+(gain < 1-2 points).
+
+## tailor_v5 closed (2026-10-13)
+CodaBench path: p020 17.83 -> p021 17.69 (no MAV v3 + VoxBlink2-pretrained voice encoder) -> p022 17.42 (age cue on
+English lists only) -> p023 17.14 (SigLIP loss). Findings, in order of weight for the paper:
+1. Data attribution (A): region of the extra identities matters within VoxCeleb2 (South Asian ids, CV -1.2 vs random
+   ids of the same count), not within VoxBlink2; MAV-Celeb v3 hurts.
+2. Attributes (B4, C1): gender + age alone give EST 34.55 (below the FOP baseline). On attribute-matched negatives the
+   system's EER is ~31-33 vs ~14 on mismatched ones, and no training change (matched-negative losses or batches) moves
+   it: with frozen encoders the association beyond gender and age is weak and is not limited by the head's training.
+   The age cue helps English and hurts Bangla (confirmed on CodaBench, p022).
+3. Heads (D): of 27 fusion/loss/procedure variants under a pre-registered rule, only objective changes help; SigLIP is
+   the one change that holds on CV, the estimator, the family and CodaBench. Fusion architectures do not help and the
+   input-dependent ones overfit the training domain; score-level fusion of members adds nothing.
+4. Negative results kept: voice language-shift NAP (B1), cross-modal cohort AS-norm (B2), cross-batch memory (D,
+   training breaks; not investigated), gains of separate winners do not add.
+Open for a next version: more VoxBlink2 regions for the region-transfer matrix (fetch resumed 2026-10-13 22:23); eval
+lists arrive 11 Nov (score with p023: `tv2.evallists register eval <folder>`, extraction incl. vgen3).

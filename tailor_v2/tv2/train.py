@@ -19,10 +19,37 @@ cfg["train"] keys (defaults reproduce tailor_v1 identity-uniform sampling):
   hard_batches: 0.0           fraction of batches = anchor identity + its nearest same-gender identities
   hard_ids: 64                identities per hard batch (each repeated batch // hard_ids times)
   win_p: 0.0, win_span: 1     voice: replace the clip embedding by the mean of 1..win_span of its windows
+  attr_neg: {w: 0.3, band: 5} (tailor_v5 C1) extra loss term (weight w) whose negatives are only ATTRIBUTE-MATCHED
+                              identities: same gender and |identity age gap| <= band years (identity age = mean MiVOLO
+                              face age of its training rows). Forces identity cues beyond gender and age.
+  attr_batches: {p: 0.25, band: 5}  (tailor_v5 C1) fraction p of batches = one anchor identity (by the share weights)
+                              + distinct identities of the same gender within band years of its age
 cfg["model"] keys: tower (dim, p_in, hidden, p_hidden, center) as tv1, plus
   tau: 0.07                   one loss: multi-positive SupCon (= symmetric InfoNCE when batch identities are distinct,
                               i.e. replace false and no hard batches)
   w_wg: 0.0                   extra term of the same loss with cross-gender negatives masked (within-gender)
+tailor_v5 D (fusion and loss study; every option off by default, defaults reproduce the runs before it):
+  model: fusion: concat | late | gated | attn   how the encoder blocks are fused (tv1.model.FusionTower)
+         block_drop: p, block_gate: true        encoder-block dropout / learned block weights on the concat tower
+         adapter: h                             residual MLP after the linear projection (zero-initialised)
+         loss: supcon | siglip                  siglip = pairwise sigmoid loss with learned scale and bias
+         learn_tau: true                        learned temperature (init tau)
+         nce_margin: m                          additive margin on the positive cosine (AM-InfoNCE)
+         hcl_beta: b                            hard-negative reweighting of the contrastive negatives
+         label_smooth: e                        label smoothing of the contrastive targets
+         w_proxy: w                             + identity-proxy AAM loss on both towers (shared classifier, margin/scale)
+         w_intra: w                             + face-face and voice-voice SupCon between two rows of each identity
+         rkd: {w, mode: cross|self, t: 0.1}     + relation distillation: the batch similarity structure of one tower
+                                                follows the fixed input similarities of the OTHER modality (cross) or of
+                                                its own input (self)
+         w_unif: w                              + uniformity (Wang & Isola 2020) of each tower's embeddings
+         w_block: w                             (fusion towers) + the contrastive loss on every encoder block's projection
+         gadv: {w}                              + gender adversary on both embeddings through gradient reversal
+  train: xbm: {size: 4096, start: 0.25}         cross-batch memory: detached embeddings of the last steps as extra
+                                                negatives (and same-identity positives), from that fraction of steps on
+         mixup: {frac: 0.25, alpha: 0.4}        + mixed identities: face and voice inputs of two identities mixed with the
+                                                same weight form a new synthetic pair; its parents are not its negatives
+         ema: 0.999                             evaluate the exponential moving average of the weights
 """
 
 from __future__ import annotations
@@ -35,7 +62,7 @@ import pandas as pd
 import torch
 import torch.nn.functional as F
 
-from tv1.model import Model, cosine_schedule
+from tv1.model import FusionTower, GradReverse, Model, cosine_schedule
 from tv1.train import DEV, Sampler, cache_dim, make_center, to_gpu
 
 GROUP_OF = {"challenge": "flag", "nym_aug_faces": "flag", "nym_aug_voices": "flag", "train_shift": "flag"}
@@ -58,6 +85,77 @@ def masked_supcon(f, v, y, tau, keep=None):
         return -((logp.masked_fill(p == 0, 0) * p).sum(1) / p.sum(1)).mean()
 
     return 0.5 * (one(logits, posf) + one(logits.T, posf.T))
+
+
+def contrast(q, k, yq, yk, tau, keep=None, margin: float = 0.0, beta: float = 0.0, ls: float = 0.0):
+    """One direction of multi-positive SupCon: rows q against columns k, positives = same identity label.
+    keep: (Bq, Bk) bool, negatives outside it are dropped. margin: subtracted from positive cosines. beta: negative j
+    of row i weighted by exp(beta * logit_ij), normalised to mean 1 (Robinson et al. 2021). ls: label smoothing over
+    the kept columns. With the defaults it equals one half of masked_supcon."""
+    s = q @ k.T
+    pos = yq[:, None] == yk[None, :]
+    lg = (s - margin * pos) / tau
+    if keep is not None:
+        lg = lg.masked_fill(~(keep | pos), float("-inf"))
+    valid = torch.isfinite(lg)
+    if beta:
+        neg = valid & ~pos
+        w = (beta * lg.detach()).masked_fill(~neg, float("-inf"))
+        w = w - torch.logsumexp(w, 1, keepdim=True) + torch.log(neg.sum(1, keepdim=True).clamp(min=1).float())
+        lg = lg + torch.nan_to_num(w.masked_fill(~neg, 0.0))
+    logp = lg - torch.logsumexp(lg, 1, keepdim=True)
+    t = pos.float() / pos.sum(1, keepdim=True)
+    if ls:
+        t = (1 - ls) * t + ls * valid.float() / valid.sum(1, keepdim=True)
+    return -(logp.masked_fill(~valid, 0.0) * t).sum(1).mean()
+
+
+def siglip(f, v, y, log_t, b):
+    """Pairwise sigmoid loss (Zhai et al. 2023): every (face, voice) pair of the batch is a binary match decision."""
+    z = 2.0 * (y[:, None] == y[None, :]).float() - 1.0
+    return -F.logsigmoid(z * (f @ v.T * log_t.exp() + b)).sum(1).mean()
+
+
+def uniformity(z):
+    """log mean exp(-2 |zi - zj|^2) over distinct rows (L2 embeddings: |zi - zj|^2 = 2 - 2 cos)."""
+    n = len(z)
+    off = ~torch.eye(n, dtype=torch.bool, device=z.device)
+    return torch.logsumexp((4.0 * (z @ z.T) - 4.0)[off], 0) - math.log(n * (n - 1))
+
+
+def relation_kd(student, teacher, y, ts: float, tt: float):
+    """Cross-entropy between the row softmax of the teacher's and the student's similarity matrices over the batch
+    (self and same-identity columns removed); the teacher is fixed."""
+    same = y[:, None] == y[None, :]
+    lt = (teacher @ teacher.T / tt).masked_fill(same, float("-inf"))
+    lst = (student @ student.T / ts).masked_fill(same, float("-inf")).log_softmax(1)
+    return -(lt.softmax(1) * lst.masked_fill(same, 0.0)).sum(1).mean()
+
+
+def embed(tower, x):
+    """(L2 embedding, L2 per-block tokens or None)."""
+    if isinstance(tower, FusionTower):
+        z, t = tower.fuse(x)
+        return F.normalize(z, dim=-1), F.normalize(t, dim=-1)
+    return tower(x), None
+
+
+def mix_identities(xf, xv, y, n_ids: int, frac: float, alpha: float):
+    """Synthetic identities: pairs (a, b) of batch rows of different identities, face and voice inputs mixed with the
+    same weight. Returns the extended inputs and labels, and the keep mask that drops every pair that shares a parent
+    identity (a mixed sample is not a negative of its parents, nor of another mix of them)."""
+    m = max(1, int(len(y) * frac))
+    a = torch.randint(len(y), (m,), device=y.device)
+    b = torch.randint(len(y), (m,), device=y.device)
+    ok = y[a] != y[b]
+    a, b = a[ok], b[ok]
+    lam = torch.distributions.Beta(alpha, alpha).sample((len(a), 1)).to(xf.device)
+    xf2 = torch.cat([xf, lam * xf[a] + (1 - lam) * xf[b]])
+    xv2 = torch.cat([xv, lam * xv[a] + (1 - lam) * xv[b]])
+    y2 = torch.cat([y, n_ids + torch.arange(len(a), device=y.device)])
+    par = torch.cat([torch.stack([y, y], 1), torch.stack([y[a], y[b]], 1)])
+    share = (par[:, None, :, None] == par[None, :, None, :]).any(-1).any(-1)
+    return xf2, xv2, y2, ~share
 
 
 class WindowSampler(Sampler):
@@ -212,6 +310,15 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
     else:
         vs = Sampler(vr, vbank.x, id_index, vkeep)
     sex = torch.as_tensor((identity_gender().reindex(id_index) == "m").to_numpy(), device=DEV)
+    an, ab = tcfg.get("attr_neg") or {}, tcfg.get("attr_batches") or {}
+    if an.get("w") or ab.get("p"):
+        from tv1.attrs import attr
+
+        fa = fr[fkeep & ~fr.aug.to_numpy()]
+        age = pd.Series(attr("face", "age", fa.source.to_numpy(), fa.sha1.to_numpy()), index=fa.identity.to_numpy())
+        age = age.groupby(level=0).mean().reindex(id_index)
+        age_t = torch.as_tensor(age.fillna(age.median()).to_numpy(np.float32), device=DEV)
+        log(f"  identity ages: median {float(age.median()):.1f}, {int(age.isna().sum())} missing (median used)")
     centers = (None, None)
     if mcfg.get("center", True):
         nap = mcfg.get("nap") or {}
@@ -252,24 +359,126 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
     opt = torch.optim.AdamW(model.parameters(), lr=tcfg.get("lr", 1e-3), weight_decay=tcfg.get("wd", 1e-4))
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: cosine_schedule(s, steps, max(1, warm)))
     tau, w_wg = mcfg.get("tau", 0.07), mcfg.get("w_wg", 0.0)
+    xbm, mx, ema_d = tcfg.get("xbm") or {}, tcfg.get("mixup") or {}, float(tcfg.get("ema", 0.0))
+    xbm_start = int(float(xbm.get("start", 0.25)) * steps)
+    mem = {"f": None, "v": None, "y": None}
+    ema = {k: v.detach().clone() for k, v in model.state_dict().items()} if ema_d else None
     model.train()
     t0 = time.time()
     for step in range(steps):
         if nbr is not None and torch.rand(()) < hb:
             a = torch.multinomial(wt, 1)
             y = nbr[a[0]].repeat_interleave(per)
+        elif ab.get("p") and torch.rand(()) < ab["p"]:
+            ww = wt_late if step >= late_step else wt
+            a = torch.multinomial(ww, 1)[0]
+            ok = (sex == sex[a]) & ((age_t - age_t[a]).abs() <= ab.get("band", 5))
+            wm = ww * ok
+            y = torch.multinomial(wm, min(batch, int((wm > 0).sum())), replacement=False)
         else:
             y = torch.multinomial(wt_late if step >= late_step else wt, batch, replacement=replace)
-        f, v = model.face(fs.draw(y)), model.voice(vs.draw(y))
-        loss = masked_supcon(f, v, y, tau)  # equals symmetric InfoNCE when the batch identities are distinct
+        if mx:
+            xf, xv = fs.draw(y), vs.draw(y)
+            xf2, xv2, ym, keep = mix_identities(xf, xv, y, len(id_index), float(mx.get("frac", 0.25)),
+                                                float(mx.get("alpha", 0.4)))
+            fm, tfm = embed(model.face, xf2)
+            vm, tvm = embed(model.voice, xv2)
+            f, v, tf, tv = fm[: len(y)], vm[: len(y)], tfm, tvm
+            loss = main_loss(model, mcfg, fm, vm, ym, keep, mem if step >= xbm_start else None)
+        else:
+            # draw, embed, draw, embed: the random stream of the trainer before tailor_v5 D (bit-identical defaults)
+            xf = fs.draw(y)
+            f, tf = embed(model.face, xf)
+            xv = vs.draw(y)
+            v, tv = embed(model.voice, xv)
+            loss = main_loss(model, mcfg, f, v, y, None, mem if step >= xbm_start else None)
+        loss = loss + aux_losses(model, mcfg, f, v, y, xf, xv, tf, tv, fs, vs, sex)
+        if xbm:
+            n = int(xbm.get("size", 4096))
+            for k_, z in (("f", f), ("v", v), ("y", y)):
+                z = z.detach()
+                mem[k_] = z if mem[k_] is None else torch.cat([z, mem[k_]])[:n]
         if w_wg:
             g = sex[y]
             loss = loss + w_wg * masked_supcon(f, v, y, tau, keep=g[:, None] == g[None, :])
+        if an.get("w"):
+            g, ag = sex[y], age_t[y]
+            keep = (g[:, None] == g[None, :]) & ((ag[:, None] - ag[None, :]).abs() <= an.get("band", 5))
+            loss = loss + an["w"] * masked_supcon(f, v, y, tau, keep=keep)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
         sched.step()
+        if ema is not None:
+            d = min(ema_d, (1 + step) / (10 + step))
+            with torch.no_grad():
+                for k_, val in model.state_dict().items():
+                    if val.dtype.is_floating_point:
+                        ema[k_].mul_(d).add_(val, alpha=1 - d)
+                    else:
+                        ema[k_].copy_(val)
         if (step + 1) % max(1, steps // 4) == 0:
             log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+    if ema is not None:
+        model.load_state_dict(ema)
     model.eval()
     return model, id_index
+
+
+def temperature(model, mcfg: dict):
+    return model.log_tau.exp().clamp(min=0.01) if mcfg.get("learn_tau") else mcfg.get("tau", 0.07)
+
+
+def main_loss(model, mcfg: dict, f, v, y, keep=None, mem=None):
+    """The cross-modal objective: multi-positive SupCon (with margin / hard-negative / smoothing options and the
+    cross-batch memory as extra columns) or the sigmoid loss."""
+    if mcfg.get("loss", "supcon") == "siglip":
+        return siglip(f, v, y, model.sig_t, model.sig_b)
+    tau = temperature(model, mcfg)
+    kw = {"margin": float(mcfg.get("nce_margin", 0.0)), "beta": float(mcfg.get("hcl_beta", 0.0)),
+          "ls": float(mcfg.get("label_smooth", 0.0))}
+    if not any(kw.values()) and keep is None and (mem is None or mem["y"] is None):
+        return masked_supcon(f, v, y, tau)  # the default objective, computed exactly as before tailor_v5 D
+    kf, kv, yk = f, v, y
+    if mem is not None and mem["y"] is not None:
+        if keep is not None:
+            raise ValueError("train.xbm and train.mixup do not combine")
+        kf, kv, yk = torch.cat([f, mem["f"]]), torch.cat([v, mem["v"]]), torch.cat([y, mem["y"]])
+    # keep (mixup) is symmetric, so the same mask serves both directions
+    return 0.5 * (contrast(f, kv, y, yk, tau, keep, **kw) + contrast(v, kf, y, yk, tau, keep, **kw))
+
+
+def aux_losses(model, mcfg: dict, f, v, y, xf, xv, tf, tv, fs, vs, sex):
+    """Extra loss terms on the batch embeddings (tailor_v5 D); 0 when none is configured."""
+    out = 0.0
+    tau = temperature(model, mcfg)
+
+    def sym(a, b):
+        return 0.5 * (contrast(a, b, y, y, tau) + contrast(b, a, y, y, tau))
+
+    if mcfg.get("w_proxy"):
+        out = out + mcfg["w_proxy"] * 0.5 * (model.cls(f, y) + model.cls(v, y))
+    if mcfg.get("w_intra"):
+        f2, _ = embed(model.face, fs.draw(y))
+        v2, _ = embed(model.voice, vs.draw(y))
+        out = out + mcfg["w_intra"] * 0.5 * (sym(f, f2) + sym(v, v2))
+    rk = mcfg.get("rkd") or {}
+    if rk.get("w"):
+        with torch.no_grad():
+            cf = F.normalize(model.face.centered(xf), dim=-1)
+            cv = F.normalize(model.voice.centered(xv), dim=-1)
+        tf_, tv_ = (cv, cf) if rk.get("mode", "cross") == "cross" else (cf, cv)
+        tt = float(rk.get("t", 0.1))
+        out = out + rk["w"] * 0.5 * (relation_kd(f, tf_, y, tau, tt) + relation_kd(v, tv_, y, tau, tt))
+    if mcfg.get("w_unif"):
+        out = out + mcfg["w_unif"] * 0.5 * (uniformity(f) + uniformity(v))
+    if mcfg.get("w_block") and tf is not None:
+        tf, tv = tf[: len(y)], tv[: len(y)]
+        blk = [sym(tf[:, i], v) for i in range(tf.shape[1])] + [sym(f, tv[:, j]) for j in range(tv.shape[1])]
+        out = out + mcfg["w_block"] * torch.stack(blk).mean()
+    ga = mcfg.get("gadv") or {}
+    if ga.get("w"):
+        sx = sex[y].float()
+        out = out + sum(F.binary_cross_entropy_with_logits(model.gadv(GradReverse.apply(z, float(ga["w"]))).squeeze(1), sx)
+                        for z in (f, v))
+    return out

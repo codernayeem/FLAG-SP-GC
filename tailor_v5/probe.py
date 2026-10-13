@@ -4,7 +4,8 @@ TV_ROOT=tailor_v5 PYTHONPATH=tailor_v1:tailor_v2:tailor_v0:src python tailor_v5/
 
 sweep yaml: {heads: {a: tailor_v5/configs/head_a.yaml, b: ...}, runs: [{name: ..., set: [k=v, ...]}, ...]}
 Run names: <name>__a, <name>__b, family <name>. Variants whose family row already exists in results.csv are skipped
-(resumable). A failed head run is retried once. Summary: tailor_v5/probe_summary.csv (family CV/EST + per head).
+(resumable). --shard i/n runs only the variants with index % n == i, so n workers can share the GPU (n <= 2).
+A failed head run is retried once. Summary: tailor_v5/probe_summary.csv (family CV/EST + per head).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 import yaml
+from tv2.run import locked
 
 REPO = Path(__file__).resolve().parents[1]
 ROOT = Path(os.environ.get("TV_ROOT", REPO / "tailor_v5")).resolve()
@@ -47,10 +49,13 @@ def summarise(name: str, heads: list[str]) -> dict:
 def main() -> None:
     sw = yaml.safe_load(Path(sys.argv[1]).read_text())
     heads = sw["heads"]
+    i, n = map(int, sys.argv[3].split("/")) if len(sys.argv) > 3 and sys.argv[2] == "--shard" else (0, 1)
     logs = ROOT / "runs" / "logs"
     logs.mkdir(parents=True, exist_ok=True)
-    for run in sw["runs"]:
+    for k, run in enumerate(sw["runs"]):
         name = run["name"]
+        if k % n != i:
+            continue
         if name in set(rows().name):
             print(f"skip {name} (done)", flush=True)
             continue
@@ -64,8 +69,9 @@ def main() -> None:
         members = ",".join(f"{name}__{h}" for h in heads)
         call(["tv2.family", name, "--ng", members, "--g", members], logs / f"{name}.log")
         s = summarise(name, list(heads))
-        pd.concat([pd.read_csv(SUMMARY) if SUMMARY.exists() else pd.DataFrame(), pd.DataFrame([s])],
-                  ignore_index=True).to_csv(SUMMARY, index=False)
+        with locked(SUMMARY):
+            pd.concat([pd.read_csv(SUMMARY) if SUMMARY.exists() else pd.DataFrame(), pd.DataFrame([s])],
+                      ignore_index=True).to_csv(SUMMARY, index=False)
         print(f"{name}: fam CV {s['fam:cv_overall']} EST {s['fam:overall']} "
               f"(ng_en {s['fam:ng_en']} ng_bn {s['fam:ng_bn']} g_en {s['fam:g_en']} g_bn {s['fam:g_bn']}) "
               f"[{(time.time() - t0) / 60:.1f} min]", flush=True)

@@ -78,8 +78,8 @@ def evaluate(cfg: dict, model, id_index, fbank, vbank, held, trials, out_dir: Pa
     name = cfg["name"]
     fe, ve = tuple(cfg["face"]), tuple(cfg["voice"])
     fi, vi = np.unique(trials.face), np.unique(trials.voice)
-    ff = np.zeros((len(fbank.x), model.face.net[-1].out_features), np.float32)
-    vv = np.zeros((len(vbank.x), model.voice.net[-1].out_features), np.float32)
+    ff = np.zeros((len(fbank.x), model.face.out_dim), np.float32)
+    vv = np.zeros((len(vbank.x), model.voice.out_dim), np.float32)
     ff[fi] = project(model.face, fbank.x[fi])
     vv[vi] = project(model.voice, vbank.x[vi])
     scoring = S.Scorer(cfg.get("score", {}), model, fbank, vbank, id_index, held)

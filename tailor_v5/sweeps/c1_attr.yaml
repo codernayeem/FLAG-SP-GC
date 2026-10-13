@@ -1,0 +1,76 @@
+heads:
+  a: tailor_v5/configs/head_a.yaml
+  b: tailor_v5/configs/head_b.yaml
+runs:
+- name: c1_ref
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - voice=[wespeaker_r293, ecapa_sb, wespeaker_r34, aud24_l12, vb2_samr100ft]
+  - score.age_agree.langs=[English]
+- name: c1_wg03
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - voice=[wespeaker_r293, ecapa_sb, wespeaker_r34, aud24_l12, vb2_samr100ft]
+  - score.age_agree.langs=[English]
+  - model.w_wg=0.3
+- name: c1_an03_b5
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - voice=[wespeaker_r293, ecapa_sb, wespeaker_r34, aud24_l12, vb2_samr100ft]
+  - score.age_agree.langs=[English]
+  - 'train.attr_neg={w: 0.3, band: 5}'
+- name: c1_an10_b5
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - voice=[wespeaker_r293, ecapa_sb, wespeaker_r34, aud24_l12, vb2_samr100ft]
+  - score.age_agree.langs=[English]
+  - 'train.attr_neg={w: 1.0, band: 5}'
+- name: c1_an03_b10
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - voice=[wespeaker_r293, ecapa_sb, wespeaker_r34, aud24_l12, vb2_samr100ft]
+  - score.age_agree.langs=[English]
+  - 'train.attr_neg={w: 0.3, band: 10}'
+- name: c1_ab25_b5
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - voice=[wespeaker_r293, ecapa_sb, wespeaker_r34, aud24_l12, vb2_samr100ft]
+  - score.age_agree.langs=[English]
+  - 'train.attr_batches={p: 0.25, band: 5}'
+- name: c1_ab50_b5
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - voice=[wespeaker_r293, ecapa_sb, wespeaker_r34, aud24_l12, vb2_samr100ft]
+  - score.age_agree.langs=[English]
+  - 'train.attr_batches={p: 0.5, band: 5}'
+- name: c1_ab25_an03
+  set:
+  - 'rows_snapshot={voxblink2: {voice: 32326, face: 32569}}'
+  - 'train.id_groups={sa: tailor_data/work/idsets/vox2dev_southasia.txt, savb: tailor_data/work/idsets/vb2_southasia_s2.txt}'
+  - 'train.shares={flag: 0.2, mavv1: 0.05, mavv3: 0, vox2dev: 0.4, vox2test: 0.05, voxblink2: 0.05, sa: 0.1, savb: 0.1}'
+  - 'train.late={from: 0.85, shares: {flag: 0.3, mavv1: 0.05, mavv3: 0, vox2dev: 0.05, vox2test: 0.025, voxblink2: 0.025, sa: 0.25, savb: 0.25}}'
+  - voice=[wespeaker_r293, ecapa_sb, wespeaker_r34, aud24_l12, vb2_samr100ft]
+  - score.age_agree.langs=[English]
+  - 'train.attr_batches={p: 0.25, band: 5}'
+  - 'train.attr_neg={w: 0.3, band: 5}'

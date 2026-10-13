@@ -70,19 +70,26 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
-## Current focus (2026-10-13): tailor_v5 (`tailor_v5/PLAN.md`, `NOTES.md`): data attribution + methods/analysis for a paper
+## Current focus (2026-10-13): tailor_v5 CLOSED (`tailor_v5/PLAN.md`, `NOTES.md` closing summary); next version not started
 - tailor_v5 so far (all in `tailor_v5/NOTES.md`): A data attribution (leave-one-group-out, savb scaling, region test:
   region matters within VoxCeleb2, not within VoxBlink2; dropping MAV v3 helps); B1 voice language-shift NAP and B2
   cross-modal cohort AS-norm negative; B5 VoxBlink2 WeSpeaker encoder (vb2_samr100ft) -> p021; B4 attribute analysis
   (gender+age alone EST 34.55 < FOP baseline; the system's EER on attribute-matched negatives is ~31 vs ~14; the age cue
   helps English and hurts Bangla) -> p022. Sweeps run detached via `tailor_v5/queue.sh`; logs `tailor_v5/runs/*.out`.
-  The VoxBlink2 fetch of all non-Bengali languages keeps running (`tailor_v0/youtube_supervisor.sh`).
-- **Best real CodaBench: p022 = 17.42** (ng_en 13.69, ng_bn 13.94, g_en 19.96, g_bn 22.07; = p021 with the age cue
+  The VoxBlink2 fetch (`tailor_v0/youtube_supervisor.sh`) runs again since 2026-10-13 22:23 (USER: resume; it had
+  stopped with a WSL restart). It embeds on the GPU after every round: do not start GPU sweeps next to that phase.
+- tailor_v5 D (2026-10-13, USER REQUEST: 10-20 fusion/loss techniques on the best recipe; NOTES D, `analysis/d_study.md`):
+  27 variants, pre-registered selection; only the SigLIP sigmoid loss wins on CV and estimator; fusion architectures do
+  not help -> p023. LESSON: run head sweeps with ONE GPU worker (two side by side are 5-20x slower each under WSL).
+  The PC is shared now: run GPU work only when the user says start.
+- **Best real CodaBench: p023 = 17.14** (ng_en 13.69, ng_bn 14.08, g_en 19.14, g_bn 21.66; = p022 recipe with the SigLIP
+  loss; system `p023_fam6_d1_siglip_full`, `subs/tailor_v5_fam6_d1_siglip_full.zip`, estimator 20.38, holdout CV 15.64).
+  p022 = 17.42 (ng_en 13.69, ng_bn 13.94, g_en 19.96, g_bn 22.07; = p021 with the age cue
   only on English lists, `score_override` in system.json; estimator 20.65). p021 = 17.69 (ng_en 13.69, ng_bn 14.22, g_en 19.96, g_bn 22.89; tailor_v5
   `fam6_add100ft_full`: no MAV v3 + vb2_samr100ft voice encoder; estimator 21.21; a tie with p020). p020 = 17.83 (ng_en 14.09, ng_bn 14.51, g_en 19.96, g_bn 22.75; tailor_v4, 6,190 South Asian
   VoxBlink2 speakers; a tie with p019). p019 = 17.90 (ng_en 14.09, ng_bn 15.22, g_en 19.14, g_bn 23.16; system `p019_fam6_s1sp50_full`,
   `subs/tailor_v3_fam6_s1sp50_full.zip`, estimator 21.39, holdout CV 16.69). p017 = 18.63 (estimator 22.24),
-  p016 = 19.90 (estimator 23.23); p018 (estimator 21.71) not on CodaBench. Estimator vs CodaBench now -3.5 to -3.6.
+  p016 = 19.90 (estimator 23.23); p018 (estimator 21.71) not on CodaBench. Estimator vs CodaBench now -3.2 to -3.6.
 - Lever: South Asian training identities (region test: CV -1.2 vs random ids of the same count), as their own batch
   groups: `sa` = 455 VoxCeleb2 dev ids, `savb` = South Asian VoxBlink2 speakers (a merged group dilutes the VoxCeleb2
   ids and is worse), two-phase sampling (last 15% of steps region-heavy). The VoxBlink2 fetch takes South Asian

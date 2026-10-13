@@ -1,7 +1,8 @@
 # tailor_v5: what each training distribution does, and new methods for a paper (started 2026-10-11)
 
-Status 2026-10-13: A (data attribution), B1, B2, B4, B5 done (results `NOTES.md`). Systems: p021 17.69, p022 17.42
-(best CodaBench). Open: A2 region-transfer matrix (waits for the fetch), attribute-matched negative training (proposed).
+CLOSED 2026-10-13 (USER: wrap up v5). Best CodaBench p023 17.14 (SigLIP loss, section D); before it p022 17.42,
+p021 17.69. A, B1, B2, B4, B5, C1, D done; closing summary at the end of `NOTES.md`. Not done: A2 region-transfer
+matrix (waits for more fetched regions).
 
 Start point: p020 (`tailor_v2/SYSTEMS.md`), CodaBench 17.83 (ng_en 14.09, ng_bn 14.51, g_en 19.96, g_bn 22.75),
 estimator 21.29, holdout CV 16.55. p019 17.90: v4 (3.6x more South Asian VoxBlink2 speakers) was a tie.
@@ -49,3 +50,24 @@ Code: tailor_v2 library with `TV_ROOT=tailor_v5`; `probe.py` (2 probe heads + th
   VoxBlink2. Expected to help the unheard (Bangla) cells most.
   STATUS: DONE (USER GO 2026-10-11; fetched from the WeSpeaker ModelScope hub, sha256-pinned): SimAM-ResNet100 and
   its VoxCeleb2-fine-tuned version. Adding one: CV -0.5 to -0.9, estimator tie -> p021 (fine-tuned added), CodaBench 17.69.
+
+## D. Fusion and loss study (USER REQUEST 2026-10-13; DONE 2026-10-13: SigLIP -> p023 CodaBench 17.14, NOTES D0-D3)
+"For the best head + data combo, try 10-20 advanced fusion / loss techniques, see which have potential, verify them;
+past techniques too, now that there is more data and better encoders." The PC is shared, so everything is prepared
+to run unattended in one command: `nohup bash tailor_v5/sweeps/chain_d.sh > tailor_v5/runs/chain_d.out 2>&1 &`.
+- Base: the p022 recipe (no MAV v3, + vb2_samr100ft, age cue on English lists), probe heads a + b, seeds 0-2.
+- 27 variants (`make_sweeps.py` D_VARIANTS, options in the `tv2.train` docstring, defaults unchanged, old checkpoints
+  load unchanged, `tests/test_heads.py`):
+  - encoder fusion: block dropout, learned block weights, residual adapter, late fusion of per-encoder projections
+    (+ per-block auxiliary loss), input-dependent gated fusion, attention over encoder tokens;
+  - objective: sigmoid loss (SigLIP), learned temperature, additive margin, hard-negative reweighting, label smoothing,
+    identity-proxy AAM, intra-modal SupCon, cross-modal relation distillation (a tower's batch similarity structure
+    follows the other modality's fixed input similarities) and its same-modality control, uniformity, gender
+    adversary;
+  - procedure: cross-batch memory, mixed synthetic identities (mixup of face and voice with the same weight), EMA;
+  - past techniques on today's data: tau 0.04 + dim 128, hard batches, FLAG augmented copies, MLP, 8k steps, batch 1024.
+- Pre-registered selection (`d_select.py`): z = dCV/0.15 + dEST/0.35 against the same-seed reference; confirm the best
+  (at most 5) with seeds 10-14; winners combined (compatible settings only); the best goes into the fam6 family
+  (holdout + full, `sweeps/f_d.sh`); score-level fusion of the members with CV-only weights (`d_scorefuse.py`).
+- Outputs: `analysis/d_study.md`, `analysis/d_scorefuse.md`, `runs/chain_d.out`. Nothing is uploaded or frozen
+  automatically.

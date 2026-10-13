@@ -6,7 +6,19 @@ held by the user, not stored here). Contents: `system.json` (members per track, 
 sha256, git sha, row snapshot), and per member `seed<k>.pt` (trained head) + `seed<k>_stats.npz` (frozen scoring
 statistics from training rows: gender directions, voice-to-face age calibration).
 
-## p022_fam6_add100ft_full_agecue_en (CodaBench 17.42, best so far; 2026-10-13)
+## p023_fam6_d1_siglip_full (CodaBench 17.14, best so far; 2026-10-13)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-13) | **13.69** | **14.08** | **19.14** | **21.66** | **17.14** |
+| estimator (not CodaBench) | 19.44 | 16.50 | 23.22 | 22.34 | 20.38 |
+- Zip: `subs/tailor_v5_fam6_d1_siglip_full.zip` (ledger p023). Made by `tailor_v5/sweeps/chain_d.sh` -> `f_d.sh d1` with
+  the tailor_v5 D winner `model.loss=siglip` (`TV_ROOT=tailor_v5`); holdout twin `fam6_d1` CV 15.64 (p022 15.98).
+- p022 recipe (same data, snapshot s2, encoders incl. vb2_samr100ft; the English-only age cue is set in every member's
+  own score config, so no system-level override) with the pairwise sigmoid loss (SigLIP; learned scale init 10, bias
+  init -10) instead of SupCon. Retrain: `bash tailor_v5/sweeps/f_d.sh d1 <file with the line model.loss=siglip>`.
+- Frozen locally with its idsets (verified: members within 5e-8). Not archived on E: (gain 0.28 < 1-2 points).
+
+## p022_fam6_add100ft_full_agecue_en (CodaBench 17.42; 2026-10-13)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|
 | **CodaBench** (dev, relayed by the user 2026-10-13) | **13.69** | **13.94** | **19.96** | **22.07** | **17.42** |

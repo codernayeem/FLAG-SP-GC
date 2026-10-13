@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import argparse
 import copy
+import fcntl
 import json
 import os
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,8 +38,8 @@ RESULTS = ROOT / "results.csv"
 def sims(cfg, model, id_index, fbank, vbank, held, trials, pairs) -> tuple[np.ndarray, np.ndarray]:
     """CV and dev similarities of one trained model (training-only statistics; every pair scored on its own)."""
     fi, vi = np.unique(trials.face), np.unique(trials.voice)
-    ff = np.zeros((len(fbank.x), model.face.net[-1].out_features), np.float32)
-    vv = np.zeros((len(vbank.x), model.voice.net[-1].out_features), np.float32)
+    ff = np.zeros((len(fbank.x), model.face.out_dim), np.float32)
+    vv = np.zeros((len(vbank.x), model.voice.out_dim), np.float32)
     ff[fi] = project(model.face, fbank.x[fi])
     vv[vi] = project(model.voice, vbank.x[vi])
     scoring = S.Scorer(cfg.get("score", {}), model, fbank, vbank, id_index, held)
@@ -108,8 +110,20 @@ def append_row(stamp: str, name: str, cfg: dict, res: dict) -> None:
         row[f"est:{k}"] = round(v, 2)
     row["minutes"] = round(res["minutes"], 1)
     row["config"] = json.dumps(cfg, sort_keys=True)
-    df = pd.read_csv(RESULTS) if RESULTS.exists() else pd.DataFrame()
-    pd.concat([df, pd.DataFrame([row])], ignore_index=True).to_csv(RESULTS, index=False)
+    with locked(RESULTS):  # parallel sweep workers (probe.py --shard) append to the same file
+        df = pd.read_csv(RESULTS) if RESULTS.exists() else pd.DataFrame()
+        pd.concat([df, pd.DataFrame([row])], ignore_index=True).to_csv(RESULTS, index=False)
+
+
+@contextmanager
+def locked(path: Path):
+    """Exclusive advisory lock on <path>.lock for a read-modify-write of a shared csv."""
+    with open(f"{path}.lock", "w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
 
 
 def main() -> None:
