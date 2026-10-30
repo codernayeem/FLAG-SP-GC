@@ -23,8 +23,10 @@ from tv1 import data as D
 from tv1 import estimate as E
 
 # vgen3 (2026-10-13): VoxBlink2 WeSpeaker encoders, needed by p021/p022 (vb2_samr100ft)
-PASSES = ["voice", "vattr", "face", "fattr", "fgen", "fgen2", "vgen", "vgen3"]
-FINALIZE = ["finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen", "finalize_vgen3"]
+# fgen3 (2026-10-27): PE-Core L / DFN5B / MetaCLIP2 face encoders, needed by p025 (pe_core_l14)
+# fgen4 (2026-10-30): PE-Core G face encoder, needed by p026 (pe_core_g14)
+PASSES = ["voice", "vattr", "face", "fattr", "fgen", "fgen2", "vgen", "vgen3", "fgen3", "fgen4"]
+FINALIZE = ["finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen", "finalize_vgen3", "finalize_fgen3", "finalize_fgen4"]
 REGISTRY = D.REPO / "tailor_data" / "work" / "list_sources.json"
 
 

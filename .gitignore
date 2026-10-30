@@ -99,6 +99,10 @@ test/*.zip
 /tailor_v3/runs/
 /tailor_v4/runs/
 /tailor_v5/runs/
+/tailor_v6/runs/
+/tailor_v7/runs/
 
 # advisory lock files of shared result csvs (tv2.run.locked)
 *.csv.lock
+/tailor_v7/x8/
+/tailor_v8/runs/

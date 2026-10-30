@@ -67,6 +67,10 @@ def snapshot(limits: dict[str, dict[str, int]] | None):
         for src, lim in limits.items():
             if modality in lim:
                 idx = np.flatnonzero(rt.source.to_numpy() == src)
+                if lim[modality] > len(idx):
+                    # 2026-10-25: a limit above the rows present silently grows when the fetch appends a round
+                    raise ValueError(f"rows_snapshot {src}/{modality}={lim[modality]} > {len(idx)} rows present: "
+                                     "use the de-duplicated row counts of tailor_v4/snapshot.py")
                 drop[idx[lim[modality]:]] = True
         return rt[~drop].reset_index(drop=True)
 
@@ -106,6 +110,9 @@ def load_model(ckpt: dict) -> Model:
 def frozen_scorer(cfg: dict, stats: dict) -> S.Scorer:
     sc = S.Scorer.__new__(S.Scorer)
     sc.cfg = cfg.get("score", {}) or {}
+    if not S.ALLOW_LEGACY_SCORING and ("asnorm" in sc.cfg or (sc.cfg.get("age_agree") or {}).get("langs")):
+        raise ValueError("this system uses forbidden scoring (cohort AS-norm or a list-language switch, USER DECISION "
+                         "2026-10-25); TV_LEGACY_SCORING=1 only to reproduce it, never to submit it")
     sc.fbank = sc.vbank = None  # only used by Scorer.cv (local CV), never by Scorer.dev
     sc.cohort = stats.get("cohort")
     sc.calib = tuple(stats["calib"]) if "calib" in stats else None
@@ -186,7 +193,9 @@ def score(name: str, pairs: pd.DataFrame, source: str = "challenge") -> pd.DataF
             ckpt = torch.load(ck, map_location="cpu", weights_only=False)
             model = load_model(ckpt)
             stats = dict(np.load(md / f"{ck.stem}_stats.npz"))
-            sc = frozen_scorer(with_override(ckpt["cfg"], meta.get("score_override")), stats)
+            # the member's frozen score config (system.json, = its config.yaml), not the checkpoint's training config:
+            # a system may rescore a run with other cues (p024: p023's models without the language switch)
+            sc = frozen_scorer(with_override({"score": m["score"]}, meta.get("score_override")), stats)
             s = sc.dev(pairs, pd.Index(fu), project(model.face, fx), pd.Index(vu), project(model.voice, vx), source=source)
             sims.append(s.to_numpy(np.float64))
         member_sim[run] = np.mean(sims, 0)

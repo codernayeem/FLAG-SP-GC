@@ -2,7 +2,8 @@
 
 Options (cfg["score"]):
   asnorm: {k: 200}    adaptive S-norm against the training identity prototypes (classifier weights).
-                      Uses no dev/eval inputs, so it is NOT Tier A.
+                      Uses no dev/eval inputs, but the FLAG 2027 FAQ (2026-10) forbids cohort normalisation even
+                      with training cohorts: raises unless TV_LEGACY_SCORING=1 (old research configs only).
   asnorm: {k: 200, cohort: protos, ids: file}   (tailor_v5) cross-modal cohort: a face is normalised against the
                       VOICE prototypes of training identities (mean tower embedding of up to 8 clips) and a voice
                       against their FACE prototypes; `ids` restricts the cohort to a listed group (e.g. the target
@@ -17,11 +18,16 @@ Options (cfg["score"]):
                       the face scale by a linear fit on TRAINING identities); per pair, no test statistics.
                       langs: [English] (2026-10-13, p022) applies the cue only on lists of those languages (list
                       metadata, like the track; the cue hurts the Bangla lists); only Scorer.dev knows the list language.
+                      FORBIDDEN since 2026-10-25 (USER DECISION, FAQ "test-specific decision rules"): raises unless
+                      TV_LEGACY_SCORING=1 (reproducing p022/p023 only).
+  asnorm guard:       likewise raises unless TV_LEGACY_SCORING=1.
   degender: [gender]  tracks on which the male-female direction (estimated on TRAINING rows only) is
                       projected out of both embeddings before the cosine. Track is list metadata.
 """
 
 from __future__ import annotations
+
+import os
 
 import numpy as np
 import pandas as pd
@@ -29,6 +35,11 @@ import torch
 import torch.nn.functional as F
 
 _RIDGE: dict = {}
+# FLAG 2027 FAQ (2026-10): Z/T/S-norm, AS-norm and other cohort normalisation are forbidden even when the cohort is
+# training identities only. USER DECISION 2026-10-25: no score term may switch on the list language either (age_agree.langs,
+# used by p022/p023): it reads test-list information. Both only with TV_LEGACY_SCORING=1, to reproduce old systems;
+# never for a system that is submitted.
+ALLOW_LEGACY_SCORING = os.environ.get("TV_LEGACY_SCORING") == "1"
 
 
 def _ridge_cached(held: frozenset, n_rows: int, fit):
@@ -44,6 +55,9 @@ class Scorer:
         self.cfg = cfg or {}
         self.fbank, self.vbank = fbank, vbank
         self.cohort = None
+        if "asnorm" in self.cfg and not ALLOW_LEGACY_SCORING:
+            raise ValueError("score.asnorm is forbidden: the FLAG 2027 FAQ (2026-10) bans cohort score normalisation "
+                             "even with training-only cohorts; TV_LEGACY_SCORING=1 only to re-run old research configs")
         if "asnorm" in self.cfg:
             if self.cfg["asnorm"].get("cohort", "cls") == "protos":
                 self.cohort = _protos(model, fbank, vbank, id_index, held, self.cfg["asnorm"].get("ids"))
@@ -51,6 +65,9 @@ class Scorer:
                 with torch.no_grad():
                     self.cohort = F.normalize(model.cls.w, dim=-1).cpu().numpy()
         self.calib, self.age_model = None, None
+        if (self.cfg.get("age_agree") or {}).get("langs") and not ALLOW_LEGACY_SCORING:
+            raise ValueError("score.age_agree.langs is forbidden (USER DECISION 2026-10-25): a cue switched by the list "
+                             "language uses test-list information; TV_LEGACY_SCORING=1 only to reproduce p022/p023")
         if "age_agree" in self.cfg:
             from tv1.attrs import age_calibration, fit_voice_age
 
@@ -78,7 +95,7 @@ class Scorer:
         from tv1.attrs import age_agreement
 
         m = np.isin(track, aa.get("tracks", ["no_gender", "gender"]))
-        if lang is not None and "langs" in aa:
+        if lang is not None and aa.get("langs"):
             m &= np.isin(lang, aa["langs"])
         agr = age_agreement(fsrc, fsha, vsrc, vsha, self.calib, aa.get("voice", "age"), getattr(self, "age_model", None))
         return s + aa.get("w", 0.06) * agr * m

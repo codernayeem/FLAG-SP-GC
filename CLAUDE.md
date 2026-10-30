@@ -43,12 +43,12 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
   - Bengali speech must not be used to train, fine-tune or adapt an audio encoder. Audio encoders pretrained on VoxCeleb1/2 or
     VoxBlink2 are fine. We treat our voice projection head as audio-side training, so Bengali-LID clips stay dropped.
   - Any face encoder is allowed. Every external dataset, pretrained model and resource must be documented in the system description.
-  - Submissions already made with a forbidden setting must be removed from CodaBench (Tier A ones: p005, p006, p009 and later fusions of them).
+  - Submissions already made with a forbidden setting must be removed from CodaBench (full list after the 2026-10-25 FAQ in `docs/compliance.md`: p003-p012, p022, p023; p001, p002 and p013-p021 comply); REMOVED by the user 2026-10-27).
 - `ALLOW_BENGALI_PRETRAINED = False` (config). Do not use any model whose training data includes Bengali speech (MMS, XLS-R, w2v-BERT 2.0, Whisper encoders, Common Voice Bengali, etc.) until the organisers explicitly allow it.
 - No manual labelling or manual inspection-driven decisions on dev/eval samples. Everything touching dev/eval inputs must be fully automatic and identical for every pair.
 - Never link dataset subjects to external identity sources. Do not run celebrity recognition, reverse image search, name lookup, or anything that maps a face/voice to a real-world identity.
 - Do not redistribute raw data or features publicly. Kaggle datasets holding them stay PRIVATE.
-- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled test cohorts, within-modality neighbour smoothing): **FORBIDDEN since 2026-10-05 (organiser FAQ email)**. `flag.config.TRANSDUCTIVE_TIER_A = False`. AS-norm against TRAINING cohorts (e.g. classifier prototypes) is fine.
+- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled test cohorts, within-modality neighbour smoothing): **FORBIDDEN since 2026-10-05 (organiser FAQ email)**. `flag.config.TRANSDUCTIVE_TIER_A = False`. AS-norm against TRAINING cohorts was allowed by the 2026-10-05 email but is FORBIDDEN by the official Rules & FAQ (relayed 2026-10-25): no Z/T/S-norm, AS-norm, CSLS or other cohort normalisation or calibration of scores, even with training-only cohorts (`tv1.score.Scorer` refuses `score.asnorm`). The FAQ also allows: frozen age/gender models, encoders pretrained on Common Voice/VoxBlink2 etc., a fixed gender-consistency term in no_gender scores, leaderboard use for selection among our own candidate systems (not for parameters). Audit of p023 and the list of non-compliant CodaBench submissions: `docs/compliance.md`; FAQ text: `docs/organiser_faq_2026-10.md`.
 - `TRANSDUCTIVE_TIER_B` (anything that uses the pair-list co-occurrence structure, e.g. cluster-to-cluster assignment from which faces and voices appear together in trials): FORBIDDEN. Do not implement it. If you notice a change that would make scores depend on which other pairs are in the list beyond Tier A, stop and flag it.
 - Never use dev CodaBench feedback to tune more than a handful of high-level switches. Hyperparameters are chosen on local CV.
 - `ALLOW_EXTERNAL_DATA = True` since 2026-09-26 by USER DECISION ("do whatever it takes", then "use it now"): MAV-Celeb v1 (English-Urdu) and v3 (English-German) from the organisers' own Drive, train splits only (their test labels are hidden). VoxCeleb2 (HF ProgramComputer/voxceleb, CC-BY-4.0) also allowed since 2026-09-26 by USER DECISION ("go ahead more aggressively to beat 19.13"); Bengali-LID clips are dropped. Every external source goes into docs/declarations.md. 2026-10-05: the organisers allowed the external data (relayed by the user), so no no-external-data fallback is needed.
@@ -70,6 +70,19 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 - When a claim about a model/dataset is uncertain (checkpoint URL, training data languages, licence), verify it (read the model card / repo) and cite the URL in declarations.md; if you cannot verify, say "unverified" and ask.
 - Writing in docs and the paper: plain, specific, no em-dashes, no hype words.
 
+- USER DECISION 2026-10-25: NO score term may depend on the list LANGUAGE (p022/p023 used `age_agree.langs: [English]`;
+  it reads test-list information = possible "test-specific decision rule"). Every term must be the same on English and
+  Bangla lists; only the gender/no_gender track may switch a term. Guards: `tv1.score.Scorer`, `tv2.system.frozen_scorer`
+  (`TV_LEGACY_SCORING=1` only to reproduce p022/p023). Compliant replacement: p024 (`tailor_v2/SYSTEMS.md`).
+
+## tailor_v6 (2026-10-25, `tailor_v6/PLAN.md`, `NOTES.md`; USER: "Do 1 & 3 then 4")
+- E1 language-blind age cues: negative. E3 +9,901 non-South-Asian VoxBlink2 speakers (snapshot s3 = 51,166 voice /
+  51,444 face rows): CV -0.3, estimator tie, no winner. E4 (paper): what encoders know beyond gender and age
+  (matched-negative EER per encoder). p024 stays the system to upload; it retrains exactly (`tailor_v6/sweeps/f_e.sh`).
+- `rows_snapshot` counts are DE-DUPLICATED rows_table rows (`tailor_v4/snapshot.py` prints them since 2026-10-25;
+  it printed item counts before); `tv2.system.snapshot` refuses a limit above the rows present; `tv2.family` uses
+  the members' snapshot. Never train while a fetch round could be finalised unless the snapshot is exact.
+
 ## Current focus (2026-10-13): tailor_v5 CLOSED (`tailor_v5/PLAN.md`, `NOTES.md` closing summary); next version not started
 - tailor_v5 so far (all in `tailor_v5/NOTES.md`): A data attribution (leave-one-group-out, savb scaling, region test:
   region matters within VoxCeleb2, not within VoxBlink2; dropping MAV v3 helps); B1 voice language-shift NAP and B2
@@ -82,7 +95,10 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
   27 variants, pre-registered selection; only the SigLIP sigmoid loss wins on CV and estimator; fusion architectures do
   not help -> p023. LESSON: run head sweeps with ONE GPU worker (two side by side are 5-20x slower each under WSL).
   The PC is shared now: run GPU work only when the user says start.
-- **Best real CodaBench: p023 = 17.14** (ng_en 13.69, ng_bn 14.08, g_en 19.14, g_bn 21.66; = p022 recipe with the SigLIP
+- **BEST real CodaBench (compliant): p026 = 16.82** (2026-10-30; ng_en 13.29, ng_bn 13.80, g_en 18.94, g_bn 21.25; `p026_fam8_peg`, p024 members + their PE-Core G/14 twins (`pe_core_g14`, pass fgen4), 8-member mean, holdout CV 15.30, estimator 20.61, `subs/tailor_v8_fam8_peg_full.zip`; not archived: gain 0.13).
+  **REFERENCE FOR THE NEXT PHASES (USER 2026-10-30): p026** = holdout CV 15.30 / full estimator 20.61 / CodaBench 16.82. A new system replaces it only if CV and estimator are both better with an estimator gap > 0.35; both better by less = upload candidate. One-head probes still compare with their own ref (15.94 / 21.50). tailor_v6-v8 notes: `tailor_v7/NOTES.md`, `tailor_v8/NOTES.md`.
+- Previous best: p025 = 16.95 (2026-10-27; ng_en 13.69, ng_bn 13.37, g_en 18.94, g_bn 21.80; `p025_fam8_pe_mix`, p024 members + their PE-Core L twins, CV 15.44, estimator 20.80, `subs/tailor_v7_fam8_pe_mix_full.zip`).
+- Previous best COMPLIANT: p024 = 17.25 (2026-10-27; ng_en 13.69, ng_bn 14.08, g_en 19.14, g_bn 22.07; `p024_fam6_d1_siglip_full_ageall`, p023 models with the age cue on all lists, CV 15.64, estimator 21.00, `subs/tailor_v5_fam6_d1_siglip_full_ageall.zip`; archived on E: by USER REQUEST). Before it: p021 = 17.69. Best real CodaBench overall: p023 = 17.14 (uses the forbidden language switch) (ng_en 13.69, ng_bn 14.08, g_en 19.14, g_bn 21.66; = p022 recipe with the SigLIP
   loss; system `p023_fam6_d1_siglip_full`, `subs/tailor_v5_fam6_d1_siglip_full.zip`, estimator 20.38, holdout CV 15.64).
   p022 = 17.42 (ng_en 13.69, ng_bn 13.94, g_en 19.96, g_bn 22.07; = p021 with the age cue
   only on English lists, `score_override` in system.json; estimator 20.65). p021 = 17.69 (ng_en 13.69, ng_bn 14.22, g_en 19.96, g_bn 22.89; tailor_v5

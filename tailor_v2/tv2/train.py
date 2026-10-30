@@ -50,6 +50,12 @@ tailor_v5 D (fusion and loss study; every option off by default, defaults reprod
          mixup: {frac: 0.25, alpha: 0.4}        + mixed identities: face and voice inputs of two identities mixed with the
                                                 same weight form a new synthetic pair; its parents are not its negatives
          ema: 0.999                             evaluate the exponential moving average of the weights
+         same_video: 0.5                        (tailor_v7 E11) fraction of batch identities whose voice row is drawn
+                                                from the same video as their face row (sources with video ids; FLAG has
+                                                none and keeps independent draws)
+         pair_level: video | segment            (tailor_v8) segment: the same speech segment where known (FLAG
+                                                train pairs, VoxCeleb2 clips, VoxBlink2 segments), else the same video
+         pair_groups: [flag]                    (tailor_v8) segment pairing only for these source groups
 """
 
 from __future__ import annotations
@@ -191,6 +197,116 @@ class WindowSampler(Sampler):
         return x
 
 
+class VideoPairs:
+    """For each face bank row, the voice bank rows of the same identity and video (empty when the source has no video
+    ids, the video has no kept voice row, or the identity is not trained)."""
+
+    def __init__(self, fr: pd.DataFrame, fkeep: np.ndarray, vr: pd.DataFrame, vkeep: np.ndarray, id_index: pd.Index):
+        v = vr[vkeep & vr.identity.isin(id_index).to_numpy() & (vr.video.astype(str) != "").to_numpy()]
+        codes, keys = pd.factorize(v.identity.astype(str) + "|" + v.video.astype(str))
+        order = np.argsort(codes, kind="stable")
+        counts = np.bincount(codes, minlength=len(keys))
+        starts = np.concatenate([[0], np.cumsum(counts)[:-1]])
+        k = pd.Index(keys).get_indexer(fr.identity.astype(str) + "|" + fr.video.astype(str))
+        k[~fkeep | (fr.video.astype(str) == "").to_numpy()] = -1
+        self.vrows = torch.as_tensor(v.index.to_numpy()[order], device=DEV)
+        self.start = torch.as_tensor(np.where(k >= 0, starts[np.maximum(k, 0)], 0), device=DEV)
+        self.count = torch.as_tensor(np.where(k >= 0, counts[np.maximum(k, 0)], 0), device=DEV)
+
+    def voice_rows(self, frows: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """(has, rows): whether each face row has a same-video voice row, and one drawn uniformly (0 where none)."""
+        n = self.count[frows]
+        has = n > 0
+        off = (torch.rand(len(frows), device=frows.device) * n).long()
+        idx = (self.start[frows] + off).clamp(max=max(len(self.vrows) - 1, 0))
+        return has, torch.where(has, self.vrows[idx], torch.zeros_like(idx))
+
+
+class LinkPairs(VideoPairs):
+    """VideoPairs from explicit (face bank row, voice bank row) links (tailor_v8 segment-level pairing)."""
+
+    def __init__(self, f: np.ndarray, v: np.ndarray, n_face: int):
+        order = np.lexsort((v, f))
+        f, v = f[order], v[order]
+        counts = np.bincount(f, minlength=n_face)
+        self.vrows = torch.as_tensor(v, device=DEV)
+        self.start = torch.as_tensor(np.concatenate([[0], np.cumsum(counts)[:-1]]), device=DEV)
+        self.count = torch.as_tensor(counts, device=DEV)
+
+
+FLAG_TRAIN_LIST = "tailor_data/raw/challenge/data/train_set/train_set/train_English.txt"
+
+
+def flag_train_pairs() -> pd.DataFrame:
+    """The organisers' 6,485 FLAG train pairs as (face_sha1, voice_sha1): a face frame and the voice of its segment.
+    Hashed once from the list's files and cached in tailor_data/work/."""
+    import hashlib
+
+    from tv1 import data as D
+
+    cache = D.REPO / "tailor_data" / "work" / "flag_train_pairs.parquet"
+    if cache.exists():
+        return pd.read_parquet(cache)
+    lst = D.REPO / FLAG_TRAIN_LIST
+    df = pd.read_csv(lst, sep=" ", header=None, names=["pair_id", "label", "voice", "face", "identity", "cls"])
+
+    def h(p):
+        return hashlib.sha1((lst.parent / p).read_bytes()).hexdigest()
+
+    out = pd.DataFrame({"face_sha1": df.face.map(h), "voice_sha1": df.voice.map(h)})
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    out.to_parquet(cache)
+    return out
+
+
+def segment_keys(source: str, modality: str) -> pd.DataFrame:
+    """(sha1, key) of one source: the face and voice of a key come from the same speech segment where the items
+    say so (VoxCeleb2 clip uid, VoxBlink2 segment uid, FLAG train pairs), else from the same video (MAV-Celeb,
+    VoxCeleb1 test)."""
+    from tv1 import data as D
+
+    if source == "challenge":
+        p = flag_train_pairs()
+        return pd.DataFrame({"sha1": p[f"{modality}_sha1"], "key": p.voice_sha1})
+    df = pd.read_parquet(D.FEAT / source / f"items_{modality}.parquet")
+    if "clip" in df:
+        key = df.uid.astype(str)
+    elif source == "voxblink2":
+        key = df.uid.astype(str).str.split(":", n=1).str[1]
+    else:
+        key = df.identity.astype(str) + "|" + df.video.astype(str)
+    return pd.DataFrame({"sha1": df.sha1.to_numpy(), "key": key.to_numpy()}).drop_duplicates()
+
+
+def segment_links(fr: pd.DataFrame, fkeep: np.ndarray, vr: pd.DataFrame, vkeep: np.ndarray, id_index: pd.Index,
+                  log=print, groups=None) -> tuple[np.ndarray, np.ndarray]:
+    """(face rows, voice rows) of every same-segment (else same-video) face/voice pair of the trained rows; groups:
+    only these source groups (e.g. [flag]), None = all."""
+    okf = fkeep & fr.identity.isin(id_index).to_numpy()
+    okv = vkeep & vr.identity.isin(id_index).to_numpy()
+    fs, vs = [], []
+    for source in sorted(set(fr.source[okf]) & set(vr.source[okv])):
+        if groups is not None and group(source) not in groups:
+            continue
+        a = fr[okf & (fr.source == source).to_numpy()]
+        b = vr[okv & (vr.source == source).to_numpy()]
+        a = pd.DataFrame({"f": a.index.to_numpy(), "sha1": a.sha1.to_numpy()}).merge(segment_keys(source, "face"), on="sha1")
+        b = pd.DataFrame({"v": b.index.to_numpy(), "sha1": b.sha1.to_numpy()}).merge(segment_keys(source, "voice"), on="sha1")
+        m = a[["f", "key"]].drop_duplicates().merge(b[["v", "key"]].drop_duplicates(), on="key")[["f", "v"]].drop_duplicates()
+        # a file shared by two identities (16 MAV v2/v3 links) keeps only one identity in rows_table: drop such links
+        m = m[fr.identity.to_numpy()[m.f.to_numpy()] == vr.identity.to_numpy()[m.v.to_numpy()]]
+        log(f"  pairs {source}: {len(m)} links, {m.f.nunique()} of {int((okf & (fr.source == source).to_numpy()).sum())} face rows")
+        fs.append(m.f.to_numpy())
+        vs.append(m.v.to_numpy())
+    return np.concatenate(fs), np.concatenate(vs)
+
+
+def draw_rows(s: Sampler, ids: torch.Tensor) -> torch.Tensor:
+    """The bank rows Sampler.draw would read (same random stream)."""
+    off = (torch.rand(len(ids), device=DEV) * s.count[ids]).long()
+    return s.rows[s.start[ids] + off]
+
+
 def identity_weights(vr: pd.DataFrame, id_index: pd.Index, tcfg: dict) -> np.ndarray:
     """Sampling weight per identity from group shares (tv1 default: uniform over identities)."""
     first = vr.drop_duplicates("identity").set_index("identity").source.map(group).reindex(id_index)
@@ -310,6 +426,12 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
     else:
         vs = Sampler(vr, vbank.x, id_index, vkeep)
     sex = torch.as_tensor((identity_gender().reindex(id_index) == "m").to_numpy(), device=DEV)
+    sv = float(tcfg.get("same_video", 0.0))
+    vp = None
+    if sv > 0 and tcfg.get("pair_level", "video") == "segment":
+        vp = LinkPairs(*segment_links(fr, fkeep, vr, vkeep, id_index, log, tcfg.get("pair_groups")), len(fr))
+    elif sv > 0:
+        vp = VideoPairs(fr, fkeep, vr, vkeep, id_index)
     an, ab = tcfg.get("attr_neg") or {}, tcfg.get("attr_batches") or {}
     if an.get("w") or ab.get("p"):
         from tv1.attrs import attr
@@ -385,6 +507,16 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
             vm, tvm = embed(model.voice, xv2)
             f, v, tf, tv = fm[: len(y)], vm[: len(y)], tfm, tvm
             loss = main_loss(model, mcfg, fm, vm, ym, keep, mem if step >= xbm_start else None)
+        elif vp is not None:
+            rf = draw_rows(fs, y)
+            xf = fs.x[rf].float()
+            f, tf = embed(model.face, xf)
+            xv = vs.draw(y)
+            has, rv = vp.voice_rows(rf)
+            use = has & (torch.rand(len(y), device=DEV) < sv)
+            xv[use] = vs.x[rv[use]].float()
+            v, tv = embed(model.voice, xv)
+            loss = main_loss(model, mcfg, f, v, y, None, mem if step >= xbm_start else None)
         else:
             # draw, embed, draw, embed: the random stream of the trainer before tailor_v5 D (bit-identical defaults)
             xf = fs.draw(y)

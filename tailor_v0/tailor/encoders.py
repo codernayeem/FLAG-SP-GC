@@ -59,12 +59,13 @@ def cache_dir() -> str:
     return d
 
 
-def groups_by_len(lengths: list[int]) -> list[list[int]]:
-    """Indices grouped by exact length, chunked to SEG_BATCH."""
+def groups_by_len(lengths: list[int], size: int | None = None) -> list[list[int]]:
+    """Indices grouped by exact length, chunked to `size` (default SEG_BATCH)."""
+    size = size or SEG_BATCH
     g: dict[int, list[int]] = defaultdict(list)
     for i, n in enumerate(lengths):
         g[n].append(i)
-    return [idx[j : j + SEG_BATCH] for idx in g.values() for j in range(0, len(idx), SEG_BATCH)]
+    return [idx[j : j + size] for idx in g.values() for j in range(0, len(idx), size)]
 
 
 def sorted_batches(lengths: list[int], size: int, max_padded: int | None = None) -> list[list[int]]:

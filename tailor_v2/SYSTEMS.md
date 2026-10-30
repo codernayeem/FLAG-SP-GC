@@ -6,7 +6,70 @@ held by the user, not stored here). Contents: `system.json` (members per track, 
 sha256, git sha, row snapshot), and per member `seed<k>.pt` (trained head) + `seed<k>_stats.npz` (frozen scoring
 statistics from training rows: gender directions, voice-to-face age calibration).
 
-## p023_fam6_d1_siglip_full (CodaBench 17.14, best so far; 2026-10-13)
+## RULE (USER DECISION 2026-10-25): no list-language switch, no cohort normalisation
+p022 and p023 apply the age cue only on English lists. That reads test-list information and could count as a
+"test-specific decision rule" under the official FAQ (`docs/organiser_faq_2026-10.md`, `docs/compliance.md`), so it is
+dropped: `tv1.score.Scorer` and `tv2.system.frozen_scorer` refuse `age_agree.langs` and `asnorm`. p022 and p023 are
+kept only as history; to reproduce them set `TV_LEGACY_SCORING=1`. Never submit them again; use p024.
+`tv2.system.score` now reads each member's frozen score config (system.json), not the checkpoint's training config.
+
+## p026_fam8_peg (8 members: p024 + PE-Core G twins; CodaBench 16.82, BEST, reference for the next phases; 2026-10-30)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-30) | **13.29** | **13.80** | **18.94** | **21.25** | **16.82** |
+| estimator (not CodaBench) | 19.05 | 18.49 | 22.00 | 22.89 | 20.61 |
+- Zip: `subs/tailor_v8_fam8_peg_full.zip` (sha1 cfb11cbdd7d320d15dced998182e2a633a2300a1). Equal mean of 8 members on both
+  tracks: p024's 4 members (`*_e_s2_full`, as in p025) and the same 4 configs with `pe_core_g14` (PE-Core G/14 at
+  336 px, pass `fgen4`, `tailor_v0/tailor/general4.py`) added to the face set (`*_g_peg_full`, `tailor_v8/sweeps/v8_peg.sh`).
+  Same scoring as p024/p025. Holdout twin `fam8_peg` CV 15.30 (p025 15.44). One of 4 pre-chosen mixes (tailor_v8 NOTES
+  E2), both better than p025 by less than the 0.35 estimator rule; CodaBench -0.13 vs p025 (ng_en -0.40, ng_bn +0.43,
+  g_en 0, g_bn -0.55).
+- Not archived on E: (gain 0.13 < 1-2 points).
+- Member runs are reached through symlinks in `tailor_v7/x8/runs` (`TV_ROOT=tailor_v7/x8` for tv2.family / freeze).
+- Frozen on CPU at git 123e73c (that commit was then amended only to add these notes; code identical) and verified:
+  zip within 1e-6. Read-only.
+- Eval path: `tv2/evallists.py` runs the `fgen4` pass (PE-Core G, ~18 faces/s on the RTX 4070) for new lists. Dev dry run
+  (`lists_devdry`, features from the raw files): max |score diff| vs the zip 7.6e-4 (extraction jitter), estimator cells
+  identical (20.61).
+- Reference for the next phases (USER 2026-10-30): beat p026 = holdout CV 15.30, full estimator 20.61, CodaBench 16.82.
+
+## p025_fam8_pe_mix (8 members: p024 + PE-Core twins; CodaBench 16.95; 2026-10-27)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-27) | **13.69** | **13.37** | **18.94** | **21.80** | **16.95** |
+| estimator (not CodaBench) | 19.44 | 17.92 | 22.81 | 23.02 | 20.80 |
+- Zip: `subs/tailor_v7_fam8_pe_mix_full.zip` (sha1 664de67f8b7e7276235183f67ec651d2e038fd57). Equal mean of 8 members on both
+  tracks: p024's 4 members (their exact retrained twins `*_e_s2_full` from `tailor_v6/sweeps/f_e.sh`; the e_s2 family zip
+  equals the p024 zip, max diff 0) and the same 4 configs with `pe_core_l14` added to the face set (`*_g_pe_full`,
+  `tailor_v7/sweeps/f_g.sh`). Same scoring as p024 (gender cue on no_gender, gender direction removed on gender lists,
+  age cue on every list). Holdout twin `fam8_mix` CV 15.44 (p024 15.64). One pre-chosen candidate (tailor_v7 NOTES
+  E6 step 2b); under the 0.35 estimator rule, so a tie that the user chose to send to CodaBench; CodaBench -0.30 vs p024.
+- Not archived on E: (gain 0.30 < 1-2 points).
+- Member runs are reached through symlinks in `tailor_v7/x8/runs` (`TV_ROOT=tailor_v7/x8` for tv2.family / freeze).
+- Frozen on CPU and verified: members within 1.7e-7, zip within 1e-6; `idsets/` added (sa, savb lists of the configs).
+- Eval path: `tv2/evallists.py` now runs the `fgen3` pass (PE-Core) for new lists. Dev dry run (`lists_devdry`, features
+  from the raw files): max |score diff| vs the zip 7.8e-4 (extraction jitter), estimator cells identical (20.80).
+
+## p024_fam6_d1_siglip_full_ageall (compliant p023; CodaBench 17.25, best compliant; 2026-10-25)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-27) | **13.69** | **14.08** | **19.14** | **22.07** | **17.25** |
+| estimator (not CodaBench) | 19.44 | 17.92 | 23.22 | 23.43 | 21.00 |
+- Zip: `subs/tailor_v5_fam6_d1_siglip_full_ageall.zip` (sha1 280461ad97499019dbe961be47f6aa08b0ba515a). The p023 models,
+  seeds and statistics, rescored with the age cue on ALL lists (`tv2.rescore <run>_d1_full <run>_d1_full_ageall --set
+  score.age_agree.langs=null`; each rescored run dir has a `models` symlink to the p023 member run). Holdout twin
+  `fam6_d1_ageall` CV 15.64 (local CV never used the language switch, so it equals p023's).
+- The other candidate, no age cue at all (`fam6_d1_full_noage`), is worse on both: CV 16.39, estimator 21.13.
+- Same scoring as p021 (gender cue on no_gender lists, gender direction removed on gender lists, age cue everywhere).
+  Expected CodaBench was about 17.7; real 17.25. Dropping the switch cost only +0.11 vs p023 (only g_bn moved, 21.66 -> 22.07).
+- Frozen and verified: members within 5e-8, zip within 1e-6.
+- Archived on E: 2026-10-27 by USER REQUEST: `E:\FLAG27_archive\systems\p024_fam6_d1_siglip_full_ageall.zip`, AES-256,
+  7-Zip test OK, extracted copy identical to the staged files (33), sha256
+  1fdd54e74bb114d30b0ccb3b0c03264cac33ade9b3a87f0989dbf702b6116d2c (temp and E: copies match). Besides the frozen system it
+  holds `idsets/` (sa, savb lists from each member's config; the local frozen copy lacks them, same files as p023's idsets),
+  `submission/` (the uploaded zip) and `ARCHIVE_NOTE.txt`.
+
+## p023_fam6_d1_siglip_full (CodaBench 17.14, switch, superseded by p024; 2026-10-13)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|
 | **CodaBench** (dev, relayed by the user 2026-10-13) | **13.69** | **14.08** | **19.14** | **21.66** | **17.14** |

@@ -38,9 +38,24 @@ def mean_of(names: list[str], weights: list[float] | None):
     return cv / s, dev / s
 
 
+def member_snapshot(names: list[str]) -> dict | None:
+    """The members' common rows_snapshot: CV trials must be built on the rows the members saw (the VoxBlink2 fetch
+    appends rows between runs; 2026-10-25 a family built after a fetch round had shifted VoxCeleb2/VoxBlink2 trials)."""
+    import yaml
+
+    snaps = {json.dumps(yaml.safe_load((run_dir(n) / "config.yaml").read_text()).get("rows_snapshot"), sort_keys=True)
+             for n in names if (run_dir(n) / "config.yaml").exists()}
+    if len(snaps) > 1:
+        raise ValueError(f"members have different rows_snapshot: {snaps}")
+    return json.loads(snaps.pop()) if snaps else None
+
+
 def family(name: str, ng: list[str], g: list[str], w_ng=None, w_g=None, split_seed: int = 0) -> dict:
-    held = SP.holdout_ids(split_seed)
-    trials = SP.build_trials(held, split_seed)
+    from tv2.system import snapshot
+
+    with snapshot(member_snapshot(list(dict.fromkeys(ng + g)))):
+        held = SP.holdout_ids(split_seed)
+        trials = SP.build_trials(held, split_seed)
     pairs = D.dev_pairs()
     for n in set(ng + g):
         p = pd.read_parquet(run_dir(n) / "dev_sim.parquet")

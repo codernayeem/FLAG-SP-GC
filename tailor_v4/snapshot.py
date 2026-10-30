@@ -29,7 +29,10 @@ def main() -> None:
     ids = sorted(set(fs.identity) & set(vs.identity))
     fetched = [s for lang in SA if (RAW / lang).is_dir() for s in (RAW / lang).iterdir()]
     wavs = sum(1 for s in fetched for _ in s.glob("*.wav"))
-    print(f"rows_snapshot={{voxblink2: {{voice: {len(v)}, face: {len(f)}}}}}")
+    # tv2 cuts the de-duplicated rows_table (one row per sha1), not the item files (2026-10-25 fix: item counts
+    # were printed before, which reach rows of the next fetch round)
+    print(f"rows_snapshot={{voxblink2: {{voice: {v.sha1.nunique()}, face: {f.sha1.nunique()}}}}}"
+          f"  (items: {len(v)} voice, {len(f)} face)")
     print(f"South Asian VoxBlink2: {len(ids)} ids embedded ({len(vs)} voice rows, "
           f"{len(vs) / max(len(ids), 1):.2f} per id); fetched {len(fetched)} speakers, {wavs} clips")
     if len(sys.argv) > 1:

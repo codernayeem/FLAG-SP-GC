@@ -125,3 +125,57 @@ def test_default_model_has_no_new_parameters():
     keys = set(m.state_dict())
     assert not any(k.startswith(("log_tau", "sig_", "gadv")) or "adapter" in k or "gate" in k for k in keys)
     assert "face.net.2.weight" in keys  # Center (buffers m*), Dropout, Linear: the layout of old checkpoints
+
+
+def test_scorer_refuses_cohort_normalisation():
+    """FLAG 2027 FAQ: AS-norm is forbidden even with a training-only cohort."""
+    from tv1.score import Scorer
+
+    with pytest.raises(ValueError, match="forbidden"):
+        Scorer({"asnorm": {"k": 10}}, None, None, None, None, set())
+
+
+def test_scorer_refuses_language_switched_cue():
+    """USER DECISION 2026-10-25: no score term may depend on the list language."""
+    from tv1.score import Scorer
+
+    with pytest.raises(ValueError, match="langs is forbidden"):
+        Scorer({"age_agree": {"w": 0.06, "langs": ["English"]}}, None, None, None, None, set())
+
+
+def test_frozen_scorer_refuses_forbidden_scoring():
+    """The frozen-system path (tv2.system.score, tv2.evallists) applies the same guard as tv1.score.Scorer."""
+    from tv2.system import frozen_scorer
+
+    for score in ({"asnorm": {"k": 10}}, {"age_agree": {"w": 0.06, "langs": ["English"]}}):
+        with pytest.raises(ValueError, match="forbidden"):
+            frozen_scorer({"score": score}, {})
+    assert frozen_scorer({"score": {"age_agree": {"w": 0.06, "langs": None}}}, {"calib": [0.0, 1.0]}).calib == (0.0, 1.0)
+
+
+def test_video_pairs_draw_same_video_voice_rows():
+    import numpy as np
+    import pandas as pd
+    from tv2.train import VideoPairs
+
+    fr = pd.DataFrame({"identity": ["a", "a", "b", "c", "a"], "video": ["v1", "v2", "v3", "", "v1"]})
+    vr = pd.DataFrame({"identity": ["a", "a", "a", "b", "c"], "video": ["v1", "v1", "v9", "v3", ""]})
+    vp = VideoPairs(fr, np.array([True, True, True, True, False]), vr, np.ones(5, bool), pd.Index(["a", "b", "c"]))
+    torch.manual_seed(0)
+    frows = torch.tensor([0, 1, 2, 3, 4] * 50, device=vp.vrows.device)
+    has, rows = vp.voice_rows(frows)
+    assert has.view(50, 5).cpu().tolist()[0] == [True, False, True, False, False]  # no v2 voice, no video, face dropped
+    r = rows.view(50, 5).cpu()
+    assert set(r[:, 0].tolist()) == {0, 1} and set(r[:, 2].tolist()) == {3}
+
+
+def test_link_pairs_draw_only_linked_voice_rows():
+    import numpy as np
+    from tv2.train import LinkPairs
+
+    vp = LinkPairs(np.array([2, 0, 2, 0]), np.array([7, 5, 9, 5]), n_face=4)
+    torch.manual_seed(0)
+    has, rows = vp.voice_rows(torch.tensor([0, 1, 2, 3] * 50, device=vp.vrows.device))
+    has, rows = has.view(50, 4).cpu(), rows.view(50, 4).cpu()
+    assert has[0].tolist() == [True, False, True, False]
+    assert set(rows[:, 0].tolist()) == {5} and set(rows[:, 2].tolist()) == {7, 9}
