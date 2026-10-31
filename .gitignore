@@ -107,3 +107,9 @@ test/*.zip
 /tailor_v7/x8/
 /tailor_v8/runs/
 /tailor_v9/runs/
+
+# ground-v0 local experiment zips
+/subs_ground/
+
+# user-supplied material of the old estimator (identity names): local only
+/ground_truth_v0/old/

@@ -1,0 +1,76 @@
+{
+ "name": "ground-v0 m3_k50",
+ "created": "2026-10-31T10:25:25+00:00",
+ "code": "branch ground-v0, ground_v0/pipe.py (run: python -m ground_v0.pipe --set dev --name <name> --cfg <cfg>)",
+ "code_parent_commit": "e74876e441e22d63ef9052243549d8c0b273ecb2",
+ "config": {
+  "face_enc": [
+   "arcface_r100",
+   "adaface_ir101",
+   "pe_core_g14",
+   "facenet"
+  ],
+  "voice_enc": [
+   "wespeaker_r293",
+   "redimnet2_b6",
+   "vb2_samr100ft",
+   "ecapa2"
+  ],
+  "face_tower_w": 0.0,
+  "voice_tower_w": 0.0,
+  "k_face": 50,
+  "k_voice": 50,
+  "linkage": "average",
+  "voice_center": true,
+  "w_lift": 1.0,
+  "w_sim": 0,
+  "w_gender": 1.0,
+  "tie": 0,
+  "soft": false,
+  "assign": "both",
+  "refine": 0,
+  "tau": 4.0,
+  "cmin": 2,
+  "fallback": true,
+  "k_id": 30,
+  "w_face_feat": 1.0,
+  "w_profile": 1.0,
+  "both_tau": 0.0
+ },
+ "encoders": {
+  "arcface_r100": "insightface antelopev2/glintr100.onnx",
+  "adaface_ir101": "hf:minchul/cvlface_adaface_ir101_webface12m@54f602a0737bd1ee4a4e7e9fd089a485f397fefd",
+  "pe_core_g14": "hf:timm/vit_pe_core_gigantic_patch14_448.fb@fb096c09d13bd2e3827aed4dbdffb8a6b8e0c10b",
+  "facenet": "https://github.com/timesler/facenet-pytorch/releases/download/v2.2.9/20180402-114759-vggface2.pt",
+  "wespeaker_r293": "hf:Wespeaker/wespeaker-voxceleb-resnet293-LM@6e6bffe5bf3d772a1f143dc6dbfea58a0799ea83/voxceleb_resnet293_LM.onnx",
+  "redimnet2_b6": "github.com/PalabraAI/redimnet2@c5bbe0b76e37df698c403f8844e41304ceab6307 release v1.0.0/b6-vb2+vox2_v0-lm.pt sha256 e0a7d340a92f798720d1208949aa6a6bd0cddcb0ba7d4cec33596a17a484e6a2",
+  "vb2_samr100ft": "modelscope dataset wenet/wespeaker_pretrained_models (https://modelscope.cn/api/v1/datasets/wenet/wespeaker_pretrained_models/oss/tree)/voxblink2_samresnet100_ft.onnx sha256 c745571610ae105494a122e0597e5806e3f2e5de5a77e9ba91c915572e41861a",
+  "ecapa2": "hf:Jenthe/ECAPA2@207cb6d137c671a12ba820ebec3b719549b06c0f/ecapa2.pt sha256 9b12f6bfdb641297eb7a8c04993d0a62944586e4a1db52cc2ba86aec08980570"
+ },
+ "labels_sha256": "750683d5117c282ae6c3d3dabf612e9bb9b42f3e1f46cb9c33d7b70d86b9094d",
+ "positives_per_cell": {
+  "gender/Bangla": 0.5027,
+  "gender/English": 0.5031,
+  "no_gender/Bangla": 0.505,
+  "no_gender/English": 0.506
+ },
+ "backtest": {
+  "submissions": [
+   "p013",
+   "p014",
+   "p015",
+   "p016",
+   "p017",
+   "p019",
+   "p020",
+   "p021",
+   "p022",
+   "p023",
+   "p024",
+   "p025",
+   "p026"
+  ],
+  "mae_overall": 0.291,
+  "bias_overall": 0.291
+ }
+}

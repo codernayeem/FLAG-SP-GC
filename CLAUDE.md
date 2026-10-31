@@ -136,6 +136,16 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
   (they read the estimator's label file). No Kaggle: train locally.
 - Candidate `subs/fuse_nayeem_s08_tailor_p013_w05.zip` (estimator 24.75) is dev-only (s08 cannot score eval lists).
 
+## ground-v0 (branch `ground-v0`, USER 2026-10-31): new local dev estimator
+- `ground_truth_v0/new/` (labels m3_k50, README, meta.json, backtest.csv): dev pseudo ground truth from clustering the
+  dev faces and voices and linking clusters through trial co-occurrence (`ground_v0/`, notes `ground_v0/NOTES.md`).
+  Back-test vs 13 real CodaBench results: MAE 0.29, Spearman 0.995 (old `ground_truth_estimator/`: 3.49, 0.956).
+  Use: `python ground_truth_v0/new/evaluate_submission.py <zip>` (CodaBench format); report as "estimator, not
+  CodaBench"; gaps under ~0.5 are ties (~1% label error).
+- Local research only, isolated from the main path (`tests/test_ground_v0.py`). Agreed limits: no CodaBench probe zips,
+  no real-identity lookups, never the celebrity-name columns; `ground_truth_v0/old/` (user-supplied, identity names) is
+  git-ignored. Eval-phase use: the user decides after a rules check.
+
 ## Embeddings (done 2026-10-05)
 - ALL embeddings are extracted (`tailor_data/features/`, 16 sources, 6 face + 5 voice encoders + attributes). Recipes,
   columns and loading code: `tailor_v0/README.md`; a transferable bundle `flag27_embeddings_tailor_v0.zip` has its own README.
