@@ -56,6 +56,9 @@ tailor_v5 D (fusion and loss study; every option off by default, defaults reprod
          pair_level: video | segment            (tailor_v8) segment: the same speech segment where known (FLAG
                                                 train pairs, VoxCeleb2 clips, VoxBlink2 segments), else the same video
          pair_groups: [flag]                    (tailor_v8) segment pairing only for these source groups
+         drop: path                             (tailor_v9) parquet (kind face|voice|id, source, key): training rows
+                                                (key = sha1) and identities (key = identity) never used; held-out
+                                                identities are excluded before, so CV trials never change
 """
 
 from __future__ import annotations
@@ -329,6 +332,22 @@ def identity_weights(vr: pd.DataFrame, id_index: pd.Index, tcfg: dict) -> np.nda
     return w / w.sum()
 
 
+def apply_drop(path: str, fr: pd.DataFrame, fkeep: np.ndarray, vr: pd.DataFrame, vkeep: np.ndarray, log=print):
+    """tailor_v9 data filters: remove listed rows / identities from the training masks."""
+    from tv1 import data as D
+
+    d = pd.read_parquet(D.REPO / path)
+    ids = set(d.key[d.kind == "id"])
+    out = []
+    for kind, r, keep in (("face", fr, fkeep), ("voice", vr, vkeep)):
+        k = d[d.kind == kind]
+        hit = pd.MultiIndex.from_frame(r[["source", "sha1"]]).isin(pd.MultiIndex.from_arrays([k.source, k.key]))
+        hit |= r.identity.isin(ids).to_numpy()
+        log(f"drop {path}: {kind} {int((keep & hit).sum())} of {int(keep.sum())} training rows")
+        out.append(keep & ~hit)
+    return out[0], out[1]
+
+
 def subsample_ids(vr: pd.DataFrame, id_index: pd.Index, frac: dict) -> pd.Index:
     """Keep a fixed fraction of the identities per source group (identity-scaling curve). Key 'external' = every
     group but FLAG. Membership is a hash of the identity name, so smaller fractions are subsets of larger ones."""
@@ -413,6 +432,8 @@ def fit(cfg: dict, fbank, vbank, held: set[str], seed: int, log=print):
     vkeep = ~vr.identity.isin(held).to_numpy() & (use_aug | ~vr.aug.to_numpy()) & ~vr.source.map(group).isin(excl).to_numpy()
     if tcfg.get("voice_filter") == "non_english_external":
         vkeep &= vr.english.to_numpy() | (vr.source.map(group) == "flag").to_numpy()
+    if tcfg.get("drop"):
+        fkeep, vkeep = apply_drop(tcfg["drop"], fr, fkeep, vr, vkeep, log)
     id_index = pd.Index(sorted(set(fr.identity[fkeep]) & set(vr.identity[vkeep])))
     if tcfg.get("id_frac"):
         id_index = subsample_ids(vr[vkeep], id_index, tcfg["id_frac"])

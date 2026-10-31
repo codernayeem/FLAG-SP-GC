@@ -179,3 +179,18 @@ def test_link_pairs_draw_only_linked_voice_rows():
     has, rows = has.view(50, 4).cpu(), rows.view(50, 4).cpu()
     assert has[0].tolist() == [True, False, True, False]
     assert set(rows[:, 0].tolist()) == {5} and set(rows[:, 2].tolist()) == {7, 9}
+
+
+def test_apply_drop_removes_listed_rows_and_identities(tmp_path):
+    import numpy as np
+    import pandas as pd
+    from tv2.train import apply_drop
+
+    fr = pd.DataFrame({"source": ["a", "a", "b", "b"], "sha1": ["f1", "f2", "f1", "f3"], "identity": ["x", "x", "y", "z"]})
+    vr = pd.DataFrame({"source": ["a", "b", "b"], "sha1": ["v1", "v2", "v3"], "identity": ["x", "y", "z"]})
+    d = pd.DataFrame({"kind": ["face", "voice", "id"], "source": ["b", "a", ""], "key": ["f1", "v1", "z"]})
+    p = tmp_path / "drop.parquet"
+    d.to_parquet(p)
+    fk, vk = apply_drop(str(p), fr, np.array([True, True, True, False]), vr, np.ones(3, bool), log=lambda *_: None)
+    assert fk.tolist() == [True, True, False, False]  # (b, f1) dropped; (a, f1) kept: rows are keyed by source too
+    assert vk.tolist() == [False, True, False]  # (a, v1) dropped, identity z dropped
