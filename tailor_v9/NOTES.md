@@ -117,3 +117,107 @@ Results (2026-10-31; extraction 15:31-04:32, 0 errors beyond the files every voi
   in tailor_v8 fam8_seg, so gaps of this size between families are noise. Not an upload candidate (full estimator worse).
 - Voice side: ReDimNet v1, ReDimNet2 and ECAPA2 all tie or lose; stronger speaker encoders do not transfer to face-voice
   matching beyond the five we use. vgen6 stays extracted (not in tv2/evallists.py: no system uses it).
+
+## Step 4: MetaCLIP2 (2026-10-31, USER: "go tailor_v9 & start working on MetaCLIP2"; `sweeps/v9_mc.sh`, table `mc_table.py`)
+Lead from the look-back on the NEW dev estimator (`ground_v0/LOOKBACK.md`): g_pemc (+PE-Core L + MetaCLIP2) holdout
+family 16.64 vs g_pe 17.33, full 16.94 vs 17.15. From now on the comparison uses the new estimator
+(`ground_truth_v0/new/`, estimator, not CodaBench); the old one is still logged. Rule fixed before results, vs p026
+(holdout CV 15.30 / full new estimator 17.06): CV better and new estimator better by > 0.3 = replacement; both better by
+less = upload candidate.
+
+Step 1, families of existing members (no training):
+| family | holdout CV | new holdout | new full | old full |
+|---|---:|---:|---:|---:|
+| p026 fam8_peg (e_s2 + g_peg) | 15.30 | 17.22 | 17.06 | 20.61 |
+| fam8_pemc_mix (e_s2 + g_pemc) | 15.51 | 17.00 | 16.98 | 20.75 |
+| fam12_peg_pemc (e_s2 + g_peg + g_pemc) | 15.31 | 17.08 | 16.93 | 20.57 |
+| fam8_peg_pemc (g_peg + g_pemc) | 15.37 | 16.94 | 16.96 | 20.92 |
+- All ties: CV not better, new-estimator gain 0.08-0.13 (< 0.3). The g_pemc gain seen alone shrinks once mixed with
+  p026's members.
+
+Rule revised (USER 2026-10-31: "it should be like 0.1 ... I need as much as high score"). Measured resolution of the new
+estimator on DIFFERENCES between systems (13 real CodaBench results, 78 pairs, `ground_truth_v0/new/backtest.csv`):
+error sd 0.11, mean |error| 0.12, max 0.36; 2 of 31 close pairs in the wrong order (both real gaps <= 0.10). The 0.3 bar came
+from the absolute error (MAE 0.29) and was too strict. New rule vs p026: new-estimator gain >= 0.2 with CV not worse by more
+than 0.1 = replacement candidate; gain 0.1-0.2 with CV not worse by more than 0.1 = upload candidate (CodaBench decides).
+Under it, step 1 gives one upload candidate: fam12_peg_pemc (16.93, gain 0.13, CV 15.31).
+
+Step 2, new members g_pegmc (p024 recipe, face + pe_core_g14 + metaclip2_vith14), holdout and full, then families
+(estimator, not CodaBench; old estimator in the table from `mc_table.py`):
+| family | holdout CV | new holdout | new full | old full |
+|---|---:|---:|---:|---:|
+| p026 fam8_peg | 15.30 | 17.22 | 17.06 | 20.61 |
+| fam8_pegmc (e_s2 + g_pegmc) | 15.51 | 17.00 | 16.98 | 20.75 |
+| fam12_pegmc (e_s2 + g_peg + g_pegmc) | 15.40 | 17.14 | 17.06 | 20.79 |
+| fam16_mc (e_s2 + g_peg + g_pemc + g_pegmc) | 15.46 | 16.82 | 17.11 | 20.88 |
+- No replacement. MetaCLIP2 families gain on the holdout models (up to -0.40) but not on the full models (-0.08 to
+  +0.05); the holdout-vs-full gap shows retraining noise of about 0.2-0.4 on top of the estimator's 0.11.
+- Upload candidate (revised rule): fam12_peg_pemc only (full 16.93, gain 0.13 on full and 0.14 on holdout, CV 15.31):
+  `tailor_v7/x8/runs/20261031T105144Z_fam12_peg_pemc_full/fam12_peg_pemc_full.zip`. Not frozen yet.
+- fam8_pegmc and fam8_pemc_mix share CV 15.51 by coincidence (per-cell CVs differ).
+
+## Step 5: score cue weights on p026 (2026-10-31, USER: "Start & go from step 2"; `cues.py`)
+All cues are model-independent and added to every member, so p026's cue-free similarity = family - cues (checked against
+one member rescored with both cues at 0: max error 5e-8). Grid fixed in advance: gender weight per track, age weight per
+track (track switch allowed, no language switch), voice age audeering | ridge; selection on holdout CV.
+- Current weights are the CV optimum for the age cue (a 0.06 on both tracks). Age cue off: CV 15.87, full 17.40-17.53
+  (g_en 20.70 vs 18.85); a 0.09: ng_bn 15.09 vs 13.94 (the age cue hurts Bangla no_gender lists when stronger).
+- Gender weight on no_gender lists 0.06-0.12: CV 15.19-15.23, new estimator full 16.92-16.97, holdout 17.13-17.19
+  (p026 15.30 / 17.06 / 17.22). A small plateau; the gain is on ng_en (13.65 -> 13.25). On gender lists it does nothing.
+- Ridge voice age: CV-best of the grid (14.87) but new estimator full 17.20-17.26 (worse; g_en 19.26, g_bn 22.06).
+
+## Step 6: more age signals (`ages.py`), existing attribute caches only
+Face age MiVOLO | InsightFace | mean; voice age audeering | aud24 | ridge | means; all mapped to the MiVOLO scale on
+training identities. Same rule. Result (CV-best weights per source; estimator, not CodaBench):
+| face | voice | CV | new hold | new full | ng_bn |
+|---|---|---:|---:|---:|---:|
+| mivolo | aud (p026 source) | 15.17 | 16.93 | 16.92 | 13.51 |
+| mivolo | aud24 (CV-best overall) | 14.80 | 17.86 | 17.81 | 15.78 |
+| mivolo | ridge | 14.85 | 17.59 | 17.42 | 14.22 |
+| mivolo | aud+aud24+ridge | 14.99 | 17.39 | 17.16 | 14.51 |
+| insight | any | 15.45-15.59 | 17.42-17.77 | 17.05-17.59 | |
+- NEGATIVE: every voice-age model that helps CV hurts the dev Bangla lists (CV has no Bangla speech). InsightFace face
+  age is worse than MiVOLO everywhere. The audeering 6-layer voice age stays.
+- Only change kept: gender_agree.w 0.03 -> 0.09 (no_gender lists), built as a real system by rescoring the 16 members
+  (`sweeps/v9_g09.sh` -> fam8_peg_g09).
+
+Step 5 result, real systems (members rescored by `tv2.rescore`, then `tv2.family`; estimator, not CodaBench):
+| family | holdout CV | new hold | new full | old full | full ng_en / ng_bn / g_en / g_bn |
+|---|---:|---:|---:|---:|---|
+| p026 fam8_peg | 15.30 | 17.22 | 17.06 | 20.61 | 13.65 / 13.94 / 18.85 / 21.78 |
+| fam8_peg_g09 | 15.19 | 17.13 | 16.92 | 20.47 | 13.25 / 13.79 / 18.85 / 21.78 |
+| fam12_peg_pemc_g09 (+ MetaCLIP2 members) | 15.21 | 16.91 | 16.86 | 20.64 | 13.25 / 13.79 / 18.44 / 21.95 |
+- fam8_peg_g09 matches the analytic prediction exactly. fam12_peg_pemc_g09: gain 0.20 full / 0.31 holdout, CV -0.09 =
+  replacement candidate under the revised rule (at its edge); fam8_peg_g09: gain 0.14 / 0.09, CV -0.11 = upload candidate.
+- Frozen (CPU) as `tailor_data/systems/cand_fam12_peg_pemc_g09` and `cand_fam8_peg_g09`: original members +
+  `score_override {gender_agree: {w: 0.09}}`, snapshot voxblink2 voice 32326 / face 32569. verify: zip within 1e-6
+  (members differ by up to 0.06 on no_gender rows, the override itself). Zips `subs/tailor_v9_fam12_peg_pemc_g09_full.zip`,
+  `subs/tailor_v9_fam8_peg_g09_full.zip`. Not on CodaBench yet.
+
+## Step 7: 3 more seeds per member (`sweeps/v9_seeds.sh`, 50 min GPU)
+Seeds 3-5 for all 12 configs of fam12_peg_pemc_g09 (holdout + full, gender_agree.w 0.09). Estimator, not CodaBench:
+| family | CV | new hold | new full | full ng_en / ng_bn / g_en / g_bn |
+|---|---:|---:|---:|---|
+| p026 | 15.30 | 17.22 | 17.06 | 13.65 / 13.94 / 18.85 / 21.78 |
+| fam12_peg_pemc_g09 (seeds 0-2) | 15.21 | 16.91 | 16.86 | 13.25 / 13.79 / 18.44 / 21.95 |
+| fam12_s345 (seeds 3-5) | 15.32 | 16.92 | 17.00 | 13.33 / 13.79 / 18.83 / 22.05 |
+| fam12_g09_s6 (seeds 0-5) | 15.22 | 16.96 | 16.95 | 13.45 / 13.79 / 18.65 / 21.92 |
+| fam8_peg_g09 (seeds 0-2) | 15.19 | 17.13 | 16.92 | 13.25 / 13.79 / 18.85 / 21.78 |
+| fam8_s345 (seeds 3-5) | 15.29 | 17.38 | 17.10 | 13.05 / 13.65 / 19.64 / 22.05 |
+| fam8_g09_s6 (seeds 0-5) | 15.24 | 17.28 | 16.98 | 13.25 / 13.65 / 19.23 / 21.78 |
+- Seed lottery measured: same configs, other seeds move CV by 0.10-0.11 and the new estimator (full) by 0.14-0.18,
+  the same size as the gains we chase. Part of the 3-seed candidates' gain was lucky seeds.
+- Rule: fam12_g09_s6 replaces its 3-seed twin (CV +0.01, full +0.09: not both worse by > 0.1). Honest gain vs p026:
+  CV -0.08, full -0.11, holdout -0.26. Frozen `tailor_data/systems/cand_fam12_g09_s6` (24 members, override
+  gender_agree.w 0.09; verify zip 1e-6), zip `subs/tailor_v9_fam12_g09_s6_full.zip`
+  (sha1 05805dabca9049de1e61290f52d8afa0c756d69e).
+
+## CodaBench: p027 = fam12_g09_s6 = 16.71 (relayed by the user 2026-10-31; NEW BEST, p026 16.82)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| CodaBench p027 | 12.70 | 13.66 | 18.94 | 21.53 | 16.71 |
+| CodaBench p026 | 13.29 | 13.80 | 18.94 | 21.25 | 16.82 |
+| new estimator p027 / p026 | 13.45 / 13.65 | 13.79 / 13.94 | 18.65 / 18.85 | 21.92 / 21.78 | 16.95 / 17.06 |
+- Real gain 0.11 = the new estimator's predicted 0.11 (old estimator: 20.66 vs 20.61, wrong direction). The gain is on
+  no_gender lists (ng_en -0.59, the gender weight), as predicted; gender lists 0 / +0.28 (estimator: -0.20 / +0.14).
+- Frozen `tailor_data/systems/p027_fam12_g09_s6` (renamed from cand_fam12_g09_s6), read-only, `tailor_v2/SYSTEMS.md`.

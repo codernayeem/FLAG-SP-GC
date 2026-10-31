@@ -78,3 +78,7 @@ called non-matches, plus its prototype guesses. 97.5% of the disagreements are t
 - Iterate on the mirror: K selection without the known 30, HDBSCAN / Leiden, EM refinement of low-margin items,
   voice whitening per language; step 7 (VoxBlink2 Bengali speakers) only if Bangla voice clustering limits.
 - Disagreement analysis new vs old labels by old confidence (label/confidence columns only).
+
+## Out-of-sample point (2026-10-31): p027
+Estimated before upload 16.95, CodaBench 16.71 (error +0.24; cells +0.75 / +0.13 / -0.29 / +0.39). Gap vs p026:
+estimated -0.11, real -0.11. First result after the back-test; consistent with MAE 0.29 and difference sd 0.11.

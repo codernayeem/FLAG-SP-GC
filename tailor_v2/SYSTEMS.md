@@ -13,6 +13,26 @@ dropped: `tv1.score.Scorer` and `tv2.system.frozen_scorer` refuse `age_agree.lan
 kept only as history; to reproduce them set `TV_LEGACY_SCORING=1`. Never submit them again; use p024.
 `tv2.system.score` now reads each member's frozen score config (system.json), not the checkpoint's training config.
 
+## p027_fam12_g09_s6 (24 members: p026 configs + MetaCLIP2 configs, 6 seeds each; CodaBench 16.71, BEST; 2026-10-31)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-10-31) | **12.70** | **13.66** | **18.94** | **21.53** | **16.71** |
+| new dev estimator `ground_truth_v0/new` (not CodaBench) | 13.45 | 13.79 | 18.65 | 21.92 | 16.95 |
+| old estimator (not CodaBench) | 18.45 | 18.49 | 22.40 | 23.30 | 20.66 |
+- Zip: `subs/tailor_v9_fam12_g09_s6_full.zip` (sha1 05805dabca9049de1e61290f52d8afa0c756d69e). Equal mean of 24 member
+  runs on both tracks: the 4 p024 configs (`*_e_s2_full`), their PE-Core G twins (`*_g_peg_full`) and their PE-Core L +
+  MetaCLIP2 twins (`*_g_pemc_full`, tailor_v7 E6), each with seeds 0-2 (original runs) and seeds 3-5 (`*_s345_full`,
+  `tailor_v9/sweeps/v9_seeds.sh`).
+- Scoring: as p024-p026 except `gender_agree.w` 0.09 on no_gender lists (was 0.03), stored as the system-level
+  `score_override {gender_agree: {w: 0.09}}`; age cue 0.06 on all lists, gender direction removed on gender lists. No
+  language switch, no cohort norm, no Tier A. The weight was chosen on holdout CV (`tailor_v9/cues.py`), checked on the
+  new dev estimator (`tailor_v9/NOTES.md` steps 5-7).
+- Holdout twin `fam12_g09_s6`: CV 15.22 (p026 15.30). Snapshot voxblink2 voice 32326 / face 32569.
+- Frozen on CPU at git 287db05 + uncommitted tailor_v9 scripts (tv2 code unchanged), renamed from cand_fam12_g09_s6,
+  verified: zip within 1e-6 (members differ by up to 0.06 on no_gender rows: the override). Read-only.
+- Eval path: needs the `fgen4` (PE-Core G) and `fgen3` (PE-Core L, MetaCLIP2) face passes for new lists.
+- Not archived on E: (gain 0.11 < 1-2 points).
+
 ## p026_fam8_peg (8 members: p024 + PE-Core G twins; CodaBench 16.82, BEST, reference for the next phases; 2026-10-30)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|
