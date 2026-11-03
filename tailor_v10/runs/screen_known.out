@@ -1,0 +1,12 @@
+trials 19376; gender cells 9688; matched set 5850 (1006 negatives)
+p024 set                     lam   1.0 matched 30.02  g_mean 26.06  flag_g 26.54 mavU_g 27.20
+p024 + pe_core_g14           lam   1.0 matched 30.02  g_mean 25.82  flag_g 25.71 mavU_g 26.30
+p027 set (base)              lam   1.0 matched 29.72  g_mean 25.98  flag_g 25.59 mavU_g 26.55
+clip_vitl14                  lam  10.0 matched 30.72  g_mean 26.84  flag_g 27.96 mavU_g 26.55
+clip_vith14                  lam   1.0 matched 32.41  g_mean 28.60  flag_g 26.30 mavU_g 29.40
+farl_b16                     lam  10.0 matched 33.50  g_mean 28.11  flag_g 28.44 mavU_g 27.60
+pe_core_l14                  lam   1.0 matched 32.97  g_mean 29.34  flag_g 30.92 mavU_g 28.35
+pe_core_g14                  lam  10.0 matched 33.00  g_mean 28.30  flag_g 28.55 mavU_g 27.15
+metaclip2_vith14             lam   1.0 matched 32.80  g_mean 30.19  flag_g 31.16 mavU_g 29.20
+
+trust check (PE-Core G lowers matched EER over the p024 set): False

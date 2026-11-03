@@ -1,0 +1,43 @@
+2026-11-03 02:14:58 freeze start
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_fam12_pemg_s6
+{
+ "p2r1_fn_r100_clip_l12_e_s2_full": 0.05985354591388678,
+ "p2r1_fn_r100_fc7_clip_l12_e_s2_full": 0.059853569433455545,
+ "p2r1_mlp_l12_e_s2_full": 0.05985357437624744,
+ "p2r1_fn_farl_cliph_l12_e_s2_full": 0.05985356300969391,
+ "p2r1_fn_r100_clip_l12_g_peg_full": 0.05985358565031662,
+ "p2r1_fn_r100_fc7_clip_l12_g_peg_full": 0.05985357571620914,
+ "p2r1_mlp_l12_g_peg_full": 0.05985356753120849,
+ "p2r1_fn_farl_cliph_l12_g_peg_full": 0.059853571289817276,
+ "p2r1_fn_r100_clip_l12_g_pemg_full": 8.327038036881618e-08,
+ "p2r1_fn_r100_fc7_clip_l12_g_pemg_full": 9.583348620223475e-08,
+ "p2r1_mlp_l12_g_pemg_full": 1.5260693461693897e-07,
+ "p2r1_fn_farl_cliph_l12_g_pemg_full": 9.484300267370571e-08,
+ "p2r1_fn_r100_clip_l12_e_s2_s345_full": 1.0220795743087763e-07,
+ "p2r1_fn_r100_fc7_clip_l12_e_s2_s345_full": 1.0171447784035337e-07,
+ "p2r1_mlp_l12_e_s2_s345_full": 1.6248706707910898e-07,
+ "p2r1_fn_farl_cliph_l12_e_s2_s345_full": 8.911100057851229e-08,
+ "p2r1_fn_r100_clip_l12_g_peg_s345_full": 8.892567965324005e-08,
+ "p2r1_fn_r100_fc7_clip_l12_g_peg_s345_full": 9.09954871453067e-08,
+ "p2r1_mlp_l12_g_peg_s345_full": 1.4212801191515467e-07,
+ "p2r1_fn_farl_cliph_l12_g_peg_s345_full": 9.50047603365256e-08,
+ "p2r1_fn_r100_clip_l12_g_pemg_s345_full": 8.86805146538272e-08,
+ "p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_full": 1.1656529064207888e-07,
+ "p2r1_mlp_l12_g_pemg_s345_full": 1.4342518084298206e-07,
+ "p2r1_fn_farl_cliph_l12_g_pemg_s345_full": 1.24589653593965e-07,
+ "zip_max_abs_diff": 1.0000000000287557e-06
+}
+zip written
+==========================================================================
+Submission: tailor_v10_fam12_pemg_s6_full.zip   polarity: distance   labels: ground-v0 m3_k50
+==========================================================================
+track       test      cond        pairs    pos        EER
+--------------------------------------------------------------------------
+no_gender   English   heard        1008    510     12.94%
+no_gender   Bangla    unheard      1406    710     13.51%
+gender      English   heard         982    494     18.42%
+gender      Bangla    unheard      1468    738     21.54%
+--------------------------------------------------------------------------
+OVERALL: mean EER over 4 cells = 0.1660 (16.60%)   [estimator, not CodaBench]
+==========================================================================
+2026-11-03 02:22:13 freeze DONE

@@ -1,0 +1,78 @@
+{'study': 'A_all12', 'configs': 12, 'seeds': '0', 'k': 1, 'heads': 12, 'cv': 15.149229857840806, 'new_full': 16.64}
+{'study': 'A_all12', 'configs': 12, 'seeds': '1', 'k': 1, 'heads': 12, 'cv': 15.182109004753702, 'new_full': 16.66}
+{'study': 'A_all12', 'configs': 12, 'seeds': '2', 'k': 1, 'heads': 12, 'cv': 15.172867298551195, 'new_full': 16.9}
+{'study': 'A_all12', 'configs': 12, 'seeds': '3', 'k': 1, 'heads': 12, 'cv': 15.245971563939836, 'new_full': 16.62}
+{'study': 'A_all12', 'configs': 12, 'seeds': '4', 'k': 1, 'heads': 12, 'cv': 15.116350710911924, 'new_full': 16.87}
+{'study': 'A_all12', 'configs': 12, 'seeds': '5', 'k': 1, 'heads': 12, 'cv': 15.152488151614671, 'new_full': 16.82}
+{'study': 'A_all12', 'configs': 12, 'seeds': '01', 'k': 2, 'heads': 24, 'cv': 15.1571090046952, 'new_full': 16.54}
+{'study': 'A_all12', 'configs': 12, 'seeds': '02', 'k': 2, 'heads': 24, 'cv': 15.047867298533884, 'new_full': 16.64}
+{'study': 'A_all12', 'configs': 12, 'seeds': '03', 'k': 2, 'heads': 24, 'cv': 15.191350710892017, 'new_full': 16.58}
+{'study': 'A_all12', 'configs': 12, 'seeds': '04', 'k': 2, 'heads': 24, 'cv': 15.07422985781601, 'new_full': 16.69}
+{'study': 'A_all12', 'configs': 12, 'seeds': '05', 'k': 2, 'heads': 24, 'cv': 15.10248815172969, 'new_full': 16.62}
+{'study': 'A_all12', 'configs': 12, 'seeds': '12', 'k': 2, 'heads': 24, 'cv': 15.135367298569284, 'new_full': 16.65}
+{'study': 'A_all12', 'configs': 12, 'seeds': '13', 'k': 2, 'heads': 24, 'cv': 15.139988151659724, 'new_full': 16.58}
+{'study': 'A_all12', 'configs': 12, 'seeds': '14', 'k': 2, 'heads': 24, 'cv': 15.208471563934385, 'new_full': 16.7}
+{'study': 'A_all12', 'configs': 12, 'seeds': '15', 'k': 2, 'heads': 24, 'cv': 15.139988151648803, 'new_full': 16.73}
+{'study': 'A_all12', 'configs': 12, 'seeds': '23', 'k': 2, 'heads': 24, 'cv': 15.135367298591065, 'new_full': 16.79}
+{'study': 'A_all12', 'configs': 12, 'seeds': '24', 'k': 2, 'heads': 24, 'cv': 15.13672985785155, 'new_full': 16.63}
+{'study': 'A_all12', 'configs': 12, 'seeds': '25', 'k': 2, 'heads': 24, 'cv': 15.102488151665696, 'new_full': 16.85}
+{'study': 'A_all12', 'configs': 12, 'seeds': '34', 'k': 2, 'heads': 24, 'cv': 15.178850710920592, 'new_full': 16.61}
+{'study': 'A_all12', 'configs': 12, 'seeds': '35', 'k': 2, 'heads': 24, 'cv': 15.211729857828239, 'new_full': 16.66}
+{'study': 'A_all12', 'configs': 12, 'seeds': '45', 'k': 2, 'heads': 24, 'cv': 15.094609004746243, 'new_full': 16.72}
+{'study': 'A_all12', 'configs': 12, 'seeds': '012', 'k': 3, 'heads': 36, 'cv': 15.09786729854531, 'new_full': 16.59}
+{'study': 'A_all12', 'configs': 12, 'seeds': '013', 'k': 3, 'heads': 36, 'cv': 15.174229857819753, 'new_full': 16.49}
+{'study': 'A_all12', 'configs': 12, 'seeds': '014', 'k': 3, 'heads': 36, 'cv': 15.13672985780989, 'new_full': 16.69}
+{'study': 'A_all12', 'configs': 12, 'seeds': '015', 'k': 3, 'heads': 36, 'cv': 15.089988151677971, 'new_full': 16.64}
+{'study': 'A_all12', 'configs': 12, 'seeds': '023', 'k': 3, 'heads': 36, 'cv': 15.174229857877393, 'new_full': 16.65}
+{'study': 'A_all12', 'configs': 12, 'seeds': '024', 'k': 3, 'heads': 36, 'cv': 15.11172985779378, 'new_full': 16.72}
+{'study': 'A_all12', 'configs': 12, 'seeds': '025', 'k': 3, 'heads': 36, 'cv': 15.064988151666348, 'new_full': 16.59}
+{'study': 'A_all12', 'configs': 12, 'seeds': '034', 'k': 3, 'heads': 36, 'cv': 15.086729857879972, 'new_full': 16.55}
+{'study': 'A_all12', 'configs': 12, 'seeds': '035', 'k': 3, 'heads': 36, 'cv': 15.216350710898286, 'new_full': 16.47}
+{'study': 'A_all12', 'configs': 12, 'seeds': '045', 'k': 3, 'heads': 36, 'cv': 15.086729857764244, 'new_full': 16.55}
+{'study': 'A_all12', 'configs': 12, 'seeds': '123', 'k': 3, 'heads': 36, 'cv': 15.110367298549662, 'new_full': 16.66}
+{'study': 'A_all12', 'configs': 12, 'seeds': '124', 'k': 3, 'heads': 36, 'cv': 15.08998815161528, 'new_full': 16.48}
+{'study': 'A_all12', 'configs': 12, 'seeds': '125', 'k': 3, 'heads': 36, 'cv': 15.114988151663312, 'new_full': 16.7}
+{'study': 'A_all12', 'configs': 12, 'seeds': '134', 'k': 3, 'heads': 36, 'cv': 15.141350710904263, 'new_full': 16.66}
+{'study': 'A_all12', 'configs': 12, 'seeds': '135', 'k': 3, 'heads': 36, 'cv': 15.144609004691022, 'new_full': 16.66}
+{'study': 'A_all12', 'configs': 12, 'seeds': '145', 'k': 3, 'heads': 36, 'cv': 15.060367298619472, 'new_full': 16.65}
+{'study': 'A_all12', 'configs': 12, 'seeds': '234', 'k': 3, 'heads': 36, 'cv': 15.208471563936845, 'new_full': 16.56}
+{'study': 'A_all12', 'configs': 12, 'seeds': '235', 'k': 3, 'heads': 36, 'cv': 15.127488151695447, 'new_full': 16.72}
+{'study': 'A_all12', 'configs': 12, 'seeds': '245', 'k': 3, 'heads': 36, 'cv': 15.136729857807662, 'new_full': 16.77}
+{'study': 'A_all12', 'configs': 12, 'seeds': '345', 'k': 3, 'heads': 36, 'cv': 15.17422985784934, 'new_full': 16.72}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0123', 'k': 4, 'heads': 48, 'cv': 15.132109004711186, 'new_full': 16.58}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0124', 'k': 4, 'heads': 48, 'cv': 15.089988151670823, 'new_full': 16.56}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0125', 'k': 4, 'heads': 48, 'cv': 15.089988151631168, 'new_full': 16.56}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0134', 'k': 4, 'heads': 48, 'cv': 15.136729857845772, 'new_full': 16.53}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0135', 'k': 4, 'heads': 48, 'cv': 15.107109004753182, 'new_full': 16.56}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0145', 'k': 4, 'heads': 48, 'cv': 15.0774881516577, 'new_full': 16.55}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0234', 'k': 4, 'heads': 48, 'cv': 15.111729857812733, 'new_full': 16.58}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0235', 'k': 4, 'heads': 48, 'cv': 15.161729857814008, 'new_full': 16.62}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0245', 'k': 4, 'heads': 48, 'cv': 15.057109004724158, 'new_full': 16.61}
+{'study': 'A_all12', 'configs': 12, 'seeds': '0345', 'k': 4, 'heads': 48, 'cv': 15.111729857785576, 'new_full': 16.53}
+{'study': 'A_all12', 'configs': 12, 'seeds': '1234', 'k': 4, 'heads': 48, 'cv': 15.119609004759877, 'new_full': 16.57}
+{'study': 'A_all12', 'configs': 12, 'seeds': '1235', 'k': 4, 'heads': 48, 'cv': 15.102488151627753, 'new_full': 16.61}
+{'study': 'A_all12', 'configs': 12, 'seeds': '1245', 'k': 4, 'heads': 48, 'cv': 15.094609004744004, 'new_full': 16.57}
+{'study': 'A_all12', 'configs': 12, 'seeds': '1345', 'k': 4, 'heads': 48, 'cv': 15.19135071092943, 'new_full': 16.54}
+{'study': 'A_all12', 'configs': 12, 'seeds': '2345', 'k': 4, 'heads': 48, 'cv': 15.136729857841626, 'new_full': 16.68}
+{'study': 'A_all12', 'configs': 12, 'seeds': '01234', 'k': 5, 'heads': 60, 'cv': 15.10710900476799, 'new_full': 16.53}
+{'study': 'A_all12', 'configs': 12, 'seeds': '01235', 'k': 5, 'heads': 60, 'cv': 15.132109004701299, 'new_full': 16.56}
+{'study': 'A_all12', 'configs': 12, 'seeds': '01245', 'k': 5, 'heads': 60, 'cv': 15.082109004715477, 'new_full': 16.53}
+{'study': 'A_all12', 'configs': 12, 'seeds': '01345', 'k': 5, 'heads': 60, 'cv': 15.124229857817536, 'new_full': 16.6}
+{'study': 'A_all12', 'configs': 12, 'seeds': '02345', 'k': 5, 'heads': 60, 'cv': 15.094609004763392, 'new_full': 16.64}
+{'study': 'A_all12', 'configs': 12, 'seeds': '12345', 'k': 5, 'heads': 60, 'cv': 15.094609004757658, 'new_full': 16.59}
+{'study': 'A_all12', 'configs': 12, 'seeds': '012345', 'k': 6, 'heads': 72, 'cv': 15.09460900468363, 'new_full': 16.6}
+{'study': 'B_drop_e_s2', 'configs': 8, 'seeds': '012345', 'k': 6, 'heads': 48, 'cv': 15.166350710917662, 'new_full': 16.41}
+{'study': 'B_drop_g_peg', 'configs': 8, 'seeds': '012345', 'k': 6, 'heads': 48, 'cv': 15.333471563914134, 'new_full': 16.61}
+{'study': 'B_drop_g_pemg', 'configs': 8, 'seeds': '012345', 'k': 6, 'heads': 48, 'cv': 15.235367298526999, 'new_full': 16.98}
+   heads   n  cv_mean  cv_min  cv_max  new_mean  new_min  new_max
+k                                                                
+1     12   6   15.170  15.116  15.246    16.752    16.62    16.90
+2     24  15   15.137  15.048  15.212    16.666    16.54    16.85
+3     36  20   15.127  15.060  15.216    16.626    16.47    16.77
+4     48  15   15.115  15.057  15.191    16.577    16.53    16.68
+5     60   6   15.106  15.082  15.132    16.575    16.53    16.64
+6     72   1   15.095  15.095  15.095    16.600    16.60    16.60
+        study  configs  heads     cv  new_full
+  B_drop_e_s2        8     48 15.166     16.41
+ B_drop_g_peg        8     48 15.333     16.61
+B_drop_g_pemg        8     48 15.235     16.98

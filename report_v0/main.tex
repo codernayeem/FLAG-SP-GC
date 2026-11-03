@@ -1,0 +1,405 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs,tabularx,multirow,graphicx,amsmath,amssymb,xcolor,array}
+\usepackage{tikz,float}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage[hidelinks]{hyperref}
+\definecolor{fc}{HTML}{2a78d6}
+\definecolor{vc}{HTML}{eb6834}
+\definecolor{ink2}{HTML}{52514e}
+\definecolor{soft}{HTML}{f0efec}
+\newcommand{\enc}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\title{FLAG 2027 face--voice pipeline: data, model, training}
+\author{tailor (internal notes, not a submission)}
+\date{2 November 2026, state of system p027 and its running candidates}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Task.} One (face image, voice clip) pair in, one score out; the metric is the mean of four
+equal error rates (EER): no\_gender/English, no\_gender/Bangla, gender/English, gender/Bangla. Best real CodaBench
+result: \textbf{p027 = 16.71} (12.70 / 13.66 / 18.94 / 21.53); FOP baseline 36.92.
+
+\textbf{The pipeline in one line.} Frozen pretrained face and voice encoders turn each file into fixed vectors.
+Two small trained towers map them into one 256-d space. The cosine of the two embeddings plus two fixed attribute
+cues (gender, age) gives the score. The final score is the mean over 72 trained heads.
+
+%======================================================================
+\section{Data}
+
+\subsection{Training sources}
+Counts are unique files (by SHA-1) under the p027 snapshot (VoxBlink2: 32,326 voice / 32,569 face rows).
+``Group'' is the sampling group used in training (Section~\ref{sec:train}). ``CV ids'' are identities
+held out for local cross-validation. Holdout runs never see them; the \emph{full} runs used for the submission
+train on them too.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l l r r r r l r@{}}
+\toprule
+Source & Languages & Ids & m / f & Faces & Voices & Group in p027 & CV ids\\
+\midrule
+FLAG 2027 train & English & 70 & 40 / 30 & 6,041 & 4,029 & \texttt{flag} & 14\\
+MAV-Celeb v1 (train) & English, Urdu & 64 & 40 / 24 & 49,720 & 17,485 & \texttt{mavv1} & 12\\
+MAV-Celeb v2 & English, Hindi & 84 & 57 / 27 & 37,603 & 20,562 & not trained (CV only) & 16\\
+MAV-Celeb v3 (train) & English, German & 50 & 34 / 16 & 41,641 & 3,016 & share 0 (CV only) & 10\\
+VoxCeleb2 dev & multilingual & 5,993 & 3,667 / 2,326 & 492,650 & 492,646 & \texttt{vox2dev} + \texttt{sa} & 300\\
+\quad of which South Asian & (by language ID) & 455 & & & & \texttt{sa} & \\
+VoxCeleb2 test & multilingual & 118 & 79 / 39 & 36,233 & 36,233 & \texttt{vox2test} & 0\\
+VoxBlink2 (fetched subset) & non-English & 9,029 & 5,682 / 3,347 & 32,569 & 32,326 & \texttt{voxblink2} + \texttt{savb} & 150\\
+\quad of which South Asian & (language folder) & 6,190 & & & & \texttt{savb} & \\
+VoxCeleb1 test & English & 40 & 25 / 15 & 3,620 & 3,618 & not used & 0\\
+FLAG augmented copies & English & 70 & & 18,123 & 18,572 & not used (\texttt{aug: false}) & \\
+\midrule
+\textbf{Used for training} & & \textbf{15,274} & & \textbf{617,213} & \textbf{582,719} & & \\
+\bottomrule
+\end{tabular}}
+\caption{Training sources. Faces are frames or crops resized to 224$\times$224; voices are 16 kHz clips.
+Bengali speech is dropped from every external source (language ID), as the organisers require for audio-side
+training. All external data is listed in \texttt{docs/declarations.md}.}
+\end{table}
+
+\textbf{Pairs.} The FLAG train set has only positive pairs. External sources give identity labels, not pairs. Training
+builds pairs on the fly: one face and one voice of the same identity form a positive, and all other identities
+in the batch are negatives.
+
+\subsection{Evaluation data}
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l l r r r l@{}}
+\toprule
+Set & Cell & Trials & Unique faces & Unique voices & Note\\
+\midrule
+\multirow{4}{*}{Dev (CodaBench, 30 ids)} & no\_gender / English & 1,008 & 983 & 822 & heard language\\
+ & no\_gender / Bangla & 1,406 & 1,358 & 1,169 & unheard language\\
+ & gender / English & 982 & 938 & 791 & negatives same gender\\
+ & gender / Bangla & 1,468 & 1,407 & 1,209 & negatives same gender\\
+\midrule
+\multirow{4}{*}{Local CV (502 held-out ids)} & flag\_heard (ng, g) & 1,688 each & & & held-out FLAG ids, English\\
+ & mav\_unheard (ng, g) & 4,000 each & & & MAV ids, Urdu/Hindi/German voice\\
+ & mav\_heard (ng, g) & 4,000 each & & & diagnostic only\\
+ & vox\_unheard (ng, g) & 4,000 each & & & diagnostic only\\
+\bottomrule
+\end{tabular}}
+\caption{Scoring sets. CV overall = mean of the four flag\_heard and mav\_unheard cells (mav\_unheard stands in for
+Bangla). The new local dev estimator (\texttt{ground\_truth\_v0/new}, back-test MAE 0.29 against 13 real
+CodaBench results) scores the dev zip; it is an estimate, not CodaBench.}
+\end{table}
+
+%======================================================================
+\section{Model}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\small, >={Stealth[length=2mm]},
+  box/.style={draw=#1, thick, rounded corners=2pt, fill=white, align=center, inner sep=3pt, minimum height=7mm},
+  enc/.style={draw=#1!70, fill=#1!8, rounded corners=1.5pt, font=\sffamily\scriptsize, text width=33mm, align=center,
+              minimum height=4.6mm, inner sep=1pt},
+  op/.style={draw=ink2, thick, rounded corners=2pt, fill=soft, align=center, inner sep=3pt, minimum height=7mm},
+  lab/.style={font=\sffamily\scriptsize, text=ink2, align=center}]
+
+% ---- face branch
+\node[box=fc] (fimg) at (0,3.0) {face\\image\\224$^2$};
+\node[enc=fc, anchor=west] (f1) at (1.5,4.3) {FaceNet (512)};
+\node[enc=fc, below=0.6mm of f1] (f2) {ArcFace R100 (512)};
+\node[enc=fc, below=0.6mm of f2] (f3) {VGG-Face fc7 (4096)};
+\node[enc=fc, below=0.6mm of f3] (f4) {CLIP L/14, H/14, FaRL};
+\node[enc=fc, below=0.6mm of f4] (f5) {PE-Core L/G, MetaCLIP2-H};
+\node[lab, above=0.5mm of f1] {frozen face encoders\\(3--6 per member)};
+\begin{scope}[on background layer]
+  \node[draw=fc!50, dashed, rounded corners, fit=(f1)(f5), inner sep=2pt] (fenc) {};
+\end{scope}
+
+% ---- voice branch
+\node[box=vc] (vwav) at (0,-1.2) {voice\\clip\\16 kHz};
+\node[enc=vc, anchor=west] (v1) at (1.5,0.1) {WeSpeaker R293 (256)};
+\node[enc=vc, below=0.6mm of v1] (v2) {WeSpeaker R34 (256)};
+\node[enc=vc, below=0.6mm of v2] (v3) {ECAPA SpeechBrain (192)};
+\node[enc=vc, below=0.6mm of v3] (v4) {wav2vec2 age L12 (1024)};
+\node[enc=vc, below=0.6mm of v4] (v5) {SimAM R100 VB2 (256)};
+\node[lab, below=0.5mm of v5] {frozen voice encoders\\(same 5 in every member)};
+\begin{scope}[on background layer]
+  \node[draw=vc!50, dashed, rounded corners, fit=(v1)(v5), inner sep=2pt] (venc) {};
+\end{scope}
+
+\draw[->, thick, fc] (fimg) -- (fenc.west|-fimg);
+\draw[->, thick, vc] (vwav) -- (venc.west|-vwav);
+
+% ---- towers
+\node[op, right=6mm of fenc] (fc1) {per block:\\$-$train mean,\\L2, $/\sqrt{k}$};
+\node[op, right=4mm of fc1] (fcat) {concat\\dropout 0.7};
+\node[box=fc, right=4mm of fcat] (flin) {Linear $\to$ 256\\(or MLP 1024)};
+\node[box=fc, right=4mm of flin] (fz) {$f$\\L2};
+
+\node[op, right=6mm of venc] (vc1) {per block:\\$-$train mean,\\L2, $/\sqrt{k}$};
+\node[op, right=4mm of vc1] (vcat) {concat\\dropout 0.7};
+\node[box=vc, right=4mm of vcat] (vlin) {Linear $\to$ 256\\(or MLP 1024)};
+\node[box=vc, right=4mm of vlin] (vz) {$v$\\L2};
+
+\foreach \a/\b in {fenc/fc1,fc1/fcat,fcat/flin,flin/fz}{\draw[->, thick, fc] (\a) -- (\b);}
+\foreach \a/\b in {venc/vc1,vc1/vcat,vcat/vlin,vlin/vz}{\draw[->, thick, vc] (\a) -- (\b);}
+
+\begin{scope}[on background layer]
+  \node[fill=fc!5, rounded corners, fit=(fc1)(fz), inner sep=4pt, label={[lab]above:face tower (trained, 256-d)}] {};
+  \node[fill=vc!5, rounded corners, fit=(vc1)(vz), inner sep=4pt, label={[lab]below:voice tower (trained, 256-d)}] {};
+\end{scope}
+
+% ---- scoring
+\node[op, right=10mm of $(fz)!0.5!(vz)$] (cos) {cosine $f\cdot v$\\[1pt]{\scriptsize gender lists: male--female}\\[-1pt]{\scriptsize direction removed first}};
+\draw[->, thick] (fz.east) -| ($(cos.north)+(-0.6,0)$);
+\draw[->, thick] (vz.east) -| ($(cos.south)+(-0.6,0)$);
+
+\node[op, right=6mm of cos] (cue) {$+$ gender cue\\$+$ age cue};
+\node[box=ink2, right=6mm of cue] (ens) {mean of\\72 heads};
+\node[box=ink2, right=6mm of ens] (out) {score\\(zip: $-$score)};
+\draw[->, thick] (cos) -- (cue);
+\draw[->, thick] (cue) -- (ens);
+\draw[->, thick] (ens) -- (out);
+
+\node[op, above=12mm of cue, font=\sffamily\scriptsize] (attr) {frozen attribute models\\MiVOLO v2 (face age, gender)\\audeering wav2vec2 (voice age, gender)\\ridge voice$\to$age (train rows)};
+\draw[->, thick, ink2] (attr) -- (cue);
+\end{tikzpicture}}
+\caption{Overview: one head and the scoring path (the four concrete head kinds are in Figure~\ref{fig:heads}). Only the two towers (and two scalars of the loss) are trained;
+every encoder and attribute model is frozen. Numbers in brackets are embedding sizes.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Components}
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Frozen encoders.} Every file is embedded once and cached (float16, keyed by SHA-1). Face encoders mix
+face-recognition models (FaceNet, ArcFace, VGG-Face) and general image--text models (CLIP, FaRL, PE-Core,
+MetaCLIP2). The image--text models see the whole loose crop (hair, clothes, setting), which likely carries age, gender
+and region cues that pure face-ID models are trained to ignore. Voice: four speaker encoders and one wav2vec2 age/gender model
+(layer 12 pooled).
+\item \textbf{Center block.} For each encoder block: undo the $1/\sqrt{k}$ scaling, subtract the mean of the
+training rows, L2-normalise, scale by $1/\sqrt{k}$ ($k$ = number of blocks). Each encoder then gets the same weight
+in the concatenation. The means are fixed buffers computed from training data only.
+\item \textbf{Tower.} Input dropout, then one linear layer to 256-d (three of the four kinds), or an MLP
+(Linear 1024, BatchNorm, GELU, dropout 0.6, Linear 256) for the \texttt{mlp} kind. Output is L2-normalised.
+\item \textbf{Score.} $s = f\cdot v + 0.09\,[\text{no\_gender list}]\,P_{\text{same gender}} +
+0.06\,\big(-|a_{\text{face}} - a_{\text{voice}}|/10\big)$. On gender lists, the male--female direction
+(mean difference of training embeddings) is projected out of $f$ and $v$ before the cosine. $P_{\text{same gender}} =
+p_f p_v + (1-p_f)(1-p_v)$ comes from independent face and voice classifiers. The voice age is mapped to the face-age
+scale by a linear fit on training identities. Every term is per pair, from fixed models and training statistics.
+No term looks at other pairs, the list language or a cohort.
+\end{itemize}
+
+\subsection{Encoders}
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l l l r l l@{}}
+\toprule
+ & Encoder & Key & Dim & Pretraining data & Used by\\
+\midrule
+\multirow{10}{*}{\rotatebox{90}{face}}
+ & FaceNet InceptionResNet-v1 & \enc{facenet} & 512 & VGGFace2 (face ID) & all 4 kinds\\
+ & ArcFace ResNet-100 & \enc{arcface\_r100} & 512 & Glint360K (face ID) & A, B\\
+ & VGG-Face fc7 & \enc{vggface\_fc7} & 4,096 & VGG Face (face ID; organiser baseline feature) & B, C\\
+ & CLIP ViT-L/14 & \enc{clip\_vitl14} & 768 & OpenAI WIT-400M image--text & A, B, C\\
+ & OpenCLIP ViT-H/14 & \enc{clip\_vith14} & 1,024 & LAION-2B English image--text & D\\
+ & FaRL ViT-B/16 & \enc{farl\_b16} & 512 & LAION-Face 20M (face image--text) & D\\
+ & PE-Core L/14 (336 px) & \enc{pe\_core\_l14} & 1,024 & Meta PE image--text & variant \texttt{pemc}\\
+ & PE-Core G/14 (336 px) & \enc{pe\_core\_g14} & 1,280 & Meta PE image--text & variant \texttt{peg}\\
+ & MetaCLIP2 ViT-H/14 worldwide & \enc{metaclip2\_vith14} & 1,024 & web image--text, 300+ languages & variant \texttt{pemc}\\
+ & MetaCLIP2 ViT-bigG/14 worldwide & \enc{metaclip2\_g14} & 1,280 & as above & candidate \texttt{pemg} (running)\\
+\midrule
+\multirow{5}{*}{\rotatebox{90}{voice}}
+ & WeSpeaker ResNet-293 & \enc{wespeaker\_r293} & 256 & VoxCeleb2 dev (speaker ID) & all\\
+ & SpeechBrain ECAPA-TDNN & \enc{ecapa\_sb} & 192 & VoxCeleb1+2 (speaker ID) & all\\
+ & WeSpeaker ResNet-34 & \enc{wespeaker\_r34} & 256 & VoxCeleb2 dev (speaker ID) & all\\
+ & audeering wav2vec2-large-robust-24 age/gender, layer 12 pooled & \enc{aud24\_l12} & 1,024 & aGender, Common Voice de, TIMIT, VoxCeleb2 & all\\
+ & WeSpeaker SimAM-ResNet100, VoxBlink2 + VoxCeleb2 fine-tune & \enc{vb2\_samr100ft} & 256 & VoxBlink2, VoxCeleb2 (speaker ID) & all\\
+\midrule
+\multirow{4}{*}{\rotatebox{90}{attrib.}}
+ & MiVOLO v2 & & & face age + gender & age and gender cues\\
+ & audeering wav2vec2 6-layer age/gender & & & as the 24-layer model & voice age + gender cue\\
+ & audeering wav2vec2 24-layer age head & & & & age-confidence candidate\\
+ & ridge voice embeddings $\to$ face age & & & fitted on training rows & age-confidence candidate\\
+\bottomrule
+\end{tabular}}
+\caption{Every frozen model. All are run once per file; the vectors are cached. The voice input of every head is the
+same five encoders, concatenated to 1,984 dimensions.}
+\end{table}
+
+\subsection{The four head architectures}
+Every head has two towers. The towers share the same front block (per-encoder centring, then
+concatenation), then differ in their face encoder set and layer stack. The voice tower takes the same 1,984-d input in all four kinds.
+Its layer stack follows the kind: linear for A, B and D, MLP for C. The variant (Section~\ref{sec:members}) adds encoders
+to the face set only, which changes $d_f$.
+
+\newcommand{\headpanel}[7]{% 1 title, 2 face chip labels (comma list), 3 unused, 4 face tower, 5 voice tower, 6 dropout, 7 note
+\begin{tikzpicture}[baseline=(title.base), font=\sffamily\scriptsize, >={Stealth[length=1.6mm]},
+  fenc/.style={draw=fc!70, fill=fc!8, rounded corners=1pt, text width=25mm, align=center, inner sep=1.2pt, minimum height=4mm},
+  venc/.style={draw=vc!70, fill=vc!8, rounded corners=1pt, text width=25mm, align=center, inner sep=1.2pt, minimum height=4mm},
+  op/.style={draw=ink2, rounded corners=1.5pt, fill=soft, align=center, inner sep=2pt, minimum height=8mm},
+  ftw/.style={draw=fc, thick, rounded corners=1.5pt, fill=white, align=center, inner sep=2pt, minimum height=8mm},
+  vtw/.style={draw=vc, thick, rounded corners=1.5pt, fill=white, align=center, inner sep=2pt, minimum height=8mm}]
+  \node[font=\sffamily\small\bfseries, anchor=west] (title) at (-1.3,0.45) {#1};
+  \foreach \t [count=\i] in {#2} {\node[fenc] (f\i) at (0,-0.5*\i+0.5) {\t}; \xdef\nlast{\i}}
+  \pgfmathsetmacro{\yv}{-0.5*\nlast}
+  \node[fenc, dashed] (fv) at (0,\yv) {+ variant encoders};
+  \node[fit=(f1)(fv), inner sep=0] (F) {};
+  \node[op, right=3mm of F] (fc) {centre\\+ L2\\per enc.};
+  \node[op, right=2.5mm of fc] (fd) {concat\\$d_f$\\drop #6};
+  \node[ftw, right=2.5mm of fd, text width=22mm] (ft) {#4};
+  \node[ftw, right=2.5mm of ft] (fz) {$f$\\L2};
+  \draw[->, fc, thick] (F) -- (fc); \draw[->, fc, thick] (fc) -- (fd); \draw[->, fc, thick] (fd) -- (ft); \draw[->, fc, thick] (ft) -- (fz);
+  \node[venc, below=6mm of fv, minimum height=8mm] (V) {5 voice encoders\\1,984-d};
+  \node[op, right=3mm of V] (vc) {centre\\+ L2\\per enc.};
+  \node[op, right=2.5mm of vc] (vd) {concat\\1,984\\drop #6};
+  \node[vtw, right=2.5mm of vd, text width=22mm] (vt) {#5};
+  \node[vtw, right=2.5mm of vt] (vz) {$v$\\L2};
+  \draw[->, vc, thick] (V) -- (vc); \draw[->, vc, thick] (vc) -- (vd); \draw[->, vc, thick] (vd) -- (vt); \draw[->, vc, thick] (vt) -- (vz);
+  \node[draw=ink2, circle, inner sep=1pt] (c) at ($(fz.east)!0.5!(vz.east)+(0.7,0)$) {$f{\cdot}v$};
+  \draw[->, thick] (fz.east) -| (c); \draw[->, thick] (vz.east) -| (c);
+  \node[text=ink2, align=left, anchor=north west, text width=75mm] at ($(V.south west)+(0,-1mm)$) {#7};
+\end{tikzpicture}}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.49\linewidth}{!}{\headpanel{A \;\texttt{fn\_r100\_clip}}%
+{FaceNet 512, ArcFace R100 512, CLIP L/14 768}%
+{}{Linear\\$d_f \to 256$}{Linear\\$1984 \to 256$}{0.7}%
+{$d_f$ = 1,792 / 3,072 / 3,840 (\texttt{e\_s2} / \texttt{peg} / \texttt{pemc}).\\Params: face 0.46--0.98 M, voice 0.51 M.}}\hfill
+\resizebox{0.49\linewidth}{!}{\headpanel{B \;\texttt{fn\_r100\_fc7\_clip}}%
+{FaceNet 512, ArcFace R100 512, VGG-Face fc7 4096, CLIP L/14 768}%
+{}{Linear\\$d_f \to 256$}{Linear\\$1984 \to 256$}{0.7}%
+{$d_f$ = 5,888 / 7,168 / 7,936.\\Params: face 1.51--2.03 M, voice 0.51 M.}}
+
+\vspace{4mm}
+\resizebox{0.49\linewidth}{!}{\headpanel{C \;\texttt{mlp}}%
+{FaceNet 512, VGG-Face fc7 4096, CLIP L/14 768}%
+{}{Linear $d_f\to$1024\\BN, GELU\\drop 0.6\\Linear 1024$\to$256}{Linear 1984$\to$1024\\BN, GELU\\drop 0.6\\Linear 1024$\to$256}{0.5}%
+{$d_f$ = 5,376 / 6,656 / 7,424.\\Params: face 5.77--7.87 M, voice 2.30 M. Both towers are MLPs.}}\hfill
+\resizebox{0.49\linewidth}{!}{\headpanel{D \;\texttt{fn\_farl\_cliph}}%
+{FaceNet 512, FaRL B/16 512, CLIP H/14 1024}%
+{}{Linear\\$d_f \to 256$}{Linear\\$1984 \to 256$}{0.7}%
+{$d_f$ = 2,048 / 3,328 / 4,096.\\Params: face 0.52--1.05 M, voice 0.51 M.}}
+\caption{The four head kinds (blue: face side, orange: voice side). ``centre + L2 per enc.'' subtracts the training mean
+of each encoder block, L2-normalises it and scales it by $1/\sqrt{k}$, so every encoder weighs the same; it has no trained
+weights. Dropout is applied to the concatenated input. Parameter counts are read from the frozen checkpoints. Each
+model also holds two loss scalars (SigLIP scale and bias) and an unused identity classifier (15,433$\times$256, loss weight 0).}
+\label{fig:heads}
+\end{figure}
+
+\subsection{Members of p027: kinds, encoder variants, seeds}\label{sec:members}
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}r l l l r l r r l@{}}
+\toprule
+\# & Kind & Variant & Face encoders & $d_f$ & Towers & Face params & Voice params & Seeds\\
+\midrule
+1 & A \texttt{fn\_r100\_clip} & \texttt{e\_s2} & FaceNet, ArcFace, CLIP-L & 1,792 & linear & 459k & 508k & 0,1,2 \;|\; 3,4,5\\
+2 & & \texttt{g\_peg} & + PE-Core G & 3,072 & linear & 787k & 508k & 0,1,2 \;|\; 3,4,5\\
+3 & & \texttt{g\_pemc} & + PE-Core L, MetaCLIP2-H & 3,840 & linear & 983k & 508k & 0,1,2 \;|\; 3,4,5\\
+\midrule
+4 & B \texttt{fn\_r100\_fc7\_clip} & \texttt{e\_s2} & FaceNet, ArcFace, VGG fc7, CLIP-L & 5,888 & linear & 1.51M & 508k & 0,1,2 \;|\; 3,4,5\\
+5 & & \texttt{g\_peg} & + PE-Core G & 7,168 & linear & 1.84M & 508k & 0,1,2 \;|\; 3,4,5\\
+6 & & \texttt{g\_pemc} & + PE-Core L, MetaCLIP2-H & 7,936 & linear & 2.03M & 508k & 0,1,2 \;|\; 3,4,5\\
+\midrule
+7 & C \texttt{mlp} & \texttt{e\_s2} & FaceNet, VGG fc7, CLIP-L & 5,376 & MLP 1024 & 5.77M & 2.30M & 0,1,2 \;|\; 3,4,5\\
+8 & & \texttt{g\_peg} & + PE-Core G & 6,656 & MLP 1024 & 7.08M & 2.30M & 0,1,2 \;|\; 3,4,5\\
+9 & & \texttt{g\_pemc} & + PE-Core L, MetaCLIP2-H & 7,424 & MLP 1024 & 7.87M & 2.30M & 0,1,2 \;|\; 3,4,5\\
+\midrule
+10 & D \texttt{fn\_farl\_cliph} & \texttt{e\_s2} & FaceNet, FaRL, CLIP-H & 2,048 & linear & 525k & 508k & 0,1,2 \;|\; 3,4,5\\
+11 & & \texttt{g\_peg} & + PE-Core G & 3,328 & linear & 852k & 508k & 0,1,2 \;|\; 3,4,5\\
+12 & & \texttt{g\_pemc} & + PE-Core L, MetaCLIP2-H & 4,096 & linear & 1.05M & 508k & 0,1,2 \;|\; 3,4,5\\
+\midrule
+\multicolumn{9}{@{}l}{12 configs $\times$ 6 seeds = \textbf{72 trained heads}; score = equal mean of all 72 (per pair, per track).}\\
+\bottomrule
+\end{tabular}}
+\caption{The p027 ensemble. Seeds 0--2 are run \texttt{<kind>\_<variant>\_full}, seeds 3--5 are run
+\texttt{<kind>\_<variant>\_s345\_full} (added in tailor\_v9; 6 seeds lower seed noise, which is 0.1--0.2 EER).
+Seeds differ only in initialisation and in the random batch stream; data, config and cues are the same.
+Members are highly correlated (0.93--0.99 on CV). The running MetaCLIP2-G test adds a fourth variant
+\texttt{g\_pemg} (= \texttt{g\_pemc} with MetaCLIP2-H replaced by MetaCLIP2-bigG, $d_f$ +256).}
+\end{table}
+
+%======================================================================
+\section{Training}\label{sec:train}
+
+\subsection{Objective}
+Pairwise sigmoid loss (SigLIP, Zhai et al.\ 2023) over every face--voice pair in the batch:
+\[
+\mathcal{L} = -\frac{1}{B}\sum_{i=1}^{B}\sum_{j=1}^{B}\log\sigma\!\big(z_{ij}\,(t\, f_i\!\cdot v_j + b)\big),
+\qquad z_{ij} = \begin{cases}+1 & \text{same identity}\\-1 & \text{otherwise}\end{cases}
+\]
+with learned scale $t=e^{\log t}$ (init 10) and bias $b$ (init $-10$). Each pair is its own match/no-match decision. In the tailor\_v5 D study (27 loss and fusion variants) it was the only change
+that won on both CV and the estimator; softmax InfoNCE was used up to p021.
+
+\subsection{Batches and sampling}
+A batch has 512 \emph{distinct} identities. For each identity, the trainer draws one random face row and,
+independently, one random voice row. Identities are drawn by source-group shares, not uniformly. Without
+shares, VoxCeleb2 and VoxBlink2 (15k ids) would drown the 70 FLAG ids and the South Asian speakers, who are closest
+to the Bangla test lists. In the last 15\% of the steps, sampling switches to a FLAG- and South-Asian-heavy mix
+(two-phase sampling, p018/p019).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\linewidth]{figs/shares.pdf}\hfill
+\includegraphics[width=0.33\linewidth]{figs/lr.pdf}
+\caption{Left: share of batch identities per group in the two phases (config shares normalised to 100\%). MAV-Celeb v2,
+v3 and VoxCeleb1 test get no share. Right: learning-rate schedule.}
+\end{figure}
+
+\subsection{Settings}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}l l@{\hspace{10mm}}l l@{}}
+\toprule
+Optimiser & AdamW, lr $10^{-3}$, weight decay $10^{-4}$ & Steps & 4,000 (200 warm-up, cosine to 0)\\
+Batch & 512 distinct identities & Embedding & 256-d, L2\\
+Input dropout & 0.7 (MLP kind 0.5) & Augmentation & none (FLAG augmented copies off)\\
+Seeds & 6 per config (0--2, 3--5) & Time & about 40 s per head on the RTX 4070\\
+\bottomrule
+\end{tabular}
+\caption{Training settings shared by all members. All encoder features are cached, so a full 72-head retrain is
+about one hour on the local GPU.}
+\end{table}
+
+\subsection{From training to a submission}
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \textbf{Holdout run} (502 CV ids removed from training): gives the CV numbers used for every decision.
+\item \textbf{Full twin} (same config, all identities): gives the dev and eval scores that are submitted.
+\item \textbf{Cue weights} (gender 0.09, age 0.06) are picked on holdout CV and checked on the new dev estimator.
+\item \textbf{Ensemble}: equal mean of all heads per pair; the zip holds $-$score, because the scorer reads lower = same.
+\item \textbf{Freeze} (\texttt{tv2.system freeze/verify}): models, frozen training statistics and config are stored
+read-only. The frozen copy re-scores the zip exactly and can score the eval lists.
+\end{enumerate}
+
+\subsection{How we got here}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/history.pdf}
+\caption{Real CodaBench overall EER of the compliant submissions (dev phase), with the main change of each step.
+p022/p023 are left out (they used a forbidden language switch).}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+System & CV & ng\_en & ng\_bn & g\_en & g\_bn & overall\\
+\midrule
+p027, CodaBench & & 12.70 & 13.66 & 18.94 & 21.53 & \textbf{16.71}\\
+p027, new estimator & 15.22 & 13.45 & 13.79 & 18.65 & 21.92 & 16.95\\
+age-confidence candidate, new estimator & 15.12 & 12.94 & 13.65 & 18.44 & 21.78 & 16.70\\
+p027 + MetaCLIP2-G members & \multicolumn{6}{c}{running (extraction, then 8 member trainings)}\\
+\bottomrule
+\end{tabular}
+\caption{Current state. Estimator numbers are not CodaBench. The age-confidence candidate keeps the p027 models and
+down-weights the age cue where the three voice-age estimates disagree: $c = 1/(1+(\sigma_v/8)^2)$, with age weight
+0.075 on gender lists. The gender lists remain the hard part (about 20 vs 13 on no\_gender), because same-gender
+negatives remove the easiest cue and age is left as the main attribute signal.}
+\end{table}
+
+\end{document}

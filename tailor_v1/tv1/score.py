@@ -20,6 +20,11 @@ Options (cfg["score"]):
                       metadata, like the track; the cue hurts the Bangla lists); only Scorer.dev knows the list language.
                       FORBIDDEN since 2026-10-25 (USER DECISION, FAQ "test-specific decision rules"): raises unless
                       TV_LEGACY_SCORING=1 (reproducing p022/p023 only).
+                      conf: {s0: 8} (tailor_v10 step 5) multiplies the cue by 1 / (1 + (sv / s0)^2), sv = spread (std)
+                      of three voice-age estimates on the face-age scale: audeering 6-layer and 24-layer (each mapped
+                      by its linear fit on TRAINING identities) and the ridge regressor (fitted on TRAINING rows).
+                      Down-weights the cue where the voice-age models disagree; per pair, no test statistics.
+                      w may be a per-TRACK dict ({no_gender: 0.06, gender: 0.075}); never per language.
   asnorm guard:       likewise raises unless TV_LEGACY_SCORING=1.
   degender: [gender]  tracks on which the male-female direction (estimated on TRAINING rows only) is
                       projected out of both embeddings before the cosine. Track is list metadata.
@@ -75,6 +80,11 @@ class Scorer:
                 self.calib, self.age_model = (0.0, 1.0), _ridge_cached(frozenset(held), len(vbank.rows), fit_voice_age)
             else:
                 self.calib = age_calibration(held, voice_age=self.cfg["age_agree"].get("voice", "age"))
+            if self.cfg["age_agree"].get("conf"):
+                if self.cfg["age_agree"].get("voice", "age") != "age":
+                    raise ValueError("age_agree.conf needs voice: age (the cue's own calibration is the 6-layer map)")
+                self.calib24 = age_calibration(held, voice_age="age24")
+                self.conf_model = _ridge_cached(frozenset(held), len(vbank.rows), fit_voice_age)
         self.degender = set(self.cfg.get("degender", []))
         if self.degender:
             self.dirs = {m: _gender_dir(m, model, bank, held) for m, bank in (("face", fbank), ("voice", vbank))}
@@ -98,7 +108,16 @@ class Scorer:
         if lang is not None and aa.get("langs"):
             m &= np.isin(lang, aa["langs"])
         agr = age_agreement(fsrc, fsha, vsrc, vsha, self.calib, aa.get("voice", "age"), getattr(self, "age_model", None))
-        return s + aa.get("w", 0.06) * agr * m
+        if aa.get("conf"):
+            from tv1.attrs import age_confidence
+
+            agr = agr * age_confidence(vsrc, vsha, self.calib, self.calib24, self.conf_model, aa["conf"]["s0"])
+        w = aa.get("w", 0.06)
+        if isinstance(w, dict):  # per-track weight (track = list metadata, allowed); a language key is refused
+            if set(w) - {"no_gender", "gender"}:
+                raise ValueError(f"age_agree.w keys must be tracks, got {sorted(w)}")
+            w = np.array([w.get(t, 0.0) for t in track], np.float64)
+        return s + w * agr * m
 
     def agree(self, s: np.ndarray, pf: np.ndarray, pv: np.ndarray, track: np.ndarray) -> np.ndarray:
         ga = self.cfg.get("gender_agree")

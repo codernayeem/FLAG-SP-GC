@@ -42,11 +42,11 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 WATCHDOG_S = 600  # no decoded item for this long -> abort (a lost task would otherwise hang imap)
 
 _ZIPS: dict[str, zipfile.ZipFile] = {}
-PASSES = ("voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "vgen2", "vgen3", "fgen3", "vgen4", "vgen5", "fgen4", "vgen6")
+PASSES = ("voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "vgen2", "vgen3", "fgen3", "vgen4", "vgen5", "fgen4", "vgen6", "fgen5", "fgen6")
 # attribute passes (age / gender / language models, tailor.attributes) reuse the decoding of the
 # embedding passes but run separately, so finished embeddings are never recomputed
 MODALITY_OF = {"voice": "voice", "vattr": "voice", "face": "face", "fattr": "face", "fgen": "face", "fgen2": "face", "vgen": "voice", "vgen2": "voice", "vgen3": "voice",
-               "fgen3": "face", "vgen4": "voice", "vgen5": "voice", "fgen4": "face", "vgen6": "voice"}  # fgen3 / vgen4: tailor_v7 E6 (2026-10-25); vgen5: E7; fgen4: tailor_v8; vgen6: tailor_v9
+               "fgen3": "face", "vgen4": "voice", "vgen5": "voice", "fgen4": "face", "vgen6": "voice", "fgen5": "face", "fgen6": "face"}  # fgen3 / vgen4: tailor_v7 E6 (2026-10-25); vgen5: E7; fgen4: tailor_v8; vgen6: tailor_v9; fgen5, fgen6: tailor_v10
 ATTR_OUTPUTS = ("mivolo_v2", "insightface_genderage", "audeering_age_gender", "moorlee_gender",
                 "commonlanguage_lid", "commonlanguage_lid_probs")
 
@@ -260,7 +260,7 @@ def process(batch: list[dict], which: str, models: dict, external: bool) -> dict
                 lab, pbn = lid_of.get(b["uid"], ("", float("nan")))
                 rows.append({"uid": b["uid"], "sha1": b["sha1"], "dur": b["dur"], "speech": b["speech"],
                              "n_win": b["n_win"], "lid": lab, "p_bn": pbn, "shift": b.get("shift", "")})
-    elif which in ("vattr", "fattr", "fgen", "fgen2", "fgen3", "fgen4", "vgen", "vgen2"):
+    elif which in ("vattr", "fattr", "fgen", "fgen2", "fgen3", "fgen4", "fgen5", "fgen6", "vgen", "vgen2"):
         if ok:
             res = models[which]([b if which in ("vattr", "vgen", "vgen2") else b["face"] for b in ok])  # fgen: general vision
             out = {n: (e, []) for n, e in res.items()}
@@ -311,6 +311,16 @@ def load_models(which: str, external: bool) -> tuple[dict, dict]:
         from tailor.general4 import FaceGeneral4GPU
 
         m = FaceGeneral4GPU()
+        return {which: m}, m.meta
+    if which == "fgen5":
+        from tailor.general5 import FaceGeneral5GPU
+
+        m = FaceGeneral5GPU()
+        return {which: m}, m.meta
+    if which == "fgen6":
+        from tailor.general6 import FaceGeneral6GPU
+
+        m = FaceGeneral6GPU()
         return {which: m}, m.meta
     if which == "vgen4":
         from tailor.voice_redim import VoiceRedimGPU
@@ -379,7 +389,7 @@ def run_pass(source: str, which: str, manifest: pd.DataFrame, a, say) -> None:
         # before a sampling rule existed are skipped too (finalize removes them from the caches)
         skip |= set(PartStore(root, "voice").table("dropped").uid) | sampled_out(source, root)
     todo = wanted[~wanted.uid.isin(skip)]
-    if which in ("fgen", "fgen2", "fgen3", "fgen4"):
+    if which in ("fgen", "fgen2", "fgen3", "fgen4", "fgen5", "fgen6"):
         # added 2026-10-06: one item per face content (MAV repeats frames) and only faces the face pass kept
         # read from the face parts, not items_face.parquet: that is only rewritten by finalize, so faces of a growing
         # source (voxblink2) embedded since the last finalize were skipped (fixed 2026-10-08)
@@ -474,6 +484,8 @@ def finalize(source: str, manifest: pd.DataFrame, only: str | None = None) -> di
         from tailor.voice_general import VGEN2_OUTPUTS, VGEN_OUTPUTS
         from tailor.general3 import GEN3_OUTPUTS
         from tailor.general4 import GEN4_OUTPUTS
+        from tailor.general5 import GEN5_OUTPUTS
+        from tailor.general6 import GEN6_OUTPUTS
         from tailor.voice_redim import VGEN4_OUTPUTS
         from tailor.voice_redim2 import VGEN5_OUTPUTS
         from tailor.voice_ecapa2 import VGEN6_OUTPUTS
@@ -482,7 +494,7 @@ def finalize(source: str, manifest: pd.DataFrame, only: str | None = None) -> di
         # only the current encoder set OF THIS PASS (older face parts hold a discarded vggface_fc7; the
         # current one comes from the fgen pass and must not be overwritten by those)
         allowed = {"voice": VOICE_OUTPUTS, "face": FACE_OUTPUTS, "fgen": GEN_OUTPUTS, "fgen2": GEN2_OUTPUTS, "vgen": VGEN_OUTPUTS, "vgen2": VGEN2_OUTPUTS, "vgen3": VGEN3_OUTPUTS,
-                   "fgen3": GEN3_OUTPUTS, "fgen4": GEN4_OUTPUTS, "vgen4": VGEN4_OUTPUTS, "vgen5": VGEN5_OUTPUTS, "vgen6": VGEN6_OUTPUTS}.get(which, ATTR_OUTPUTS)
+                   "fgen3": GEN3_OUTPUTS, "fgen4": GEN4_OUTPUTS, "fgen5": GEN5_OUTPUTS, "fgen6": GEN6_OUTPUTS, "vgen4": VGEN4_OUTPUTS, "vgen5": VGEN5_OUTPUTS, "vgen6": VGEN6_OUTPUTS}.get(which, ATTR_OUTPUTS)
         names = sorted({f.name[2:-4] for p in parts for f in p.glob("e_*.npy")} & set(allowed))
         for n in names:
             arr = np.concatenate([np.load(p / f"e_{n}.npy") for p in parts if (p / f"e_{n}.npy").exists()])
@@ -542,7 +554,7 @@ def _source(name: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("source", type=_source)
-    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "vgen2", "vgen3", "fgen3", "vgen4", "vgen5", "fgen4", "vgen6", "finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen", "finalize_vgen2", "finalize_vgen3", "finalize_fgen3", "finalize_vgen4", "finalize_vgen5", "finalize_fgen4", "finalize_vgen6"])
+    ap.add_argument("--pass", dest="which", default="all", choices=["all", "voice", "face", "vattr", "fattr", "fgen", "fgen2", "vgen", "vgen2", "vgen3", "fgen3", "vgen4", "vgen5", "fgen4", "vgen6", "fgen5", "fgen6", "finalize", "finalize_fgen", "finalize_fgen2", "finalize_vgen", "finalize_vgen2", "finalize_vgen3", "finalize_fgen3", "finalize_vgen4", "finalize_vgen5", "finalize_fgen4", "finalize_vgen6", "finalize_fgen5", "finalize_fgen6"])
     ap.add_argument("--limit", type=int, default=0, help="pilot: evenly spread sample of N items")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--batch", type=int, default=256)

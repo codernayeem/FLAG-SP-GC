@@ -1,0 +1,31 @@
+ref {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'e_s2+g_peg+g_pemg', 'seeds': 6, 'heads': 72, 'cv': 15.095, 'new_hold': 17.03, 'new_full': 16.6} None
+step1 {'kinds': 'fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'e_s2+g_peg+g_pemg', 'seeds': 6, 'heads': 54, 'cv': 15.296, 'new_hold': 16.95, 'new_full': 16.67} False
+step1 {'kinds': 'fn_r100_clip+mlp+fn_farl_cliph', 'variants': 'e_s2+g_peg+g_pemg', 'seeds': 6, 'heads': 54, 'cv': 15.257, 'new_hold': 16.85, 'new_full': 16.8} False
+step1 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+fn_farl_cliph', 'variants': 'e_s2+g_peg+g_pemg', 'seeds': 6, 'heads': 54, 'cv': 15.388, 'new_hold': 17.4, 'new_full': 16.95} False
+step1 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'e_s2+g_peg+g_pemg', 'seeds': 6, 'heads': 54, 'cv': 15.216, 'new_hold': 16.63, 'new_full': 16.56} False
+step1 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 48, 'cv': 15.166, 'new_hold': 16.76, 'new_full': 16.41} True
+step1 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'e_s2+g_pemg', 'seeds': 6, 'heads': 48, 'cv': 15.333, 'new_hold': 17.15, 'new_full': 16.61} False
+step1 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'e_s2+g_peg', 'seeds': 6, 'heads': 48, 'cv': 15.235, 'new_hold': 17.28, 'new_full': 16.98} False
+chosen1 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 48, 'cv': 15.166, 'new_hold': 16.76, 'new_full': 16.41} True
+step2 {'kinds': 'fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 36, 'cv': 15.251, 'new_hold': 16.67, 'new_full': 16.66} False
+step2 {'kinds': 'fn_r100_clip+mlp+fn_farl_cliph', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 36, 'cv': 15.196, 'new_hold': 16.93, 'new_full': 16.53} False
+step2 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+fn_farl_cliph', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 36, 'cv': 15.444, 'new_hold': 17.33, 'new_full': 16.86} False
+step2 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 36, 'cv': 14.873, 'new_hold': 16.54, 'new_full': 16.56} True
+step2 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'g_pemg', 'seeds': 6, 'heads': 24, 'cv': 15.296, 'new_hold': 17.12, 'new_full': 16.7} False
+step2 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'g_peg', 'seeds': 6, 'heads': 24, 'cv': 15.224, 'new_hold': 17.38, 'new_full': 16.89} False
+chosen2 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 36, 'cv': 14.873, 'new_hold': 16.54, 'new_full': 16.56} True
+step3 {'kinds': 'fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 24, 'cv': 15.091, 'new_hold': 16.78, 'new_full': 17.05} False
+step3 {'kinds': 'fn_r100_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 24, 'cv': 14.801, 'new_hold': 16.92, 'new_full': 16.91} False
+step3 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 24, 'cv': 15.129, 'new_hold': 17.12, 'new_full': 16.86} False
+step3 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_pemg', 'seeds': 6, 'heads': 18, 'cv': 15.045, 'new_hold': 16.94, 'new_full': 16.91} False
+step3 {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg', 'seeds': 6, 'heads': 18, 'cv': 15.082, 'new_hold': 16.67, 'new_full': 16.74} False
+seeds {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 1, 'heads': 6, 'cv': 14.952, 'new_hold': 16.82, 'new_full': 16.54} None
+seeds {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 2, 'heads': 12, 'cv': 14.893, 'new_hold': 16.74, 'new_full': 16.7} None
+seeds {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 3, 'heads': 18, 'cv': 14.97, 'new_hold': 16.56, 'new_full': 16.53} None
+seeds {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 4, 'heads': 24, 'cv': 14.86, 'new_hold': 16.53, 'new_full': 16.49} None
+seeds {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 5, 'heads': 30, 'cv': 14.895, 'new_hold': 16.48, 'new_full': 16.53} None
+seeds {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 6, 'heads': 36, 'cv': 14.873, 'new_hold': 16.54, 'new_full': 16.56} None
+final {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 1, 'heads': 6, 'cv': 14.952, 'new_hold': 16.82, 'new_full': 16.54} True
+
+REF   {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp+fn_farl_cliph', 'variants': 'e_s2+g_peg+g_pemg', 'seeds': 6, 'heads': 72, 'cv': 15.095, 'new_hold': 17.03, 'new_full': 16.6}
+FINAL {'kinds': 'fn_r100_clip+fn_r100_fc7_clip+mlp', 'variants': 'g_peg+g_pemg', 'seeds': 1, 'heads': 6, 'cv': 14.952, 'new_hold': 16.82, 'new_full': 16.54}

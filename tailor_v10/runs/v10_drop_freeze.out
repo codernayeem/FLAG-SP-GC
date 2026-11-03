@@ -1,0 +1,78 @@
+2026-11-03 03:30:49 v10_drop_freeze start
+[fam8_pg_s6] CV 15.17 (flag_heard/gender=17.9 flag_heard/no_gender=11.4 mav_heard/gender=16.2 mav_heard/no_gender=11.7 mav_unheard/gender=18.3 mav_unheard/no_gender=13.0 vox_unheard/gender=10.7 vox_unheard/no_gender=7.6)
+[fam8_pg_s6] EST 21.11 (ng_en 19.05 ng_bn 19.35 g_en 22.20 g_bn 23.84)  [0.0 min]
+NEW fam8_pg_s6: OVERALL: mean EER over 4 cells = 0.1676 (16.76%)   [estimator, not CodaBench]
+[fam8_pg_s6_full] CV 6.27 (flag_heard/gender=0.4 flag_heard/no_gender=0.2 mav_heard/gender=13.5 mav_heard/no_gender=9.9 mav_unheard/gender=14.4 mav_unheard/no_gender=10.2 vox_unheard/gender=5.7 vox_unheard/no_gender=4.2)
+[fam8_pg_s6_full] EST 20.47 (ng_en 18.25 ng_bn 18.35 g_en 21.79 g_bn 23.50)  [0.0 min]
+NEW fam8_pg_s6_full: OVERALL: mean EER over 4 cells = 0.1641 (16.41%)   [estimator, not CodaBench]
+WARNING voxblink2/pe_core_l14: 1 of 32569 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 32569 sha1 missing, zero block
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_fam8_pg_s6
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:145: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:145: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:145: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/numpy/_core/_methods.py:145: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/vscode/FLAG-SP-GC/tailor_v2/tv2/system.py", line 286, in <module>
+    main()
+  File "/home/vscode/FLAG-SP-GC/tailor_v2/tv2/system.py", line 279, in main
+    print(json.dumps(verify(a.name, a.zip), indent=1))
+                     ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/FLAG-SP-GC/tailor_v2/tv2/system.py", line 225, in verify
+    res = score(name, pairs)
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/FLAG-SP-GC/tailor_v2/tv2/system.py", line 212, in score
+    final[m] = np.mean([member_sim[r][m] for r in runs], 0)
+                        ~~~~~~~~~~~~~^^^
+IndexError: invalid index to scalar variable.
+VERIFY FAILED
+2026-11-03 03:40:54 restart after fix (g_peg originals)
+2026-11-03 03:40:54 v10_drop_freeze start
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_fam8_pg_s6
+{
+ "p2r1_fn_r100_clip_l12_g_peg_full": 0.05985358565031662,
+ "p2r1_fn_r100_fc7_clip_l12_g_peg_full": 0.05985357571620914,
+ "p2r1_mlp_l12_g_peg_full": 0.05985356753120849,
+ "p2r1_fn_farl_cliph_l12_g_peg_full": 0.059853571289817276,
+ "p2r1_fn_r100_clip_l12_g_pemg_full": 8.327038036881618e-08,
+ "p2r1_fn_r100_fc7_clip_l12_g_pemg_full": 9.583348620223475e-08,
+ "p2r1_mlp_l12_g_pemg_full": 1.5260693461693897e-07,
+ "p2r1_fn_farl_cliph_l12_g_pemg_full": 9.484300267370571e-08,
+ "p2r1_fn_r100_clip_l12_g_peg_s345_full": 8.892567965324005e-08,
+ "p2r1_fn_r100_fc7_clip_l12_g_peg_s345_full": 9.09954871453067e-08,
+ "p2r1_mlp_l12_g_peg_s345_full": 1.4212801191515467e-07,
+ "p2r1_fn_farl_cliph_l12_g_peg_s345_full": 9.50047603365256e-08,
+ "p2r1_fn_r100_clip_l12_g_pemg_s345_full": 8.86805146538272e-08,
+ "p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_full": 1.1656529064207888e-07,
+ "p2r1_mlp_l12_g_pemg_s345_full": 1.4342518084298206e-07,
+ "p2r1_fn_farl_cliph_l12_g_pemg_s345_full": 1.24589653593965e-07,
+ "zip_max_abs_diff": 1.0000000000287557e-06
+}
+zip written
+==========================================================================
+Submission: tailor_v10_fam8_pg_s6_full.zip   polarity: distance   labels: ground-v0 m3_k50
+==========================================================================
+track       test      cond        pairs    pos        EER
+--------------------------------------------------------------------------
+no_gender   English   heard        1008    510     12.75%
+no_gender   Bangla    unheard      1406    710     13.66%
+gender      English   heard         982    494     18.02%
+gender      Bangla    unheard      1468    738     21.23%
+--------------------------------------------------------------------------
+OVERALL: mean EER over 4 cells = 0.1641 (16.41%)   [estimator, not CodaBench]
+==========================================================================
+2026-11-03 03:47:15 v10_drop_freeze DONE

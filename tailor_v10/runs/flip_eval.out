@@ -1,0 +1,15 @@
+{'system': 'p029', 'flip': 0, 'heads': 72, 'cv': 15.09460900468363, 'new_hold': 17.03, 'new_full': 16.6}
+{'system': 'p029', 'flip': 1, 'heads': 72, 'cv': 15.136729857847364, 'new_hold': 17.03, 'new_full': 16.66}
+{'system': 'cand_fam8_pg_s6', 'flip': 0, 'heads': 48, 'cv': 15.166350710917662, 'new_hold': 16.76, 'new_full': 16.41}
+{'system': 'cand_fam8_pg_s6', 'flip': 1, 'heads': 48, 'cv': 15.161729857840072, 'new_hold': 16.73, 'new_full': 16.18}
+{'system': 'fam6_pg_s6', 'flip': 0, 'heads': 36, 'cv': 14.872867298605783, 'new_hold': 16.54, 'new_full': 16.56}
+{'system': 'fam6_pg_s6', 'flip': 1, 'heads': 36, 'cv': 14.902488151682443, 'new_hold': 16.48, 'new_full': 16.68}
+{'system': 'fam6_pg_s4', 'flip': 0, 'heads': 24, 'cv': 14.860367298611433, 'new_hold': 16.53, 'new_full': 16.49}
+{'system': 'fam6_pg_s4', 'flip': 1, 'heads': 24, 'cv': 14.826125592461414, 'new_hold': 16.58, 'new_full': 16.61}
+                     cv         new_hold        new_full        gain_full cv_change   pass
+flip                  0       1        0      1        0      1                           
+system                                                                                    
+cand_fam8_pg_s6  15.166  15.162    16.76  16.73    16.41  16.18      0.23    -0.005   True
+fam6_pg_s4       14.860  14.826    16.53  16.58    16.49  16.61     -0.12    -0.034  False
+fam6_pg_s6       14.873  14.902    16.54  16.48    16.56  16.68     -0.12     0.030  False
+p029             15.095  15.137    17.03  17.03    16.60  16.66     -0.06     0.042  False

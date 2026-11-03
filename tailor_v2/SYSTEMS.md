@@ -13,7 +13,85 @@ dropped: `tv1.score.Scorer` and `tv2.system.frozen_scorer` refuse `age_agree.lan
 kept only as history; to reproduce them set `TV_LEGACY_SCORING=1`. Never submit them again; use p024.
 `tv2.system.score` now reads each member's frozen score config (system.json), not the checkpoint's training config.
 
-## p027_fam12_g09_s6 (24 members: p026 configs + MetaCLIP2 configs, 6 seeds each; CodaBench 16.71, BEST; 2026-10-31)
+## p031 = p030 + face flip averaging (CodaBench 15.97, BEST; 2026-11-03; NOT FROZEN YET)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-11-03) | **12.30** | **12.94** | **17.92** | **20.71** | **15.97** |
+| new dev estimator `ground_truth_v0/new` (not CodaBench) | 12.55 | 13.22 | 17.83 | 21.14 | 16.18 |
+| p030 CodaBench | 12.70 | 13.23 | 18.13 | 20.84 | 16.22 |
+- Same 16 member runs, checkpoints and scoring as p030; only the face inputs change at scoring time: every face encoder
+  block = L2(L2(e(x)) + L2(e(flip x))) (arcface_r100 cache is flip-averaged already). Nothing is fitted; each pair is
+  scored on its own. Real CodaBench gain 0.25 over p030 (estimator predicted 0.23), all four cells better. tailor_v10
+  step 8 had judged the flip gain mostly threshold noise (per seed half -0.06/-0.07); CodaBench says it is real.
+- Zip: `subs/tailor_v10_fam8_pg_s6_flip_full.zip` (sha1 d66d97e4386361d3394058866f147ee577c99e40), written by
+  `tailor_v10/flip_zip.py` from the `*_full_flipb` runs (`tailor_v10/flip_score.py --p029`); flipped embeddings in
+  `tailor_data/work/flip/<source>/<encoder>/` (`tailor_v10/flip_extract.py`, parity 1.0000 on unflipped inputs).
+- **NOT FROZEN**: tv2.system has no flip path, so p031 cannot yet score eval lists or be re-made by `tv2.system`.
+  First task of tailor_v11 (`tailor_v11/PLAN.md` step 0): flip path in tv2.system (freeze + verify against this zip),
+  flipped embeddings for eval faces for every face encoder of the 16 members.
+
+## p030_fam8_pg_s6 (p029 without the e_s2 members: 16 members, 48 heads; CodaBench 16.22, superseded by p031; 2026-11-03)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-11-03) | **12.70** | **13.23** | **18.13** | **20.84** | **16.22** |
+| new dev estimator `ground_truth_v0/new` (not CodaBench) | 12.75 | 13.66 | 18.02 | 21.23 | 16.41 |
+| p029 on the same estimator | 12.94 | 13.51 | 18.42 | 21.54 | 16.60 |
+- Holdout CV 15.17 (p029 15.09); holdout-run zip on the new estimator 16.76 (p029 17.03). Gain 0.19 with CV within 0.1
+  = upload candidate. Found post-hoc in the seed study (`tailor_v10/seeds.py`, best of 3 variant drops); the gain holds
+  on both seed halves (0-2: 16.40 vs 16.59; 3-5: 16.34 vs 16.72).
+- Real CodaBench gain 0.14 over p029 (16.36 -> 16.22; predicted 0.19); estimator vs CodaBench -0.19. Gain only on the
+  gender lists (g_en -0.40, g_bn -0.14; no_gender cells identical). Was `cand_fam8_pg_s6` (system renamed
+  2026-11-03, system.json name updated). Not archived on E: (gain under 1 point).
+- Zip: `subs/tailor_v10_fam8_pg_s6_full.zip` (sha1 9b3c4aff7b00a858aca5775dcf39308012f61e15).
+- Members: 16 full runs = 4 kinds x {g_peg, g_pemg} x seeds {0-2, 3-5}. The seeds 0-2 g_peg members are the original
+  `*_g_peg_full` runs (the `*_g_peg_g09_full` rescore copies have no checkpoints); the system override
+  `{gender_agree: {w: 0.09}}` gives them the p029 scoring. Snapshot voxblink2 voice 32326 / face 32569.
+- Made by `tailor_v10/sweeps/v10_drop_freeze.sh` (CPU). Verified: zip diff 1e-6; members within 1.4e-7, except the 4
+  g_peg seeds 0-2 members (0.06 on no_gender rows: the override, as p027). 1.5 GB. Read-only.
+- Eval path: as p029 (fgen3, fgen4, fgen5).
+
+## p029_fam12_pemg_s6 (p027 with MetaCLIP2-G members in place of MetaCLIP2-H; CodaBench 16.36, superseded by p030; 2026-11-03)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-11-03) | **12.70** | **13.23** | **18.53** | **20.98** | **16.36** |
+| new dev estimator `ground_truth_v0/new` (not CodaBench) | 12.94 | 13.51 | 18.42 | 21.54 | 16.60 |
+| p027 on the same estimator | 13.45 | 13.79 | 18.65 | 21.92 | 16.95 |
+- Holdout CV 15.09 (p027 15.22); old estimator 20.21 (p027 20.66). Gain 0.35 on the new estimator = replacement bar.
+  Real CodaBench gain 0.35 (16.71 -> 16.36), as predicted; estimator vs CodaBench -0.24.
+- Zip: `subs/tailor_v10_fam12_pemg_s6_full.zip` (sha1 3a25931e482a592f5a73c021692a19a10e0ed7c6).
+- Members: 24 full runs = 4 kinds x {e_s2, g_peg, g_pemg} x seeds {0-2, 3-5}; g_pemg = each g_pemc config with
+  `metaclip2_vith14` -> `metaclip2_g14` (pass fgen5) and gender_agree.w 0.09. Snapshot voxblink2 voice 32326 / face
+  32569 as p027. Scoring: p027 (`score_override {gender_agree: {w: 0.09}}`), no agecon (a tie on this family).
+- Made by `tailor_v10/sweeps/v10_mc2g.sh` (fgen5 + seeds 0-2), `v10_pemg_s345.sh` (seeds 3-5), frozen on CPU by
+  `v10_pemg_freeze.sh` as cand_fam12_pemg_s6, renamed after CodaBench (system.json name updated); verified: members max
+  diff 1.4e-7, zip diff 1e-6. Read-only.
+- Archived on E: 2026-11-03 by USER REQUEST: `E:\FLAG27_archive\systems\p029_fam12_pemg_s6.zip` (AES-256, 2.0 GB, made
+  by the user with `tailor_data/archive_stage/archive_p029.sh`: test, extract-compare of 174 files, copy), sha256
+  f2031a0cfe56c7dce6c30a5dfe4403049c3366f251382d7eed698f822520b017 (E: copy re-checked). Holds the frozen system,
+  `idsets/`, `submission/` and `ARCHIVE_NOTE.txt`; staged copies deleted. Code is git cb7d5ef + uncommitted tailor_v10.
+- Eval path: as p027 + pass fgen5 (`metaclip2_g14`) on the new face lists (`tailor.extract <src> --pass fgen5`, then
+  `finalize_fgen5`) before tv2.evallists scores them.
+
+## p028_fam12_g09_s6_agecon (p027 members + confidence-weighted age cue; CodaBench 16.53, superseded by p029; 2026-11-01)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-11-03) | **12.70** | **13.37** | **18.53** | **21.53** | **16.53** |
+| new dev estimator `ground_truth_v0/new` (not CodaBench) | 12.94 | 13.65 | 18.44 | 21.78 | 16.70 |
+| p027 on the same estimator | 13.45 | 13.79 | 18.65 | 21.92 | 16.95 |
+- Zip: `subs/tailor_v10_fam12_g09_s6_agecon_full.zip` (sha1 bc8e4b70336b28d59b0ae0c2409b9514bc357936). Same 24 full
+  members, snapshot and tracks as p027.
+- Scoring: p027 + `score_override {gender_agree: {w: 0.09}, age_agree: {w: {no_gender: 0.06, gender: 0.075}, conf:
+  {s0: 8}}}`: the age cue is multiplied by 1 / (1 + (sv / 8)^2), sv = std of three frozen voice-age estimates
+  (audeering 6-layer and 24-layer, each with its training-identity linear map; ridge on training rows). Per pair, no
+  test statistics, no language switch (only the track switches the age weight). Chosen on holdout CV
+  (`tailor_v10/agecon.py`, CV 15.12 vs 15.22), checked on the new dev estimator (`tailor_v10/NOTES.md` step 5).
+- Real CodaBench gain 0.18 over p027 (estimator predicted 0.25); estimator vs CodaBench -0.17.
+- Frozen on CPU as cand_fam12_g09_s6_agecon, renamed after CodaBench (uncommitted tv1.score / tv1.attrs / tv2.system changes for `age_agree.conf` and per-track `w`),
+  verified: zip diff 0.0 (members differ by 0.11-0.17: the override). Read-only.
+- Eval path: as p027 (passes fgen3, fgen4) + aud24 age (pass vgen) and the ridge voice encoders, already extracted
+  for new lists by tv2.evallists.
+
+## p027_fam12_g09_s6 (24 members: p026 configs + MetaCLIP2 configs, 6 seeds each; CodaBench 16.71, superseded by p029; 2026-10-31)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|
 | **CodaBench** (dev, relayed by the user 2026-10-31) | **12.70** | **13.66** | **18.94** | **21.53** | **16.71** |

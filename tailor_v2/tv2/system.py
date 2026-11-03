@@ -117,6 +117,9 @@ def frozen_scorer(cfg: dict, stats: dict) -> S.Scorer:
     sc.cohort = stats.get("cohort")
     sc.calib = tuple(stats["calib"]) if "calib" in stats else None
     sc.age_model = {k: stats[k] for k in ("age_w", "age_mu", "age_b")} if "age_w" in stats else None
+    if (sc.cfg.get("age_agree") or {}).get("conf"):  # tailor_v10 step 5: confidence-weighted age cue
+        sc.calib24 = tuple(stats["calib24"])
+        sc.conf_model = {k: stats[f"conf_{k}"] for k in ("age_w", "age_mu", "age_b")}
     sc.degender = set(sc.cfg.get("degender", []))
     if sc.degender:
         sc.dirs = {"face": stats["dir_face"], "voice": stats["dir_voice"]}
@@ -143,6 +146,8 @@ def freeze(name: str, ng: list[str], g: list[str], limits: dict | None, note: st
     with snapshot(limits):
         for run in dict.fromkeys(ng + g):
             rd = run_dir(run)
+            if not sorted((rd / "models").glob("seed*.pt")):  # e.g. a tv2.rescore copy: freeze its source run instead
+                raise FileNotFoundError(f"{run}: no checkpoints in {rd / 'models'}")
             cfg = with_override(yaml.safe_load((rd / "config.yaml").read_text()), score_override)
             held = SP.holdout_ids(cfg.get("split_seed", 0))  # tv2.run scores every model with the CV holdout excluded
             fbank, vbank = D.bank("face", tuple(cfg["face"])), D.bank("voice", tuple(cfg["voice"]))
@@ -161,6 +166,9 @@ def freeze(name: str, ng: list[str], g: list[str], limits: dict | None, note: st
                     st["calib"] = np.array(sc.calib)
                 if getattr(sc, "age_model", None) is not None:
                     st.update(sc.age_model)
+                if getattr(sc, "conf_model", None) is not None:
+                    st["calib24"] = np.array(sc.calib24)
+                    st.update({f"conf_{k}": v for k, v in sc.conf_model.items()})
                 if sc.degender:
                     st["dir_face"], st["dir_voice"] = sc.dirs["face"], sc.dirs["voice"]
                 np.savez(md / f"{ck.stem}_stats.npz", **st)

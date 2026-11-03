@@ -13,6 +13,7 @@ from tv1.model import Model, cosine_schedule
 from tv1.split import _domain
 
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
+HOST_BANK_BYTES = 6 * 2**30
 
 
 class Sampler:
@@ -27,11 +28,17 @@ class Sampler:
         counts = np.bincount(cls, minlength=len(id_index))
         self.count = torch.as_tensor(counts, device=DEV)
         self.start = torch.as_tensor(np.concatenate([[0], np.cumsum(counts)[:-1]]), device=DEV)
-        self.x = to_gpu(x)
+        # a bank larger than HOST_BANK_BYTES stays in host RAM and only the drawn rows go to the GPU each step
+        # (the 12 GB card spilled to shared memory with ~8k-dim face banks: 5-10x slower). Same rows, same values.
+        self.host = DEV == "cuda" and type(self) is Sampler and x.nbytes > HOST_BANK_BYTES
+        self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
 
     def draw(self, ids: torch.Tensor) -> torch.Tensor:
         off = (torch.rand(len(ids), device=DEV) * self.count[ids]).long()
-        return self.x[self.rows[self.start[ids] + off]].float()
+        r = self.rows[self.start[ids] + off]
+        if self.host:
+            return self.x.index_select(0, r.cpu()).to(DEV).float()
+        return self.x[r].float()
 
 
 class WindowSampler(Sampler):

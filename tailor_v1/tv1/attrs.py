@@ -89,6 +89,21 @@ def voice_age_ridge(vsrc, vsha, model: dict) -> np.ndarray:
     return out
 
 
+def age_confidence(vsrc, vsha, calib: tuple[float, float], calib24: tuple[float, float], model: dict,
+                   s0: float) -> np.ndarray:
+    """1 / (1 + (sv / s0)^2) per voice, sv = std of the audeering 6-layer and 24-layer voice ages (each with its
+    training-identity linear map) and the ridge voice age (tailor_v10 step 5); 1 where no estimate exists."""
+    vsrc, vsha = np.asarray(vsrc), np.asarray(vsha)
+    v = np.stack([calib[0] + calib[1] * attr("voice", "age", vsrc, vsha),
+                  calib24[0] + calib24[1] * attr("voice", "age24", vsrc, vsha),
+                  voice_age_ridge(vsrc, vsha, model)]).astype(np.float64)
+    ok = np.isfinite(v).sum(0)
+    sv = np.zeros(v.shape[1])
+    if (ok > 0).any():
+        sv[ok > 0] = np.nanstd(v[:, ok > 0], 0)
+    return 1.0 / (1.0 + (sv / s0) ** 2)
+
+
 def age_agreement(fsrc, fsha, vsrc, vsha, calib: tuple[float, float], voice_age: str = "age",
                   model: dict | None = None) -> np.ndarray:
     """-|face age - calibrated voice age| / 10 per pair (voice_age 'ridge': the learned regressor, already on the

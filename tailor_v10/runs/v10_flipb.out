@@ -1,0 +1,91 @@
+2026-11-03 07:16:05 v10_flipb start
+targets: 14201 faces {'challenge': 5516, 'mavv2': 4108, 'mavv1': 2569, 'mavv3': 2008}
+  loaded challenge: 5516
+  loaded mavv1: 2569
+  loaded mavv2: 4108
+  loaded mavv3: 2008
+[facenet] done already
+[fgen] done already
+[fgen2] done already
+[fgen3] done already
+[fgen4] done already
+[fgen5] parity metaclip2_g14: min cos 1.0000, mean 1.00000
+[fgen5] 512 / 14201
+[fgen5] 1024 / 14201
+[fgen5] 1536 / 14201
+[fgen5] 2048 / 14201
+[fgen5] 2560 / 14201
+[fgen5] 3072 / 14201
+[fgen5] 3584 / 14201
+[fgen5] 4096 / 14201
+[fgen5] 4608 / 14201
+[fgen5] 5120 / 14201
+[fgen5] 5632 / 14201
+[fgen5] 6144 / 14201
+[fgen5] 6656 / 14201
+[fgen5] 7168 / 14201
+[fgen5] 7680 / 14201
+[fgen5] 8192 / 14201
+[fgen5] 8704 / 14201
+[fgen5] 9216 / 14201
+[fgen5] 9728 / 14201
+[fgen5] 10240 / 14201
+[fgen5] 10752 / 14201
+[fgen5] 11264 / 14201
+[fgen5] 11776 / 14201
+[fgen5] 12288 / 14201
+[fgen5] 12800 / 14201
+[fgen5] 13312 / 14201
+[fgen5] 13824 / 14201
+[fgen5] 14336 / 14201
+DONE
+p2r1_fn_r100_clip_l12_e_s2_g09: cv 15.84 -> 15.72
+p2r1_fn_r100_fc7_clip_l12_e_s2_g09: cv 15.96 -> 15.73
+p2r1_mlp_l12_e_s2_g09: cv 16.82 -> 16.87
+p2r1_fn_farl_cliph_l12_e_s2_g09: cv 16.81 -> 16.86
+p2r1_fn_r100_clip_l12_e_s2_s345: cv 15.89 -> 15.68
+p2r1_fn_r100_fc7_clip_l12_e_s2_s345: cv 16.18 -> 16.07
+p2r1_mlp_l12_e_s2_s345: cv 16.76 -> 16.79
+p2r1_fn_farl_cliph_l12_e_s2_s345: cv 16.78 -> 16.70
+p2r1_fn_r100_clip_l12_g_peg_g09: cv 15.48 -> 15.30
+p2r1_fn_r100_fc7_clip_l12_g_peg_g09: cv 15.53 -> 15.51
+p2r1_mlp_l12_g_peg_g09: cv 16.12 -> 16.08
+p2r1_fn_farl_cliph_l12_g_peg_g09: cv 16.45 -> 16.39
+p2r1_fn_r100_clip_l12_g_peg_s345: cv 15.26 -> 15.10
+p2r1_fn_r100_fc7_clip_l12_g_peg_s345: cv 15.63 -> 15.62
+p2r1_mlp_l12_g_peg_s345: cv 16.04 -> 16.12
+p2r1_fn_farl_cliph_l12_g_peg_s345: cv 16.43 -> 16.41
+p2r1_fn_r100_clip_l12_g_pemg: cv 15.35 -> 15.31
+p2r1_fn_r100_fc7_clip_l12_g_pemg: cv 15.72 -> 15.65
+p2r1_mlp_l12_g_pemg: cv 16.04 -> 16.13
+p2r1_fn_farl_cliph_l12_g_pemg: cv 16.36 -> 16.27
+p2r1_fn_r100_clip_l12_g_pemg_s345: cv 15.52 -> 15.43
+p2r1_fn_r100_fc7_clip_l12_g_pemg_s345: cv 15.63 -> 15.44
+p2r1_mlp_l12_g_pemg_s345: cv 15.62 -> 15.69
+p2r1_fn_farl_cliph_l12_g_pemg_s345: cv 16.59 -> 16.49
+p2r1_fn_r100_clip_l12_e_s2_g09_full: cv 7.65 -> 7.58
+p2r1_fn_r100_fc7_clip_l12_e_s2_g09_full: cv 6.92 -> 6.98
+p2r1_mlp_l12_e_s2_g09_full: cv 5.93 -> 5.98
+p2r1_fn_farl_cliph_l12_e_s2_g09_full: cv 7.98 -> 8.07
+p2r1_fn_r100_clip_l12_e_s2_s345_full: cv 7.68 -> 7.67
+p2r1_fn_r100_fc7_clip_l12_e_s2_s345_full: cv 6.87 -> 6.90
+p2r1_mlp_l12_e_s2_s345_full: cv 5.91 -> 5.95
+p2r1_fn_farl_cliph_l12_e_s2_s345_full: cv 8.10 -> 8.12
+p2r1_fn_r100_clip_l12_g_peg_g09_full: cv 7.12 -> 7.19
+p2r1_fn_r100_fc7_clip_l12_g_peg_g09_full: cv 6.70 -> 6.69
+p2r1_mlp_l12_g_peg_g09_full: cv 5.90 -> 5.91
+p2r1_fn_farl_cliph_l12_g_peg_g09_full: cv 7.36 -> 7.37
+p2r1_fn_r100_clip_l12_g_peg_s345_full: cv 7.04 -> 7.03
+p2r1_fn_r100_fc7_clip_l12_g_peg_s345_full: cv 6.80 -> 6.74
+p2r1_mlp_l12_g_peg_s345_full: cv 5.71 -> 5.70
+p2r1_fn_farl_cliph_l12_g_peg_s345_full: cv 7.43 -> 7.45
+p2r1_fn_r100_clip_l12_g_pemg_full: cv 7.03 -> 7.09
+p2r1_fn_r100_fc7_clip_l12_g_pemg_full: cv 6.59 -> 6.57
+p2r1_mlp_l12_g_pemg_full: cv 5.76 -> 5.71
+p2r1_fn_farl_cliph_l12_g_pemg_full: cv 7.47 -> 7.46
+p2r1_fn_r100_clip_l12_g_pemg_s345_full: cv 6.87 -> 6.90
+p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_full: cv 6.45 -> 6.46
+p2r1_mlp_l12_g_pemg_s345_full: cv 5.80 -> 5.91
+p2r1_fn_farl_cliph_l12_g_pemg_s345_full: cv 7.38 -> 7.36
+DONE
+2026-11-03 07:40:12 v10_flipb DONE

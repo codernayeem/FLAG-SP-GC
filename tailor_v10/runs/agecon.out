@@ -1,0 +1,23 @@
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.836
+aud: map 7.12 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.65 x, r(identity means) 0.704
+spread V: CV median 2.16 p90 4.07; dev median 2.23 p90 4.27
+spread VF: CV median 5.24 p90 14.59; dev median 5.86 p90 19.82
+check: p027 reconstruction CV 15.224 (logged 15.224)
+best per (u, s0):
+ u  s0  a_ng   a_g     cv
+ V   2 0.060 0.120 15.360
+ V   3 0.120 0.060 15.251
+ V   4 0.060 0.060 15.216
+ V   6 0.060 0.075 15.149
+ V   8 0.060 0.075 15.115
+VF   2 0.090 0.090 15.663
+VF   3 0.090 0.120 15.603
+VF   4 0.120 0.120 15.520
+VF   6 0.090 0.075 15.289
+VF   8 0.075 0.090 15.294
+                               what     cv  new_hold  new_full  full:gender/Bangla  full:gender/English  full:no_gender/Bangla  full:no_gender/English
+                               p027 15.224    16.964    16.953              21.918               18.648                 13.793                  13.454
+SELECTED V s0 8 a_ng 0.06 a_g 0.075 15.115    16.618    16.704              21.781               18.443                 13.649                  12.941
+   best VF s0 6 a_ng 0.09 a_g 0.075 15.289    17.551    17.465              22.222               19.636                 14.080                  13.922

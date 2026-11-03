@@ -153,6 +153,44 @@ def test_frozen_scorer_refuses_forbidden_scoring():
     assert frozen_scorer({"score": {"age_agree": {"w": 0.06, "langs": None}}}, {"calib": [0.0, 1.0]}).calib == (0.0, 1.0)
 
 
+def test_age_confidence_downweights_disagreeing_voice_ages(monkeypatch):
+    """tailor_v10 step 5: c = 1 / (1 + (std of the three calibrated voice ages / s0)^2); 1 when they agree."""
+    import numpy as np
+    import tv1.attrs as A
+
+    raw = {"age": np.array([40.0, 20.0, np.nan]), "age24": np.array([40.0, 60.0, np.nan])}
+    monkeypatch.setattr(A, "attr", lambda mod, name, src, sha: raw[name].astype(np.float32))
+    monkeypatch.setattr(A, "voice_age_ridge", lambda src, sha, model: np.array([40.0, 40.0, 30.0]))
+    c = A.age_confidence(np.array(["x"] * 3), np.array(["a", "b", "c"]), (0.0, 1.0), (0.0, 1.0), {}, 8.0)
+    sv = np.std([20.0, 60.0, 40.0])
+    assert np.allclose(c, [1.0, 1.0 / (1.0 + (sv / 8.0) ** 2), 1.0])
+
+
+def test_frozen_scorer_loads_age_confidence_stats():
+    import numpy as np
+    from tv2.system import frozen_scorer
+
+    st = {"calib": [7.0, 0.7], "calib24": [9.0, 0.6], "conf_age_w": np.ones(3), "conf_age_mu": np.zeros(3),
+          "conf_age_b": np.float32(30.0)}
+    sc = frozen_scorer({"score": {"age_agree": {"w": 0.06, "conf": {"s0": 8}}}}, st)
+    assert sc.calib24 == (9.0, 0.6) and sc.conf_model["age_b"] == 30.0
+
+
+def test_age_cue_per_track_weight(monkeypatch):
+    import numpy as np
+    import tv1.attrs as A
+    from tv2.system import frozen_scorer
+
+    monkeypatch.setattr(A, "age_agreement", lambda *a, **k: np.array([-1.0, -1.0]))
+    sc = frozen_scorer({"score": {"age_agree": {"w": {"no_gender": 0.06, "gender": 0.075}}}}, {"calib": [0.0, 1.0]})
+    z = np.zeros(2)
+    out = sc.age(z, z, z, z, z, np.array(["no_gender", "gender"]))
+    assert np.allclose(out, [-0.06, -0.075])
+    bad = frozen_scorer({"score": {"age_agree": {"w": {"English": 0.06}}}}, {"calib": [0.0, 1.0]})
+    with pytest.raises(ValueError, match="tracks"):
+        bad.age(z, z, z, z, z, np.array(["no_gender", "gender"]))
+
+
 def test_video_pairs_draw_same_video_voice_rows():
     import numpy as np
     import pandas as pd

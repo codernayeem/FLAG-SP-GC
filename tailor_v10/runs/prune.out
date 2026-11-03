@@ -1,0 +1,51 @@
+all6 0 {'cv': 15.095, 'new_hold': 17.03, 'new_full': 16.6, 'J': 16.062}
+all6 1 drop fn_farl_cliph/e_s2 {'cv': 15.006, 'new_hold': 16.91, 'new_full': 16.54, 'J': 15.958}
+all6 2 drop fn_farl_cliph/g_pemg {'cv': 15.06, 'new_hold': 16.8, 'new_full': 16.53, 'J': 15.93}
+all6 3 drop fn_farl_cliph/g_peg {'cv': 15.216, 'new_hold': 16.63, 'new_full': 16.56, 'J': 15.923}
+all6 4 drop mlp/e_s2 {'cv': 14.887, 'new_hold': 16.76, 'new_full': 16.87, 'J': 15.824}
+all6 5 drop fn_r100_clip/e_s2 {'cv': 14.923, 'new_hold': 16.61, 'new_full': 16.58, 'J': 15.766}
+all6 6 drop fn_r100_clip/g_pemg {'cv': 14.96, 'new_hold': 16.35, 'new_full': 16.67, 'J': 15.655}
+all6 7 drop fn_r100_fc7_clip/g_peg {'cv': 15.002, 'new_hold': 16.35, 'new_full': 16.69, 'J': 15.676}
+seeds 1 {'cv': 15.218, 'new_hold': 16.63, 'new_full': 17.05, 'J': 15.924}
+seeds 2 {'cv': 14.952, 'new_hold': 16.69, 'new_full': 16.86, 'J': 15.821}
+seeds 3 {'cv': 15.02, 'new_hold': 16.68, 'new_full': 16.65, 'J': 15.85}
+seeds 4 {'cv': 15.02, 'new_hold': 16.43, 'new_full': 16.6, 'J': 15.725}
+seeds 5 {'cv': 15.062, 'new_hold': 16.45, 'new_full': 16.65, 'J': 15.756}
+seeds 6 {'cv': 15.002, 'new_hold': 16.35, 'new_full': 16.69, 'J': 15.676}
+half012 0 {'cv': 15.098, 'new_hold': 16.91, 'new_full': 16.59, 'J': 16.004}
+half012 1 drop fn_r100_fc7_clip/g_pemg {'cv': 14.997, 'new_hold': 16.68, 'new_full': 16.63, 'J': 15.838}
+half345 0 {'cv': 15.174, 'new_hold': 17.11, 'new_full': 16.72, 'J': 16.142}
+half345 1 drop fn_farl_cliph/e_s2 {'cv': 15.174, 'new_hold': 16.9, 'new_full': 16.53, 'J': 16.037}
+half345 2 drop fn_farl_cliph/g_peg {'cv': 15.082, 'new_hold': 16.84, 'new_full': 16.36, 'J': 15.961}
+half345 3 drop fn_farl_cliph/g_pemg {'cv': 15.07, 'new_hold': 16.72, 'new_full': 16.52, 'J': 15.895}
+half345 4 drop mlp/e_s2 {'cv': 14.854, 'new_hold': 16.73, 'new_full': 16.79, 'J': 15.792}
+half345 5 drop fn_r100_clip/e_s2 {'cv': 14.901, 'new_hold': 16.63, 'new_full': 16.7, 'J': 15.766}
+half345 6 drop fn_r100_fc7_clip/g_peg {'cv': 14.881, 'new_hold': 16.49, 'new_full': 16.69, 'J': 15.685}
+
+chosen (6 seeds): ['fn_r100_clip/g_peg', 'fn_r100_fc7_clip/e_s2', 'fn_r100_fc7_clip/g_pemg', 'mlp/g_peg', 'mlp/g_pemg']
+half012: ['fn_r100_clip/e_s2', 'fn_r100_clip/g_peg', 'fn_r100_clip/g_pemg', 'fn_r100_fc7_clip/e_s2', 'fn_r100_fc7_clip/g_peg', 'mlp/e_s2', 'mlp/g_peg', 'mlp/g_pemg', 'fn_farl_cliph/e_s2', 'fn_farl_cliph/g_peg', 'fn_farl_cliph/g_pemg']
+half345: ['fn_r100_clip/g_peg', 'fn_r100_clip/g_pemg', 'fn_r100_fc7_clip/e_s2', 'fn_r100_fc7_clip/g_pemg', 'mlp/g_peg', 'mlp/g_pemg']
+  study  step                 dropped  configs  seeds     cv  new_hold  new_full      J within_tol
+   all6     0                               12      6 15.095     17.03     16.60 16.062        NaN
+   all6     1      fn_farl_cliph/e_s2       11      6 15.006     16.91     16.54 15.958        NaN
+   all6     2    fn_farl_cliph/g_pemg       10      6 15.060     16.80     16.53 15.930        NaN
+   all6     3     fn_farl_cliph/g_peg        9      6 15.216     16.63     16.56 15.923        NaN
+   all6     4                mlp/e_s2        8      6 14.887     16.76     16.87 15.824        NaN
+   all6     5       fn_r100_clip/e_s2        7      6 14.923     16.61     16.58 15.766        NaN
+   all6     6     fn_r100_clip/g_pemg        6      6 14.960     16.35     16.67 15.655        NaN
+   all6     7  fn_r100_fc7_clip/g_peg        5      6 15.002     16.35     16.69 15.676        NaN
+  seeds     1                                5      1 15.218     16.63     17.05 15.924      False
+  seeds     2                                5      2 14.952     16.69     16.86 15.821      False
+  seeds     3                                5      3 15.020     16.68     16.65 15.850      False
+  seeds     4                                5      4 15.020     16.43     16.60 15.725       True
+  seeds     5                                5      5 15.062     16.45     16.65 15.756      False
+  seeds     6                                5      6 15.002     16.35     16.69 15.676       True
+half012     0                               12      3 15.098     16.91     16.59 16.004        NaN
+half012     1 fn_r100_fc7_clip/g_pemg       11      3 14.997     16.68     16.63 15.838        NaN
+half345     0                               12      3 15.174     17.11     16.72 16.142        NaN
+half345     1      fn_farl_cliph/e_s2       11      3 15.174     16.90     16.53 16.037        NaN
+half345     2     fn_farl_cliph/g_peg       10      3 15.082     16.84     16.36 15.961        NaN
+half345     3    fn_farl_cliph/g_pemg        9      3 15.070     16.72     16.52 15.895        NaN
+half345     4                mlp/e_s2        8      3 14.854     16.73     16.79 15.792        NaN
+half345     5       fn_r100_clip/e_s2        7      3 14.901     16.63     16.70 15.766        NaN
+half345     6  fn_r100_fc7_clip/g_peg        6      3 14.881     16.49     16.69 15.685        NaN
