@@ -1,7 +1,8 @@
 """Score FLAG-style list folders (the eval lists of 11 Nov, other test sets, dev dry runs) with a frozen system.
 
 python -m tv2.evallists register NAME ROOT        # ROOT/<track>/<Lang>_test.txt, lines '<pair_id> <voice> <face>'
-python -m tv2.evallists extract NAME              # tailor_v0 passes for feature source lists_NAME (GPU, resumable)
+python -m tv2.evallists extract NAME [--system S] # tailor_v0 passes for feature source lists_NAME (GPU, resumable);
+                                                  # --system S: also the mirrored faces a face_flip system needs
 python -m tv2.evallists score NAME SYSTEM --out subs/x.zip [--compare ref.zip]
 
 Every file is embedded on its own by the pinned pretrained encoders, and every pair is scored on its own by the
@@ -75,7 +76,7 @@ def pairs(name: str) -> pd.DataFrame:
     return df
 
 
-def extract(name: str, workers: int = 6) -> None:
+def extract(name: str, workers: int = 6, system: str | None = None) -> None:
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(["tailor_v0", "src", os.environ.get("PYTHONPATH", "")])}
     for p in PASSES + FINALIZE:
         cmd = [sys.executable, "-m", "tailor.extract", source_of(name), "--pass", p]
@@ -83,6 +84,13 @@ def extract(name: str, workers: int = 6) -> None:
             cmd += ["--workers", str(workers)]
         print(" ".join(cmd), flush=True)
         subprocess.run(cmd, check=True, cwd=D.REPO, env=env)
+    if system and json.loads((D.REPO / "tailor_data" / "systems" / system / "system.json").read_text()).get("face_flip"):
+        # tailor_v11 step 0: flipped face embeddings (tv2.flip), then a completeness check
+        for c in ("extract", "check"):
+            cmd = [sys.executable, "-m", "tv2.flip", c, source_of(name), "--system", system]
+            print(" ".join(cmd), flush=True)
+            subprocess.run(cmd, check=True, cwd=D.REPO, env={**env, "PYTHONPATH": os.pathsep.join(
+                ["tailor_v1", "tailor_v2", env["PYTHONPATH"]])})
 
 
 def compare(a: Path, b: Path) -> float:
@@ -120,6 +128,7 @@ def main() -> None:
     x = sp.add_parser("extract")
     x.add_argument("name")
     x.add_argument("--workers", type=int, default=6)
+    x.add_argument("--system", help="frozen system to prepare for (adds the flip pass for face_flip systems)")
     s = sp.add_parser("score")
     s.add_argument("name")
     s.add_argument("system")
@@ -129,7 +138,7 @@ def main() -> None:
     if a.cmd == "register":
         register(a.name, a.root)
     elif a.cmd == "extract":
-        extract(a.name, a.workers)
+        extract(a.name, a.workers, a.system)
     else:
         score(a.name, a.system, a.out, a.compare)
 

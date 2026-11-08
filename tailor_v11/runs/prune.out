@@ -1,0 +1,87 @@
+S0 p031 reconstruction: {'cv': 15.162, 'hold': 16.734, 'full': 16.183, 'no_gender/English': 12.549, 'no_gender/Bangla': 13.218, 'gender/English': 17.828, 'gender/Bangla': 21.138}
+S1 s6 done
+S1 s012 done
+S1 s345 done
+
+== S1 best / worst subsets by size (6 seeds; full = new estimator, not CodaBench)
+        n  cv_mean  full_mean  full_min  full_max  hold_mean
+n_cfg                                                       
+1       8   15.753     17.725    17.042    18.876     17.874
+2      28   15.405     17.084    16.534    18.448     17.324
+3      56   15.277     16.837    16.276    17.463     17.058
+4      70   15.217     16.678    16.269    17.082     16.958
+5      56   15.177     16.642    16.298    16.948     16.918
+6      28   15.190     16.558    16.309    16.776     16.829
+7       8   15.213     16.416    16.242    16.644     16.791
+8       1   15.162     16.183    16.183    16.183     16.734
+                                                                                                    configs    cv  hold  full  no_gender/English  no_gender/Bangla  gender/English  gender/Bangla
+r100_clip/g_peg+r100_fc7/g_peg+mlp/g_peg+farl/g_peg+r100_clip/g_pemg+r100_fc7/g_pemg+mlp/g_pemg+farl/g_pemg 15.16 16.73 16.18              12.55             13.22           17.83          21.14
+                 r100_clip/g_peg+r100_fc7/g_peg+mlp/g_peg+farl/g_peg+r100_fc7/g_pemg+mlp/g_pemg+farl/g_pemg 15.33 16.66 16.24              12.85             13.22           18.03          20.87
+                                                      r100_fc7/g_peg+mlp/g_peg+r100_clip/g_pemg+farl/g_pemg 15.09 16.72 16.27              13.05             13.10           17.83          21.10
+                                                                       r100_fc7/g_peg+mlp/g_peg+farl/g_pemg 15.17 16.75 16.28              12.85             13.10           18.42          20.73
+                                                     r100_clip/g_peg+mlp/g_peg+r100_clip/g_pemg+farl/g_pemg 15.13 16.62 16.29              12.85             13.07           18.02          21.23
+                                      r100_clip/g_peg+r100_fc7/g_peg+mlp/g_peg+r100_clip/g_pemg+farl/g_pemg 14.98 16.84 16.30              12.45             13.51           17.83          21.41
+                                                     mlp/g_peg+r100_clip/g_pemg+r100_fc7/g_pemg+farl/g_pemg 15.35 16.66 16.30              12.85             12.64           18.44          21.27
+                                     r100_clip/g_peg+mlp/g_peg+r100_clip/g_pemg+r100_fc7/g_pemg+farl/g_pemg 15.11 16.78 16.31              12.85             12.93           18.22          21.23
+            r100_clip/g_peg+r100_fc7/g_peg+mlp/g_peg+farl/g_peg+r100_clip/g_pemg+r100_fc7/g_pemg+mlp/g_pemg 15.02 16.71 16.31              12.75             13.36           18.03          21.10
+                      r100_clip/g_peg+r100_fc7/g_peg+mlp/g_peg+r100_clip/g_pemg+r100_fc7/g_pemg+farl/g_pemg 14.99 16.72 16.31              12.85             13.22           17.62          21.54
+                                                                  r100_fc7/g_peg+mlp/g_peg+r100_clip/g_pemg 15.02 16.59 16.32              12.65             13.51           18.02          21.10
+                                      r100_fc7/g_peg+mlp/g_peg+r100_clip/g_pemg+r100_fc7/g_pemg+farl/g_pemg 15.23 16.73 16.33              13.05             12.82           18.03          21.41
+
+== S2 per-config contribution (EER points; negative = the config LOWERS EER = helps)
+          config  alone_cv  alone_full  loo_cv  loo_hold  loo_full  shap_cv  shap_hold  shap_full  shap_no_gender/English  shap_no_gender/Bangla  shap_gender/English  shap_gender/Bangla
+ r100_clip/g_peg    15.139      17.246  -0.131     0.084    -0.152   -0.188     -0.126     -0.243                  -0.329                  0.134               -0.826               0.050
+  r100_fc7/g_peg    15.501      17.095  -0.084    -0.102    -0.205   -0.117     -0.205     -0.278                  -0.353                  0.081               -0.727              -0.111
+       mlp/g_peg    15.909      18.781  -0.084    -0.293    -0.461   -0.190     -0.292     -0.254                   0.027                 -0.480               -0.015              -0.549
+      farl/g_peg    16.404      18.223   0.100     0.092    -0.281    0.115      0.002     -0.140                  -0.164                  0.055               -0.319              -0.131
+r100_clip/g_pemg    15.358      17.042  -0.165     0.075    -0.059   -0.145     -0.162     -0.259                  -0.389                 -0.120               -0.394              -0.134
+ r100_fc7/g_pemg    15.527      17.270  -0.086    -0.043    -0.220   -0.074     -0.225     -0.275                  -0.279                 -0.242               -0.409              -0.172
+      mlp/g_pemg    15.805      18.876  -0.097    -0.289    -0.359   -0.211     -0.204     -0.093                   0.089                 -0.595                0.605              -0.470
+     farl/g_pemg    16.381      17.266   0.137     0.023    -0.126    0.134     -0.090     -0.220                  -0.216                 -0.246               -0.077              -0.341
+
+== S3 group drops (ref p031 cv 15.16 hold 16.73 full 16.18)
+          drop     cv   hold   full  no_gender/English  no_gender/Bangla  gender/English  gender/Bangla
+kind r100_clip 15.179 16.681 16.435             13.052            13.218          18.238         21.233
+ kind r100_fc7 15.226 16.759 16.629             13.137            13.362          18.648         21.370
+      kind mlp 15.486 17.193 16.662             12.745            14.224          17.623         22.055
+     kind farl 14.902 16.477 16.684             13.052            13.649          18.623         21.409
+ variant g_peg 15.257 17.127 16.683             12.745            13.218          19.672         21.096
+variant g_pemg 15.215 17.284 16.606             12.851            13.793          17.828         21.951
+
+== S4 trust
+  spearman cv~full (s6, 255): 0.300
+  spearman hold~full (s6, 255): 0.677
+  spearman cv~hold (s6, 255): 0.559
+  spearman cv~full (s6, n_cfg>=2): 0.252
+  spearman hold~full (s6, n_cfg>=2): 0.651
+  halves: spearman full s012~s345: 0.811
+  halves: spearman cv s012~s345: 0.750
+  halves: spearman full s012~s345 (n_cfg>=2): 0.794
+  pick by cv: r100_clip/g_peg+mlp/g_pemg: cv 14.79 hold 17.09 full 16.92
+  top-10 by cv: mean full: 16.770
+  pick by hold: mlp/g_peg+r100_clip/g_pemg+r100_fc7/g_pemg: cv 15.02 hold 16.43 full 16.37
+  top-10 by hold: mean full: 16.464
+  oracle best full: r100_clip/g_peg+r100_fc7/g_peg+mlp/g_peg+farl/g_peg+r100_clip/g_pemg+r100_fc7/g_pemg+mlp/g_pemg+farl/g_pemg: cv 15.16 full 16.18
+
+== S5 seeds (8 configs)
+   heads   n  cv_mean  full_mean  full_min  full_max  hold_mean  hold_min  hold_max
+k                                                                                  
+1      8   6   15.165     16.438    16.331    16.556     16.782    16.594    17.060
+2     16  15   15.179     16.385    16.199    16.519     16.784    16.549    16.949
+3     24  20   15.176     16.330    16.237    16.517     16.746    16.515    16.916
+4     32  15   15.176     16.327    16.222    16.493     16.759    16.619    16.911
+5     40   6   15.156     16.253    16.201    16.382     16.735    16.588    16.805
+6     48   1   15.162     16.183    16.183    16.183     16.734    16.734    16.734
+
+== S6 cues
+                                         cues     cv   hold   full  no_gender/English  no_gender/Bangla  gender/English  gender/Bangla
+                                  p031 (BASE) 15.162 16.734 16.183             12.549            13.218          17.828         21.138
+                                no gender cue 15.380 16.734 16.434             13.529            13.239          17.828         21.138
+                                   no age cue 15.469 17.348 17.101             13.137            13.099          19.838         22.329
+                         no cues (heads only) 15.524 17.587 17.215             13.454            13.239          19.838         22.329
+                 age cue only on gender lists 15.263 16.580 16.300             13.137            13.099          17.828         21.138
+              age cue only on no_gender lists 15.368 17.502 16.984             12.549            13.218          19.838         22.329
+                         gender cue x2 (0.18) 15.221 17.046 16.608             13.529            13.937          17.828         21.138
+                            age cue x2 (0.12) 15.604 18.226 17.926             14.458            15.517          18.421         23.306
+cues alone (no heads; gender lists: age only) 28.397 30.951 30.951             22.289            25.287          36.640         39.589
+DONE

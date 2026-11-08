@@ -1,0 +1,71 @@
+2026-11-03 17:46:44 v11_e waiting for step F
+2026-11-03 18:09:44 v11_e start
+targets: 14201 faces {'challenge': 5516, 'mavv2': 4108, 'mavv1': 2569, 'mavv3': 2008}
+  loaded challenge: 5516
+  loaded mavv1: 2569
+  loaded mavv2: 4108
+  loaded mavv3: 2008
+[facenet] parity facenet: min cos 1.0000
+[facenet] z90 facenet: cos to original median 0.963
+[facenet] z90f facenet: cos to original median 0.949
+[fgen] parity clip_vitl14: min cos 1.0000
+[fgen] parity vggface_fc7: min cos 1.0000
+[fgen] z90 clip_vitl14: cos to original median 0.940
+[fgen] z90 vggface_fc7: cos to original median 0.936
+[fgen] z90f clip_vitl14: cos to original median 0.931
+[fgen] z90f vggface_fc7: cos to original median 0.855
+[fgen2] parity clip_vith14: min cos 1.0000
+[fgen2] parity farl_b16: min cos 1.0000
+[fgen2] z90 clip_vith14: cos to original median 0.965
+[fgen2] z90 farl_b16: cos to original median 0.969
+[fgen2] z90f clip_vith14: cos to original median 0.959
+[fgen2] z90f farl_b16: cos to original median 0.961
+[fgen3] parity pe_core_l14: min cos 1.0000
+[fgen3] z90 pe_core_l14: cos to original median 0.974
+[fgen3] z90f pe_core_l14: cos to original median 0.971
+[fgen4] parity pe_core_g14: min cos 1.0000
+[fgen4] z90 pe_core_g14: cos to original median 0.961
+[fgen4] z90f pe_core_g14: cos to original median 0.960
+[fgen5] parity metaclip2_g14: min cos 1.0000
+[fgen5] z90 metaclip2_g14: cos to original median 0.927
+[fgen5] z90f metaclip2_g14: cos to original median 0.917
+DONE
+p2r1_fn_r100_clip_l12_g_peg_g09: cv 15.48 -> 15.10
+p2r1_fn_r100_fc7_clip_l12_g_peg_g09: cv 15.53 -> 15.21
+p2r1_mlp_l12_g_peg_g09: cv 16.12 -> 15.66
+p2r1_fn_farl_cliph_l12_g_peg_g09: cv 16.45 -> 16.33
+p2r1_fn_r100_clip_l12_g_peg_s345: cv 15.26 -> 14.76
+p2r1_fn_r100_fc7_clip_l12_g_peg_s345: cv 15.63 -> 15.13
+p2r1_mlp_l12_g_peg_s345: cv 16.04 -> 15.80
+p2r1_fn_farl_cliph_l12_g_peg_s345: cv 16.43 -> 16.39
+p2r1_fn_r100_clip_l12_g_pemg: cv 15.35 -> 14.96
+p2r1_fn_r100_fc7_clip_l12_g_pemg: cv 15.72 -> 15.35
+p2r1_mlp_l12_g_pemg: cv 16.04 -> 15.49
+p2r1_fn_farl_cliph_l12_g_pemg: cv 16.36 -> 16.22
+p2r1_fn_r100_clip_l12_g_pemg_s345: cv 15.52 -> 14.99
+p2r1_fn_r100_fc7_clip_l12_g_pemg_s345: cv 15.63 -> 15.31
+p2r1_mlp_l12_g_pemg_s345: cv 15.62 -> 15.26
+p2r1_fn_farl_cliph_l12_g_pemg_s345: cv 16.59 -> 16.39
+p2r1_fn_r100_clip_l12_g_peg_g09_full: cv 7.12 -> 7.00
+p2r1_fn_r100_fc7_clip_l12_g_peg_g09_full: cv 6.70 -> 6.63
+p2r1_mlp_l12_g_peg_g09_full: cv 5.90 -> 5.72
+p2r1_fn_farl_cliph_l12_g_peg_g09_full: cv 7.36 -> 7.33
+p2r1_fn_r100_clip_l12_g_peg_s345_full: cv 7.04 -> 6.94
+p2r1_fn_r100_fc7_clip_l12_g_peg_s345_full: cv 6.80 -> 6.67
+p2r1_mlp_l12_g_peg_s345_full: cv 5.71 -> 5.51
+p2r1_fn_farl_cliph_l12_g_peg_s345_full: cv 7.43 -> 7.34
+p2r1_fn_r100_clip_l12_g_pemg_full: cv 7.03 -> 6.77
+p2r1_fn_r100_fc7_clip_l12_g_pemg_full: cv 6.59 -> 6.47
+p2r1_mlp_l12_g_pemg_full: cv 5.76 -> 5.27
+p2r1_fn_farl_cliph_l12_g_pemg_full: cv 7.47 -> 7.40
+p2r1_fn_r100_clip_l12_g_pemg_s345_full: cv 6.87 -> 6.77
+p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_full: cv 6.45 -> 6.31
+p2r1_mlp_l12_g_pemg_s345_full: cv 5.80 -> 5.53
+p2r1_fn_farl_cliph_l12_g_pemg_s345_full: cv 7.38 -> 7.37
+DONE
+{'what': 'p031 (flip, 2 views)', 'cv': 15.161729857840072, 'new_hold': 16.734430638468147, 'new_full': 16.183372661755868, 'full:gender/Bangla': 21.13821138210922, 'full:gender/English': 17.827868852546732, 'full:no_gender/Bangla': 13.218390804524383, 'full:no_gender/English': 12.54901960784314, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1618 (16.18%)   [estimator, not CodaBench]'}
+{'what': '4 views (orig, flip, z90, z90f)', 'cv': 14.757642180052587, 'new_hold': 16.497503580252857, 'new_full': 16.322846613844813, 'full:gender/Bangla': 20.821917808036496, 'full:gender/English': 18.21862348178218, 'full:no_gender/Bangla': 13.505747126344872, 'full:no_gender/English': 12.74509803921571, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1632 (16.32%)   [estimator, not CodaBench]'}
+                           what     cv  new_hold  new_full  full:gender/Bangla  full:gender/English  full:no_gender/Bangla  full:no_gender/English                                                                 zip_estimator
+           p031 (flip, 2 views) 15.162    16.734    16.183              21.138               17.828                 13.218                  12.549 OVERALL: mean EER over 4 cells = 0.1618 (16.18%)   [estimator, not CodaBench]
+4 views (orig, flip, z90, z90f) 14.758    16.498    16.323              20.822               18.219                 13.506                  12.745 OVERALL: mean EER over 4 cells = 0.1632 (16.32%)   [estimator, not CodaBench]
+2026-11-03 19:24:23 v11_e DONE

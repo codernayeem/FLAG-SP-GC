@@ -337,3 +337,10 @@ Flipped metaclip2_g14 parity 1.0000. New estimator, not CodaBench; cells ng_en /
   too pessimistic. LESSON: when the estimator and CV both point the same way on the full run, a 0.2 estimator gain on a
   fixed transform (same models) can be taken at face value; the per-half split under-reads it.
 - Zip by `flip_zip.py` (sha1 d66d97e4...). NOT FROZEN: tailor_v11 step 0 builds the tv2.system flip path.
+
+## Housekeeping 2026-11-03 (USER: "Go")
+C: had 6.1 GB free (WSL vhdx 581 GB). Deleted 1,966 `*.pt` checkpoints (40.2 GB) from 602 superseded run dirs in
+tailor_v2-v9/runs; configs, CV tables and dev/CV sims kept. Kept: every run that a symlink in `*/x8/runs` or a
+`rescored_from`/path reference points to, and all e_s2/g_pe*/g_pemc/g_pemg member runs (16.7 GB). Frozen systems in
+`tailor_data/systems/` hold their own checkpoints and were not touched. File list: `tailor_v10/runs/deleted_pt_2026-11-03.txt`.
+C: gains the space only after `sudo fstrim -av` + diskpart `compact vdisk`.

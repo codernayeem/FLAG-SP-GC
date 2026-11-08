@@ -1,0 +1,35 @@
+2026-11-03 17:49:40 start
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_p031_conf
+{
+ "p2r1_fn_r100_clip_l12_g_peg_full": null,
+ "p2r1_fn_r100_fc7_clip_l12_g_peg_full": null,
+ "p2r1_mlp_l12_g_peg_full": null,
+ "p2r1_fn_farl_cliph_l12_g_peg_full": null,
+ "p2r1_fn_r100_clip_l12_g_pemg_full": 0.10796115836108044,
+ "p2r1_fn_r100_fc7_clip_l12_g_pemg_full": 0.10796111117407,
+ "p2r1_mlp_l12_g_pemg_full": 0.10796112110817746,
+ "p2r1_fn_farl_cliph_l12_g_pemg_full": 0.10796112359170434,
+ "p2r1_fn_r100_clip_l12_g_peg_s345_full": 0.10796110123996254,
+ "p2r1_fn_r100_fc7_clip_l12_g_peg_s345_full": 0.10796113600933867,
+ "p2r1_mlp_l12_g_peg_s345_full": 0.10796113104228493,
+ "p2r1_fn_farl_cliph_l12_g_peg_s345_full": 0.10796112359170434,
+ "p2r1_fn_r100_clip_l12_g_pemg_s345_full": 0.10796115091049986,
+ "p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_full": 0.10796110123996255,
+ "p2r1_mlp_l12_g_pemg_s345_full": 0.10796113104228493,
+ "p2r1_fn_farl_cliph_l12_g_pemg_s345_full": 0.10796115091049988,
+ "zip_max_abs_diff": 1.0000000000287557e-06
+}
+zip written
+==========================================================================
+Submission: tailor_v11_p031_conf_full.zip   polarity: distance   labels: ground-v0 m3_k50
+==========================================================================
+track       test      cond        pairs    pos        EER
+--------------------------------------------------------------------------
+no_gender   English   heard        1008    510     12.75%
+no_gender   Bangla    unheard      1406    710     12.68%
+gender      English   heard         982    494     17.81%
+gender      Bangla    unheard      1468    738     20.41%
+--------------------------------------------------------------------------
+OVERALL: mean EER over 4 cells = 0.1591 (15.91%)   [estimator, not CodaBench]
+==========================================================================
+2026-11-03 17:59:24 DONE

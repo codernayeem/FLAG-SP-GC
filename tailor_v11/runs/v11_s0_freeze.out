@@ -1,0 +1,105 @@
+2026-11-03 17:41:43 v11_s0 start
+/home/vscode/FLAG-SP-GC/tailor_data/systems/p031_fam8_pg_s6_flip
+{
+ "p2r1_fn_r100_clip_l12_g_peg_full": null,
+ "p2r1_fn_r100_fc7_clip_l12_g_peg_full": null,
+ "p2r1_mlp_l12_g_peg_full": null,
+ "p2r1_fn_farl_cliph_l12_g_peg_full": null,
+ "p2r1_fn_r100_clip_l12_g_pemg_full": 1.0043370607393243e-07,
+ "p2r1_fn_r100_fc7_clip_l12_g_pemg_full": 1.0978844960929379e-07,
+ "p2r1_mlp_l12_g_pemg_full": 1.928681590684933e-07,
+ "p2r1_fn_farl_cliph_l12_g_pemg_full": 8.934027501128483e-08,
+ "p2r1_fn_r100_clip_l12_g_peg_s345_full": 8.278036089937046e-08,
+ "p2r1_fn_r100_fc7_clip_l12_g_peg_s345_full": 1.1217652411132928e-07,
+ "p2r1_mlp_l12_g_peg_s345_full": 2.0867134509217067e-07,
+ "p2r1_fn_farl_cliph_l12_g_peg_s345_full": 8.660824046824445e-08,
+ "p2r1_fn_r100_clip_l12_g_pemg_s345_full": 1.049143180109624e-07,
+ "p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_full": 1.3032657653067048e-07,
+ "p2r1_mlp_l12_g_pemg_s345_full": 1.3742832316587794e-07,
+ "p2r1_fn_farl_cliph_l12_g_pemg_s345_full": 8.80542918579863e-08,
+ "zip_max_abs_diff": 1.0000000000287557e-06
+}
+[facenet] 4444 faces {'lists_devdry': 4444}
+  loaded lists_devdry: 4444
+[facenet] parity facenet: min cos 1.0000, mean 1.00000
+[facenet] 512 / 4444
+[facenet] 1024 / 4444
+[facenet] 1536 / 4444
+[facenet] 2048 / 4444
+[facenet] 2560 / 4444
+[facenet] 3072 / 4444
+[facenet] 3584 / 4444
+[facenet] 4096 / 4444
+[facenet] 4444 / 4444
+[fgen] 4444 faces {'lists_devdry': 4444}
+  loaded lists_devdry: 4444
+[fgen] parity clip_vitl14: min cos 1.0000, mean 1.00000
+[fgen] parity vggface_fc7: min cos 1.0000, mean 1.00000
+[fgen] 512 / 4444
+[fgen] 1024 / 4444
+[fgen] 1536 / 4444
+[fgen] 2048 / 4444
+[fgen] 2560 / 4444
+[fgen] 3072 / 4444
+[fgen] 3584 / 4444
+[fgen] 4096 / 4444
+[fgen] 4444 / 4444
+[fgen2] 4444 faces {'lists_devdry': 4444}
+  loaded lists_devdry: 4444
+[fgen2] parity clip_vith14: min cos 1.0000, mean 1.00000
+[fgen2] parity farl_b16: min cos 1.0000, mean 1.00000
+[fgen2] 512 / 4444
+[fgen2] 1024 / 4444
+[fgen2] 1536 / 4444
+[fgen2] 2048 / 4444
+[fgen2] 2560 / 4444
+[fgen2] 3072 / 4444
+[fgen2] 3584 / 4444
+[fgen2] 4096 / 4444
+[fgen2] 4444 / 4444
+[fgen3] 4444 faces {'lists_devdry': 4444}
+  loaded lists_devdry: 4444
+[fgen3] parity pe_core_l14: min cos 1.0000, mean 1.00000
+[fgen3] 512 / 4444
+[fgen3] 1024 / 4444
+[fgen3] 1536 / 4444
+[fgen3] 2048 / 4444
+[fgen3] 2560 / 4444
+[fgen3] 3072 / 4444
+[fgen3] 3584 / 4444
+[fgen3] 4096 / 4444
+[fgen3] 4444 / 4444
+[fgen4] 4444 faces {'lists_devdry': 4444}
+  loaded lists_devdry: 4444
+[fgen4] parity pe_core_g14: min cos 1.0000, mean 1.00000
+[fgen4] 512 / 4444
+[fgen4] 1024 / 4444
+[fgen4] 1536 / 4444
+[fgen4] 2048 / 4444
+[fgen4] 2560 / 4444
+[fgen4] 3072 / 4444
+[fgen4] 3584 / 4444
+[fgen4] 4096 / 4444
+[fgen4] 4444 / 4444
+[fgen5] 4444 faces {'lists_devdry': 4444}
+  loaded lists_devdry: 4444
+[fgen5] parity metaclip2_g14: min cos 1.0000, mean 1.00000
+[fgen5] 512 / 4444
+[fgen5] 1024 / 4444
+[fgen5] 1536 / 4444
+[fgen5] 2048 / 4444
+[fgen5] 2560 / 4444
+[fgen5] 3072 / 4444
+[fgen5] 3584 / 4444
+[fgen5] 4096 / 4444
+[fgen5] 4444 / 4444
+DONE
+{
+ "source": "lists_devdry",
+ "faces": 4444,
+ "missing": {}
+}
+wrote /home/vscode/FLAG-SP-GC/tailor_v11/runs/devdry_p031_fam8_pg_s6_flip.zip (4864 pairs, {('gender', 'Bangla'): 1468, ('gender', 'English'): 982, ('no_gender', 'Bangla'): 1406, ('no_gender', 'English'): 1008})
+max |diff| vs subs/tailor_v10_fam8_pg_s6_flip_full.zip: 8.41e-04
+1.5G	tailor_data/systems/p031_fam8_pg_s6_flip
+2026-11-03 18:01:50 v11_s0 DONE

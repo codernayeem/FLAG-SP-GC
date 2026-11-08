@@ -1,4 +1,8 @@
-# tailor_v11 plan (written 2026-11-03; START ONLY WHEN THE USER SAYS SO)
+# tailor_v11 plan (written 2026-11-03; STARTED 2026-11-03 17:40; DONE 19:29, results in NOTES.md)
+
+USER 2026-11-03 (start): "Start doing things as planned. (May be dont get new giant encoder for now, lets see what we
+can be done with existing encoder & insights)". So steps B and D (new giant encoders) are ON HOLD; steps E and F
+(below, existing encoders only, built on the flip lesson) are added. Order: 0, A, C, E, F.
 
 Reference: **p031** = p030 + face flip averaging = CodaBench **15.97** (12.30 / 12.94 / 17.92 / 20.71), holdout CV 15.16,
 new dev estimator full 16.18 (estimator, not CodaBench). p031 is NOT frozen yet (step 0).
@@ -29,7 +33,7 @@ One GPU job at a time, nice; CPU steps may run next to it.
 - p028's agecon settings exactly (V, s0 8, a_ng 0.06, a_g 0.075; no re-tuning) on p031's members with flip.
 - Rule as above vs p031. Pass -> freeze as candidate (agecon is already supported by tv2.system).
 
-## Step B. OpenCLIP ViT-bigG/14 LAION-2B as a third face variant (GPU, ~4.5 h extraction + ~1.5 h members)
+## Step B (STARTED 2026-11-03 by USER "Start B"; DONE 2026-11-04: NEGATIVE, NOTES.md). OpenCLIP ViT-bigG/14 LAION-2B as a third face variant (GPU, ~4.5 h extraction + ~1.5 h members)
 - `vit_gigantic_patch14_clip_224.laion2b` (pinned revision, apache-2.0; record in docs/declarations.md), new pass
   fgen7, same r224 recipe as metaclip2_g14. It is the giant of `clip_vith14` (LAION-2B), used in the FaRL members:
   the last "existing encoder -> giant" step left (lesson 1).
@@ -42,7 +46,20 @@ One GPU job at a time, nice; CPU steps may run next to it.
   TRAINING identities only (no Bengali; same rule as the current ridge, tv1.attrs.fit_voice_age).
 - Rule: held-out clip r must rise by >= 0.02 over 0.85; then agecon with the new voice age on the best system, same bar.
 
-## Step D (only if B passes and time remains). PE-Lang G or AIMv2-1B as another giant (GPU ~6 h each, low prior).
+## Step D (ON HOLD, user 2026-11-03; only if B passes and time remains). PE-Lang G or AIMv2-1B as another giant (GPU ~6 h each, low prior).
+
+## Step E. More fixed face views at scoring time (GPU ~1.5 h per view, existing encoders)
+- Flip averaging was a fixed per-input transform with the same models and gave 0.25 real. Next views of the loose
+  224 image: a centre zoom (crop the middle 85% and resize back, so the face fills more of the frame) and its mirror.
+  Each face block = L2 of the sum of the view embeddings (the flip formula with more views). Extraction for the
+  14,201 dev + CV faces (tv2.flip with a `view` argument), scoring of the 16 p031 members (CPU), no training.
+- Rule: as above vs p031 (full-run estimator reading counts, lesson 5). If it passes, the eval path gets the same views.
+
+## Step F. Flip averaging for the face attribute models (GPU ~10 min, existing models)
+- The age and gender cues read MiVOLO and insightface on the original face only. Their estimates on the mirrored face,
+  averaged with the original, are a less noisy face age / P(male) (lesson 3: within a gender, ranking is mostly age).
+  Same fixed-transform argument as the flip; no new statistics (the voice->face age maps are fitted on training rows,
+  which keep the original estimates; a check that the training map is not biased by the averaging comes first).
 
 ## Not repeated (closed): member weighting / per-track mixes on CV (step 2: CV and estimator disagree), attribute-
 matched negatives (C1, E8), more data / seeds / voice encoders, duration reliability, SigLIP2-G, both giants in one head.

@@ -7,6 +7,8 @@ plus a row table (source, sha1, identity, english, gender ...). Rows are unique 
 from __future__ import annotations
 
 import hashlib
+import os
+import shutil
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -19,6 +21,10 @@ FEAT = REPO / "tailor_data" / "features"
 RAW_CHALLENGE = REPO / "tailor_data" / "raw" / "challenge" / "data"
 CACHE = REPO / "tailor_v1" / "cache"
 GENDER_CSV = REPO / "dataset" / "meta_file_train_set.csv"
+# 2026-11-05: bank files (5-12 GB each, one per encoder combination) filled the Windows drive that holds the WSL disk
+# (ext4.vhdx on C:) and WSL died mid-sweep. ext4 free space is not the limit (the vhdx only grows); the host drive is.
+HOST_DRIVE = Path(os.environ.get("TV_HOST_DRIVE", "/mnt/c"))
+MIN_FREE_GB = float(os.environ.get("TV_MIN_FREE_GB", "30"))
 
 VOX2DEV = [f"vox2dev_{k}" for k in range(1, 7)]
 EXTERNAL = ["mavv1", "mavv2", "mavv3", "vox1test", "vox2test", *VOX2DEV, "voxblink2"]
@@ -186,6 +192,20 @@ def dev_pairs() -> pd.DataFrame:
     return df
 
 
+def ensure_room(nbytes: int, what: str) -> None:
+    """Refuse a large cache write that would leave less than MIN_FREE_GB on the repo filesystem or on the host drive
+    of the WSL disk. Raises before anything is written, so a sweep stops cleanly instead of WSL going down."""
+    for p in (REPO, HOST_DRIVE):
+        if not p.exists():
+            continue
+        free = shutil.disk_usage(p).free
+        if free - nbytes < MIN_FREE_GB * 1e9:
+            raise RuntimeError(
+                f"{what}: needs {nbytes / 1e9:.1f} GB but {p} has {free / 1e9:.1f} GB free (floor {MIN_FREE_GB:.0f} GB, "
+                f"TV_MIN_FREE_GB). Free space first: `python -m tv1.cachetool list` shows the bank files and which "
+                f"current systems use them.")
+
+
 @dataclass
 class Bank:
     x: np.ndarray  # float16 (rows, dim)
@@ -206,6 +226,7 @@ def bank(modality: str, encoders: tuple[str, ...]) -> Bank:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp.npy")
     dim = features(rt.source.iloc[0], list(encoders), rt.sha1.to_numpy()[:1]).shape[1]
+    ensure_room(2 * len(rt) * dim, f"bank {key}")
     x = np.lib.format.open_memmap(tmp, mode="w+", dtype=np.float16, shape=(len(rt), dim))
     for source, sub in rt.groupby("source", sort=False):
         idx = sub.index.to_numpy()

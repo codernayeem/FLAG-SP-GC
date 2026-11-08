@@ -13,7 +13,26 @@ dropped: `tv1.score.Scorer` and `tv2.system.frozen_scorer` refuse `age_agree.lan
 kept only as history; to reproduce them set `TV_LEGACY_SCORING=1`. Never submit them again; use p024.
 `tv2.system.score` now reads each member's frozen score config (system.json), not the checkpoint's training config.
 
-## p031 = p030 + face flip averaging (CodaBench 15.97, BEST; 2026-11-03; NOT FROZEN YET)
+## p032_fam8_pg_s6_flip_conf (was cand_p031_conf) = p031 + age-cue confidence weighting (CodaBench 15.74, BEST; 2026-11-08)
+| | ng_en | ng_bn | g_en | g_bn | overall |
+|---|---:|---:|---:|---:|---:|
+| **CodaBench** (dev, relayed by the user 2026-11-08) | **12.50** | **12.52** | **17.92** | **20.03** | **15.74** |
+| new dev estimator `ground_truth_v0/new` (not CodaBench) | 12.75 | 12.68 | 17.81 | 20.41 | 15.91 |
+| p031 CodaBench | 12.30 | 12.94 | 17.92 | 20.71 | 15.97 |
+- Real gain 0.23 over p031 (estimator predicted 0.27); per cell the estimator predicted the pattern: ng_en +0.20 (real
+  +0.20), ng_bn -0.54 (-0.42), g_en -0.02 (0.00), g_bn -0.73 (-0.68). Frozen 2026-11-03 as `cand_p031_conf`,
+  renamed 2026-11-08 to `p032_fam8_pg_s6_flip_conf` (system.json name updated, `renamed_from` added); eval lists:
+  `python -m tv2.evallists extract NAME --system p032_fam8_pg_s6_flip_conf`, then score (flip extraction as p031).
+  Archived on E: by USER REQUEST 2026-11-08 (staging and script below).
+- p031 + the age-cue confidence weighting of p028 (`age_agree.conf.s0 8`), cue weights unchanged (age 0.06 both tracks,
+  gender 0.09 no_gender). `score_override {gender_agree: {w: 0.09}, age_agree: {conf: {s0: 8}}}`, `face_flip`, same
+  members and snapshot as p031. New dev estimator full 15.91 (p031 16.18; ng_en 12.75, ng_bn 12.68, g_en 17.81,
+  g_bn 20.41), holdout CV 15.21 (15.16). Post hoc (1 of 3 diagnostics of tailor_v11 step A); full-run gain on both
+  seed halves (-0.34, -0.27), holdout runs mixed (-0.10, +0.20); gain only on Bangla lists (`tailor_v11/NOTES.md`).
+- Made by `tailor_v11/sweeps/v11_a_conf_freeze.sh` (CPU); verified vs `tailor_v11/runs/a_p031_conf_full.zip` (diff
+  1e-6). Zip `subs/tailor_v11_p031_conf_full.zip` (sha1 b2a550a68de53f9c7d117981f1c2faeeb756a11f). Eval path as p031.
+
+## p031_fam8_pg_s6_flip = p030 + face flip averaging (CodaBench 15.97, BEST; 2026-11-03; frozen 2026-11-03)
 | | ng_en | ng_bn | g_en | g_bn | overall |
 |---|---:|---:|---:|---:|---:|
 | **CodaBench** (dev, relayed by the user 2026-11-03) | **12.30** | **12.94** | **17.92** | **20.71** | **15.97** |
@@ -26,9 +45,16 @@ kept only as history; to reproduce them set `TV_LEGACY_SCORING=1`. Never submit 
 - Zip: `subs/tailor_v10_fam8_pg_s6_flip_full.zip` (sha1 d66d97e4386361d3394058866f147ee577c99e40), written by
   `tailor_v10/flip_zip.py` from the `*_full_flipb` runs (`tailor_v10/flip_score.py --p029`); flipped embeddings in
   `tailor_data/work/flip/<source>/<encoder>/` (`tailor_v10/flip_extract.py`, parity 1.0000 on unflipped inputs).
-- **NOT FROZEN**: tv2.system has no flip path, so p031 cannot yet score eval lists or be re-made by `tv2.system`.
-  First task of tailor_v11 (`tailor_v11/PLAN.md` step 0): flip path in tv2.system (freeze + verify against this zip),
-  flipped embeddings for eval faces for every face encoder of the 16 members.
+- **Frozen** 2026-11-03 (tailor_v11 step 0, `tailor_v11/sweeps/v11_s0_freeze.sh`, CPU + GPU dry run) as
+  `p031_fam8_pg_s6_flip`: p030's 16 member runs, snapshot and `score_override {gender_agree: {w: 0.09}}`, plus
+  `"face_flip": true` (`tv2.system freeze --face-flip`; flip logic in `tv2/flip.py`). Verified: zip diff 1e-6; the 12
+  members with a `_flipb` twin within 2.1e-7 (the 4 g_peg seeds 0-2 members have their twin under the g09 rescore
+  name). 1.5 GB. Read-only.
+- Eval path (new lists): `python -m tv2.evallists extract NAME --system p031_fam8_pg_s6_flip` = the tailor_v0 passes
+  plus `tv2.flip extract/check` (mirrored faces for facenet, clip_vitl14, vggface_fc7, clip_vith14, farl_b16,
+  pe_core_l14, pe_core_g14, metaclip2_g14; GPU about 15 min for 4,444 faces); `tv2.system score` refuses if a face
+  lacks its mirrored embedding. Dev dry run (`lists_devdry`, mirrored faces extracted from the list files): max
+  |score diff| vs the zip 8.4e-4 (extraction jitter, p026: 7.6e-4), estimator cells identical (16.18).
 
 ## p030_fam8_pg_s6 (p029 without the e_s2 members: 16 members, 48 heads; CodaBench 16.22, superseded by p031; 2026-11-03)
 | | ng_en | ng_bn | g_en | g_bn | overall |

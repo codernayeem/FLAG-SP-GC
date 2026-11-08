@@ -1,0 +1,3 @@
+what,cv,new_hold,new_full,full:gender/Bangla,full:gender/English,full:no_gender/Bangla,full:no_gender/English,zip_estimator
+"p031 (flip, 2 views)",15.161729857840072,16.734430638468147,16.183372661755868,21.13821138210922,17.827868852546732,13.218390804524383,12.54901960784314,"OVERALL: mean EER over 4 cells = 0.1618 (16.18%)   [estimator, not CodaBench]"
+"4 views (orig, flip, z90, z90f)",14.757642180052587,16.497503580252857,16.322846613844813,20.821917808036496,18.21862348178218,13.505747126344872,12.74509803921571,"OVERALL: mean EER over 4 cells = 0.1632 (16.32%)   [estimator, not CodaBench]"

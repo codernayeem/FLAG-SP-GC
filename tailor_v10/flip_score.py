@@ -34,28 +34,7 @@ from tv2.family import run_dir  # noqa: E402
 from tv2.run import ROOT  # noqa: E402
 from tv2.system import load_model, snapshot  # noqa: E402
 
-SELF_FLIPPED = {"arcface_r100"}
-
-
-def flip_gather(source: str, enc: str, sha1: np.ndarray) -> np.ndarray:
-    idx = pd.read_parquet(FLIP / source / enc / "index.parquet")
-    rows = pd.Series(idx.emb_row.to_numpy(), index=idx.sha1.to_numpy()).reindex(sha1).to_numpy()
-    assert not np.isnan(rows.astype(float)).any(), f"{source}/{enc}: flipped embedding missing"
-    x = np.load(FLIP / source / enc / "emb.npy")[rows.astype(np.int64)].astype(np.float32)
-    return x / np.linalg.norm(x, axis=1, keepdims=True).clip(1e-8)
-
-
-def tta_features(source: str, encoders: list[str], sha1: np.ndarray) -> np.ndarray:
-    emb = [e for e in encoders if e not in D.ATTR]
-    parts = []
-    for e in emb:
-        a = D.gather(source, e, sha1)
-        if e not in SELF_FLIPPED:
-            a = a + flip_gather(source, e, sha1)
-            a /= np.linalg.norm(a, axis=1, keepdims=True).clip(1e-8)
-        parts.append(a / np.sqrt(len(emb)))
-    parts += [D.gather_attr(source, e, sha1) for e in encoders if e in D.ATTR]
-    return np.concatenate(parts, axis=1)
+from tv2.flip import SELF_FLIPPED, flip_gather, tta_features  # noqa: E402,F401  (moved to tv2.flip 2026-11-03)
 
 
 def score_member(name: str, trials, held, pairs, fr, tta_rows, suffix: str = "_flip") -> None:

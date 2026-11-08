@@ -2,6 +2,7 @@
 
 python -m tv2.system freeze NAME --ng run1,run2 --g run1,run2 [--snapshot voxblink2:voice=8764,face=8777] [--note ...]
 python -m tv2.system freeze ... --score-override "{age_agree: {langs: [English]}}"   # system-level scoring rule (p022)
+python -m tv2.system freeze ... --face-flip      # face flip averaging at scoring time (p031; tv2.flip)
 python -m tv2.system verify NAME [--zip subs/x.zip]     # rescore dev from the frozen files; must match exactly
 python -m tv2.system score NAME --source SRC --pairs pairs.parquet --out sims.parquet
 
@@ -12,7 +13,10 @@ A system lives in tailor_data/systems/NAME/:
                                  gender directions (degender), voice->face age calibration (age_agree)
 Scoring a list needs only these files, the pretrained encoders' features of the list's files (tailor_v0 extraction
 into feature source SRC: passes voice, vattr, face, fattr, fgen, fgen2, vgen) and the attribute caches of SRC. The
-training banks are NOT needed at scoring time.
+training banks are NOT needed at scoring time. A `face_flip` system (system.json "face_flip": true, tailor_v11 step 0)
+also needs the flipped face embeddings of SRC (`python -m tv2.flip extract SRC --system NAME`, GPU): every face
+encoder block becomes L2(L2(e(x)) + L2(e(flip x))) (arcface_r100 is flip-averaged in its cache); the checkpoints and
+the training-row statistics are those of the unflipped system.
 
 Why the snapshot: the scorer's training statistics are computed from rows_table, which grows with the VoxBlink2 fetch.
 `--snapshot` limits a source to its first N rows (rows are appended, verified for voxblink2 on 2026-10-08), i.e. the
@@ -137,7 +141,7 @@ def with_override(cfg: dict, override: dict | None) -> dict:
 
 
 def freeze(name: str, ng: list[str], g: list[str], limits: dict | None, note: str = "",
-           score_override: dict | None = None) -> Path:
+           score_override: dict | None = None, face_flip: bool = False) -> Path:
     out = SYSTEMS / name
     if out.exists():
         raise FileExistsError(f"{out} exists; systems are write-once")
@@ -181,7 +185,8 @@ def freeze(name: str, ng: list[str], g: list[str], limits: dict | None, note: st
     meta = {"name": name, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"), "git_sha": git,
             "tracks": {"no_gender": ng, "gender": g}, "weights": "equal (mean of member similarities per track)",
             "member_similarity": "mean over the member's seeds of tv1.score.Scorer.dev with frozen stats",
-            "snapshot": limits or {}, "score_override": score_override or {}, "note": note, "members": members}
+            "snapshot": limits or {}, "score_override": score_override or {}, "face_flip": bool(face_flip),
+            "note": note, "members": members}
     (out / "system.json").write_text(json.dumps(meta, indent=1))
     return out
 
@@ -191,10 +196,19 @@ def score(name: str, pairs: pd.DataFrame, source: str = "challenge") -> pd.DataF
     root = SYSTEMS / name
     meta = json.loads((root / "system.json").read_text())
     fu, vu = pairs.face_sha1.unique(), pairs.voice_sha1.unique()
+    flip = bool(meta.get("face_flip"))
+    if flip:
+        from tv2 import flip as FL
+
+        miss = FL.missing(source, FL.system_encoders(name), fu)
+        if miss:
+            raise FileNotFoundError(f"{name} uses face flip averaging; flipped embeddings missing in {source}: {miss} "
+                                    f"(python -m tv2.flip extract {source} --system {name})")
     member_sim = {}
     for run, m in meta["members"].items():
         md = root / "members" / run
-        fx = D.features(source, list(m["face"]), fu).astype(np.float32)
+        feats = FL.tta_features if flip else D.features
+        fx = feats(source, list(m["face"]), fu).astype(np.float32)
         vx = D.features(source, list(m["voice"]), vu).astype(np.float32)
         sims = []
         for ck in sorted(md.glob("seed*.pt")):
@@ -234,7 +248,15 @@ def verify(name: str, zip_path: str | None = None) -> dict:
         keep = pairs.lang.isin(langs).to_numpy()
         rep["member_rows_compared"] = int(keep.sum())
     for run, m in meta["members"].items():
-        ref = pd.read_parquet(D.REPO / m["run_dir"] / "dev_sim.parquet").sim.to_numpy(np.float64)
+        rd = D.REPO / m["run_dir"]
+        if meta.get("face_flip"):
+            # flip systems: the member's flip-scored twin from tailor_v10/flip_score.py (<run>_flipb), if one exists
+            refs = sorted(rd.parent.glob(f"*_{run}_flipb/dev_sim.parquet"))
+            if not refs:
+                rep[run] = None
+                continue
+            rd = refs[-1].parent
+        ref = pd.read_parquet(rd / "dev_sim.parquet").sim.to_numpy(np.float64)
         rep[run] = float(np.abs(res[f"sim:{run}"].to_numpy() - ref)[keep].max())
     if zip_path:
         tmp = SYSTEMS / name / "verify_dev.zip"
@@ -259,6 +281,7 @@ def main() -> None:
     f.add_argument("--g", required=True)
     f.add_argument("--snapshot", help="source:modality=N,modality=N")
     f.add_argument("--note", default="")
+    f.add_argument("--face-flip", action="store_true", help="flip-averaged face embeddings at scoring time (tv2.flip)")
     f.add_argument("--score-override", help="YAML dict merged into every member's score config, e.g. "
                    "'{age_agree: {langs: [English]}}' (recorded in system.json)")
     v = sp.add_parser("verify")
@@ -276,7 +299,7 @@ def main() -> None:
             src, rest = a.snapshot.split(":")
             limits = {src: {k: int(n) for k, n in (kv.split("=") for kv in rest.split(","))}}
         print(freeze(a.name, a.ng.split(","), a.g.split(","), limits, a.note,
-                     yaml.safe_load(a.score_override) if a.score_override else None))
+                     yaml.safe_load(a.score_override) if a.score_override else None, a.face_flip))
     elif a.cmd == "verify":
         print(json.dumps(verify(a.name, a.zip), indent=1))
     else:

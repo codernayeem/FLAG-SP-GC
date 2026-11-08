@@ -1,0 +1,116 @@
+2026-11-03 17:45:48 v11_f waiting for step 0
+2026-11-03 18:02:48 v11_f start
+targets: 14201 faces {'challenge': 5516, 'mavv2': 4108, 'mavv1': 2569, 'mavv3': 2008}
+  loaded challenge: 5516
+  loaded mavv1: 2569
+  loaded mavv2: 4108
+  loaded mavv3: 2008
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/1k3d68.onnx landmark_3d_68
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/2d106det.onnx landmark_2d_106
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+find model: /home/vscode/.insightface/models/buffalo_l/det_10g.onnx detection [1, 3, '?', '?'] 127.5 128.0
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/genderage.onnx genderage
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/w600k_r50.onnx recognition
+set det-size: (640, 640)
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+parity mivolo_v2: max |diff| per column [0.0, 0.00019999999494757503]
+parity insightface_genderage: max |diff| per column [0.00019999999494757503, 0.029500000178813934]
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+256 / 14201
+512 / 14201
+768 / 14201
+1024 / 14201
+1280 / 14201
+1536 / 14201
+1792 / 14201
+2048 / 14201
+2304 / 14201
+2560 / 14201
+2816 / 14201
+3072 / 14201
+3328 / 14201
+3584 / 14201
+3840 / 14201
+4096 / 14201
+4352 / 14201
+4608 / 14201
+4864 / 14201
+5120 / 14201
+5376 / 14201
+5632 / 14201
+5888 / 14201
+6144 / 14201
+6400 / 14201
+6656 / 14201
+6912 / 14201
+7168 / 14201
+7424 / 14201
+7680 / 14201
+7936 / 14201
+8192 / 14201
+8448 / 14201
+8704 / 14201
+8960 / 14201
+9216 / 14201
+9472 / 14201
+9728 / 14201
+9984 / 14201
+10240 / 14201
+10496 / 14201
+10752 / 14201
+11008 / 14201
+11264 / 14201
+11520 / 14201
+11776 / 14201
+12032 / 14201
+12288 / 14201
+12544 / 14201
+12800 / 14201
+13056 / 14201
+13312 / 14201
+13568 / 14201
+13824 / 14201
+14080 / 14201
+14201 / 14201
+DONE
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.836
+aud: map 7.12 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.65 x, r(identity means) 0.704
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.836
+aud: map 7.12 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.65 x, r(identity means) 0.704
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.836
+aud: map 7.12 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.65 x, r(identity means) 0.704
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.836
+aud: map 7.12 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.65 x, r(identity means) 0.704
+{'face_attr_flip': 'orig', 'agecon': False, 'cv': 15.161729857840072, 'new_hold': 16.734430638468147, 'new_full': 16.183372661755868, 'full:gender/Bangla': 21.13821138210922, 'full:gender/English': 17.827868852546732, 'full:no_gender/Bangla': 13.218390804524383, 'full:no_gender/English': 12.54901960784314, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1618 (16.18%)   [estimator, not CodaBench]'}
+{'face_attr_flip': 'orig', 'agecon': True, 'cv': 15.111729857824718, 'new_hold': 16.774009339333823, 'new_full': 16.245104597725945, 'full:gender/Bangla': 21.138211382113766, 'full:gender/English': 18.42105263154606, 'full:no_gender/Bangla': 12.676056338028244, 'full:no_gender/English': 12.745098039215701, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1625 (16.25%)   [estimator, not CodaBench]'}
+{'face_attr_flip': 'age', 'agecon': False, 'cv': 15.216350710911993, 'new_hold': 16.784197242264618, 'new_full': 16.375369425387458, 'full:gender/Bangla': 21.09589041102421, 'full:gender/English': 18.421052631591415, 'full:no_gender/Bangla': 13.239436619718312, 'full:no_gender/English': 12.745098039215899, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1638 (16.38%)   [estimator, not CodaBench]'}
+{'face_attr_flip': 'age', 'agecon': True, 'cv': 15.10710900475366, 'new_hold': 16.624326233673813, 'new_full': 16.165392330615564, 'full:gender/Bangla': 21.002710027100264, 'full:gender/English': 18.237704918120055, 'full:no_gender/Bangla': 12.676056338026248, 'full:no_gender/English': 12.745098039215685, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1617 (16.17%)   [estimator, not CodaBench]'}
+{'face_attr_flip': 'gender', 'agecon': False, 'cv': 15.161729857841237, 'new_hold': 16.734430638468165, 'new_full': 16.183372661785384, 'full:gender/Bangla': 21.13821138210922, 'full:gender/English': 17.827868852546732, 'full:no_gender/Bangla': 13.218390804642455, 'full:no_gender/English': 12.549019607843142, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1618 (16.18%)   [estimator, not CodaBench]'}
+{'face_attr_flip': 'gender', 'agecon': True, 'cv': 15.111729857824718, 'new_hold': 16.774009339327613, 'new_full': 16.27292959365399, 'full:gender/Bangla': 21.138211382113766, 'full:gender/English': 18.42105263154606, 'full:no_gender/Bangla': 12.78735632174045, 'full:no_gender/English': 12.745098039215689, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1627 (16.27%)   [estimator, not CodaBench]'}
+{'face_attr_flip': 'both', 'agecon': False, 'cv': 15.216350710910927, 'new_hold': 16.7841972422628, 'new_full': 16.375369425387458, 'full:gender/Bangla': 21.09589041102421, 'full:gender/English': 18.421052631591415, 'full:no_gender/Bangla': 13.239436619718312, 'full:no_gender/English': 12.745098039215899, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1638 (16.38%)   [estimator, not CodaBench]'}
+{'face_attr_flip': 'both', 'agecon': True, 'cv': 15.10710900475366, 'new_hold': 16.624326233673834, 'new_full': 16.200603598211945, 'full:gender/Bangla': 21.002710027100264, 'full:gender/English': 18.237704918120055, 'full:no_gender/Bangla': 12.816901408411763, 'full:no_gender/English': 12.745098039215685, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1620 (16.20%)   [estimator, not CodaBench]'}
+face_attr_flip  agecon     cv  new_hold  new_full  full:gender/Bangla  full:gender/English  full:no_gender/Bangla  full:no_gender/English                                                                 zip_estimator
+          orig   False 15.162    16.734    16.183              21.138               17.828                 13.218                  12.549 OVERALL: mean EER over 4 cells = 0.1618 (16.18%)   [estimator, not CodaBench]
+          orig    True 15.112    16.774    16.245              21.138               18.421                 12.676                  12.745 OVERALL: mean EER over 4 cells = 0.1625 (16.25%)   [estimator, not CodaBench]
+           age   False 15.216    16.784    16.375              21.096               18.421                 13.239                  12.745 OVERALL: mean EER over 4 cells = 0.1638 (16.38%)   [estimator, not CodaBench]
+           age    True 15.107    16.624    16.165              21.003               18.238                 12.676                  12.745 OVERALL: mean EER over 4 cells = 0.1617 (16.17%)   [estimator, not CodaBench]
+        gender   False 15.162    16.734    16.183              21.138               17.828                 13.218                  12.549 OVERALL: mean EER over 4 cells = 0.1618 (16.18%)   [estimator, not CodaBench]
+        gender    True 15.112    16.774    16.273              21.138               18.421                 12.787                  12.745 OVERALL: mean EER over 4 cells = 0.1627 (16.27%)   [estimator, not CodaBench]
+          both   False 15.216    16.784    16.375              21.096               18.421                 13.239                  12.745 OVERALL: mean EER over 4 cells = 0.1638 (16.38%)   [estimator, not CodaBench]
+          both    True 15.107    16.624    16.201              21.003               18.238                 12.817                  12.745 OVERALL: mean EER over 4 cells = 0.1620 (16.20%)   [estimator, not CodaBench]
+2026-11-03 18:09:21 v11_f DONE
