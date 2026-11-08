@@ -23,7 +23,11 @@ kept only as history; to reproduce them set `TV_LEGACY_SCORING=1`. Never submit 
   +0.20), ng_bn -0.54 (-0.42), g_en -0.02 (0.00), g_bn -0.73 (-0.68). Frozen 2026-11-03 as `cand_p031_conf`,
   renamed 2026-11-08 to `p032_fam8_pg_s6_flip_conf` (system.json name updated, `renamed_from` added); eval lists:
   `python -m tv2.evallists extract NAME --system p032_fam8_pg_s6_flip_conf`, then score (flip extraction as p031).
-  Archived on E: by USER REQUEST 2026-11-08 (staging and script below).
+  Archived on E: 2026-11-08 by USER REQUEST: `E:\FLAG27_archive\systems\p032_fam8_pg_s6_flip_conf.zip` (AES-256,
+  1.39 GB, 120 files, made by the user with `tailor_data/archive_stage/archive_p032.sh`: test, extract-compare, copy),
+  sha256 5740f52aa3b1d10c8eb788cc75d1f74078c8723e1359b1f627dff46b089fdf06 (E: copy re-checked). Holds the frozen
+  system, `idsets/`, `submission/`, `p031/` (p031's system.json and uploaded zip: same 16 members) and
+  `ARCHIVE_NOTE.txt`; staged copies deleted. Code: git e97904b.
 - p031 + the age-cue confidence weighting of p028 (`age_agree.conf.s0 8`), cue weights unchanged (age 0.06 both tracks,
   gender 0.09 no_gender). `score_override {gender_agree: {w: 0.09}, age_agree: {conf: {s0: 8}}}`, `face_flip`, same
   members and snapshot as p031. New dev estimator full 15.91 (p031 16.18; ng_en 12.75, ng_bn 12.68, g_en 17.81,
