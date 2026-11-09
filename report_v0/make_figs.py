@@ -1,4 +1,4 @@
-"""Figures for report_v0 (static PDF). Numbers are copied from the p027 member configs and ledger.csv / CLAUDE.md.
+"""Figures for report_v0 (static PDF). Numbers are copied from the p032 member configs and ledger.csv / CLAUDE.md.
 .venv/bin/python report_v0/make_figs.py
 """
 
@@ -70,15 +70,17 @@ plt.close(fig)
 hist = [("p013", 23.16, "2 linear\nheads"), ("p016", 19.90, "4-head\nfamily"), ("p017", 18.63, "all ids,\nVoxBlink2"),
         ("p019", 17.90, "two-phase\nsampling"), ("p020", 17.83, "6,190 SA\nVB2 spk."), ("p021", 17.69, "VB2 voice\nencoder"),
         ("p024", 17.25, "SigLIP,\nage cue"), ("p025", 16.95, "+PE-Core\nL"), ("p026", 16.82, "+PE-Core\nG"),
-        ("p027", 16.71, "+MetaCLIP2,\n6 seeds")]
-fig, ax = plt.subplots(figsize=(6.6, 2.8))
+        ("p027", 16.71, "+MetaCLIP2-H,\n6 seeds"), ("p029", 16.36, "MetaCLIP2\nH -> G"),
+        ("p030", 16.22, "drop e_s2\nmembers"), ("p031", 15.97, "face flip\naveraging"),
+        ("p032", 15.74, "age-cue\nconfidence")]
+fig, ax = plt.subplots(figsize=(7.4, 2.9))
 xs = list(range(len(hist)))
 ax.plot(xs, [h[1] for h in hist], color=S1, lw=2, marker="o", ms=5, mec=SURF, mew=1.5)
 for i, (n, v, t) in enumerate(hist):
     ax.text(i + 0.1, v + 0.2, f"{v:.2f}", ha="left", fontsize=7, color=INK)
-ax.set_xticks(xs, [f"{n}\n{t}" for n, _, t in hist], fontsize=6.8)
+ax.set_xticks(xs, [f"{n}\n{t}" for n, _, t in hist], fontsize=6.2)
 ax.set_ylabel("CodaBench overall EER (%)")
-ax.set_ylim(16, 24.5)
+ax.set_ylim(15, 24.5)
 grid(ax)
 fig.tight_layout()
 fig.savefig(OUT / "history.pdf")

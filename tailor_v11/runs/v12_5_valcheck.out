@@ -1,0 +1,65 @@
+scored p2r1_fn_r100_clip_l12_g_peg_g09
+scored p2r1_fn_r100_fc7_clip_l12_g_peg_g09
+scored p2r1_mlp_l12_g_peg_g09
+scored p2r1_fn_farl_cliph_l12_g_peg_g09
+scored p2r1_fn_r100_fc7_clip_l12_g_pemg
+scored p2r1_mlp_l12_g_pemg
+scored p2r1_fn_farl_cliph_l12_g_pemg
+scored p2r1_fn_r100_clip_l12_g_peg_s345
+scored p2r1_fn_r100_fc7_clip_l12_g_peg_s345
+scored p2r1_mlp_l12_g_peg_s345
+scored p2r1_fn_farl_cliph_l12_g_peg_s345
+scored p2r1_fn_r100_clip_l12_g_pemg_s345
+scored p2r1_fn_r100_fc7_clip_l12_g_pemg_s345
+scored p2r1_mlp_l12_g_pemg_s345
+scored p2r1_fn_farl_cliph_l12_g_pemg_s345
+scored p2r1_fn_r100_clip_l12_g_peg_s678
+scored p2r1_fn_r100_fc7_clip_l12_g_peg_s678
+scored p2r1_mlp_l12_g_peg_s678
+scored p2r1_fn_farl_cliph_l12_g_peg_s678
+scored p2r1_fn_r100_clip_l12_g_pemg_s678
+scored p2r1_fn_r100_fc7_clip_l12_g_pemg_s678
+scored p2r1_mlp_l12_g_pemg_s678
+scored p2r1_fn_farl_cliph_l12_g_pemg_s678
+scored p2r1_mlpr100_l12_g_peg_s0
+scored p2r1_mlpfc7r_l12_g_peg_s0
+scored p2r1_mlpfarl_l12_g_peg_s0
+scored p2r1_mlpr100_l12_g_pemg
+scored p2r1_mlpfc7r_l12_g_pemg
+scored p2r1_mlpfarl_l12_g_pemg
+scored p2r1_mlpr100_l12_g_peg_s345
+scored p2r1_mlpfc7r_l12_g_peg_s345
+scored p2r1_mlpfarl_l12_g_peg_s345
+scored p2r1_mlpr100_l12_g_pemg_s345
+scored p2r1_mlpfc7r_l12_g_pemg_s345
+scored p2r1_mlpfarl_l12_g_pemg_s345
+s012: 255 subsets done
+s345: 255 subsets done
+s678: 255 subsets done
+        rho_full                             rho_hold                            
+set            A      B             C               A      B             C       
+seeds       s012   s345   s678   s012   s345     s012   s345   s678   s012   s345
+design                                                                           
+V0         0.518  0.362  0.607 -0.142  0.234    0.714  0.451  0.582 -0.274  0.115
+V1         0.571  0.461  0.460 -0.621 -0.145    0.768  0.374  0.393 -0.467 -0.329
+V2         0.270  0.175  0.130  0.129  0.088    0.590  0.450  0.617  0.013  0.202
+V3         0.388  0.318  0.220  0.044 -0.137    0.708  0.496  0.703  0.114  0.223
+V4         0.301  0.239  0.157 -0.546 -0.079    0.569  0.429  0.521 -0.486 -0.359
+d_en       0.508  0.479  0.423  0.151 -0.035    0.742  0.564  0.627  0.471  0.324
+d_sa_un    0.069  0.023 -0.068  0.015  0.020    0.333  0.271  0.390 -0.384 -0.015
+ design  halves_rho  noise_all8  spread_sd
+     V0       0.758       0.013      0.279
+     V1       0.859       0.013      0.262
+     V2       0.952       0.041      0.355
+     V3       0.917       0.022      0.300
+     V4       0.964       0.044      0.366
+d_sa_un       0.992       0.058      0.518
+   d_en       0.897       0.024      0.338
+   hold       0.764       0.188      0.354
+   full       0.821       0.063      0.361
+A winner: V1 (rho_mean 0.670)
+  B/s345: V1 hold 0.374 vs V0 0.451, full 0.461 vs V0 0.362 -> does not beat
+  B/s678: V1 hold 0.393 vs V0 0.582, full 0.460 vs V0 0.607 -> does not beat
+  C/s012: V1 hold -0.467 vs V0 -0.274, full -0.621 vs V0 -0.142 -> does not beat
+  C/s345: V1 hold -0.329 vs V0 0.115, full -0.145 vs V0 0.234 -> does not beat
+NOT ADOPTED (V1 fails a confirmation)

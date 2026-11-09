@@ -1,0 +1,87 @@
+q 0.25: 1180 of 3512 dev voices have >= 4 windows and change
+p2r1_fn_r100_clip_l12_g_peg_g09_rp25: cv 15.354
+p2r1_fn_r100_fc7_clip_l12_g_peg_g09_rp25: cv 15.582
+p2r1_mlp_l12_g_peg_g09_rp25: cv 16.201
+p2r1_fn_farl_cliph_l12_g_peg_g09_rp25: cv 16.367
+p2r1_fn_r100_clip_l12_g_peg_s345_rp25: cv 15.235
+p2r1_fn_r100_fc7_clip_l12_g_peg_s345_rp25: cv 15.657
+p2r1_mlp_l12_g_peg_s345_rp25: cv 16.223
+p2r1_fn_farl_cliph_l12_g_peg_s345_rp25: cv 16.332
+p2r1_fn_r100_clip_l12_g_pemg_rp25: cv 15.370
+p2r1_fn_r100_fc7_clip_l12_g_pemg_rp25: cv 15.682
+p2r1_mlp_l12_g_pemg_rp25: cv 16.311
+p2r1_fn_farl_cliph_l12_g_pemg_rp25: cv 16.257
+p2r1_fn_r100_clip_l12_g_pemg_s345_rp25: cv 15.564
+p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_rp25: cv 15.522
+p2r1_mlp_l12_g_pemg_s345_rp25: cv 15.726
+p2r1_fn_farl_cliph_l12_g_pemg_s345_rp25: cv 16.502
+p2r1_fn_r100_clip_l12_g_peg_g09_full_rp25: cv 7.136
+p2r1_fn_r100_fc7_clip_l12_g_peg_g09_full_rp25: cv 6.640
+p2r1_mlp_l12_g_peg_g09_full_rp25: cv 5.959
+p2r1_fn_farl_cliph_l12_g_peg_g09_full_rp25: cv 7.372
+p2r1_fn_r100_clip_l12_g_peg_s345_full_rp25: cv 7.057
+p2r1_fn_r100_fc7_clip_l12_g_peg_s345_full_rp25: cv 6.698
+p2r1_mlp_l12_g_peg_s345_full_rp25: cv 5.709
+p2r1_fn_farl_cliph_l12_g_peg_s345_full_rp25: cv 7.519
+p2r1_fn_r100_clip_l12_g_pemg_full_rp25: cv 7.115
+p2r1_fn_r100_fc7_clip_l12_g_pemg_full_rp25: cv 6.548
+p2r1_mlp_l12_g_pemg_full_rp25: cv 5.747
+p2r1_fn_farl_cliph_l12_g_pemg_full_rp25: cv 7.505
+p2r1_fn_r100_clip_l12_g_pemg_s345_full_rp25: cv 6.982
+p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_full_rp25: cv 6.436
+p2r1_mlp_l12_g_pemg_s345_full_rp25: cv 5.872
+p2r1_fn_farl_cliph_l12_g_pemg_s345_full_rp25: cv 7.380
+DONE
+q 0.5: 1180 of 3512 dev voices have >= 4 windows and change
+p2r1_fn_r100_clip_l12_g_peg_g09_rp50: cv 15.493
+p2r1_fn_r100_fc7_clip_l12_g_peg_g09_rp50: cv 15.686
+p2r1_mlp_l12_g_peg_g09_rp50: cv 16.171
+p2r1_fn_farl_cliph_l12_g_peg_g09_rp50: cv 16.400
+p2r1_fn_r100_clip_l12_g_peg_s345_rp50: cv 15.235
+p2r1_fn_r100_fc7_clip_l12_g_peg_s345_rp50: cv 15.686
+p2r1_mlp_l12_g_peg_s345_rp50: cv 16.225
+p2r1_fn_farl_cliph_l12_g_peg_s345_rp50: cv 16.392
+p2r1_fn_r100_clip_l12_g_pemg_rp50: cv 15.348
+p2r1_fn_r100_fc7_clip_l12_g_pemg_rp50: cv 15.863
+p2r1_mlp_l12_g_pemg_rp50: cv 16.273
+p2r1_fn_farl_cliph_l12_g_pemg_rp50: cv 16.348
+p2r1_fn_r100_clip_l12_g_pemg_s345_rp50: cv 15.613
+p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_rp50: cv 15.589
+p2r1_mlp_l12_g_pemg_s345_rp50: cv 15.705
+p2r1_fn_farl_cliph_l12_g_pemg_s345_rp50: cv 16.581
+p2r1_fn_r100_clip_l12_g_peg_g09_full_rp50: cv 7.154
+p2r1_fn_r100_fc7_clip_l12_g_peg_g09_full_rp50: cv 6.778
+p2r1_mlp_l12_g_peg_g09_full_rp50: cv 5.997
+p2r1_fn_farl_cliph_l12_g_peg_g09_full_rp50: cv 7.447
+p2r1_fn_r100_clip_l12_g_peg_s345_full_rp50: cv 7.082
+p2r1_fn_r100_fc7_clip_l12_g_peg_s345_full_rp50: cv 6.761
+p2r1_mlp_l12_g_peg_s345_full_rp50: cv 5.684
+p2r1_fn_farl_cliph_l12_g_peg_s345_full_rp50: cv 7.531
+p2r1_fn_r100_clip_l12_g_pemg_full_rp50: cv 7.127
+p2r1_fn_r100_fc7_clip_l12_g_pemg_full_rp50: cv 6.623
+p2r1_mlp_l12_g_pemg_full_rp50: cv 5.747
+p2r1_fn_farl_cliph_l12_g_pemg_full_rp50: cv 7.542
+p2r1_fn_r100_clip_l12_g_pemg_s345_full_rp50: cv 7.044
+p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_full_rp50: cv 6.536
+p2r1_mlp_l12_g_pemg_s345_full_rp50: cv 6.009
+p2r1_fn_farl_cliph_l12_g_pemg_s345_full_rp50: cv 7.413
+DONE
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.836
+aud: map 7.12 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.65 x, r(identity means) 0.704
+{'group': '6 seeds', 'what': 'REF p032 (logged 15.21 / 15.91)', 'cv': 15.205213270150347, 'hold': 16.710182948205855, 'full': 15.911469615917245, 'no_gender/English': 12.745098039215701, 'no_gender/Bangla': 12.676056338028244, 'gender/English': 17.813765182186238, 'gender/Bangla': 20.410958904238797, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1591 (15.91%)   [estimator, not CodaBench]'}
+{'group': '6 seeds', 'what': 'PRIMARY robust pool q 0.25', 'cv': 15.300592417042242, 'hold': 16.852584665145606, 'full': 16.120696289990846, 'no_gender/English': 12.745098039215682, 'no_gender/Bangla': 12.787356321893494, 'gender/English': 18.21862348178109, 'gender/Bangla': 20.73170731707312, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1612 (16.12%)   [estimator, not CodaBench]'}
+{'group': '6 seeds', 'what': 'diag robust pool q 0.5', 'cv': 15.328850710852967, 'hold': 16.94359802884783, 'full': 16.288073862777274, 'no_gender/English': 12.941176470586427, 'no_gender/Bangla': 12.787356321843493, 'gender/English': 18.42105263157892, 'gender/Bangla': 21.002710027100257}
+{'group': 's012', 'what': 'p032 half', 'cv': 15.11635071097128, 'hold': 16.659490375439884, 'full': 15.983428831573935, 'no_gender/English': 12.650602409602119, 'no_gender/Bangla': 12.535211267637969, 'gender/English': 18.016194331983787, 'gender/Bangla': 20.73170731707187}
+{'group': 's012', 'what': 'PRIMARY half', 'cv': 15.27097156395003, 'hold': 16.858744166046193, 'full': 16.092871294021172, 'no_gender/English': 12.745098039215591, 'no_gender/Bangla': 12.67605633802825, 'gender/English': 18.21862348176767, 'gender/Bangla': 20.731707317073184}
+{'group': 's345', 'what': 'p032 half', 'cv': 15.163092417048174, 'hold': 16.79169088123217, 'full': 16.009546012688826, 'no_gender/English': 12.941176470633566, 'no_gender/Bangla': 13.074712643695257, 'gender/English': 17.611336032388767, 'gender/Bangla': 20.410958904037717}
+{'group': 's345', 'what': 'PRIMARY half', 'cv': 15.225592417053335, 'hold': 16.593708535414798, 'full': 16.365882669634765, 'no_gender/English': 12.941176470588239, 'no_gender/Bangla': 13.098591549295707, 'gender/English': 18.421052631578817, 'gender/Bangla': 21.002710027076304}
+  group                            what     cv   hold   full  no_gender/English  no_gender/Bangla  gender/English  gender/Bangla
+6 seeds REF p032 (logged 15.21 / 15.91) 15.205 16.710 15.911             12.745            12.676          17.814         20.411
+6 seeds      PRIMARY robust pool q 0.25 15.301 16.853 16.121             12.745            12.787          18.219         20.732
+6 seeds          diag robust pool q 0.5 15.329 16.944 16.288             12.941            12.787          18.421         21.003
+   s012                       p032 half 15.116 16.659 15.983             12.651            12.535          18.016         20.732
+   s012                    PRIMARY half 15.271 16.859 16.093             12.745            12.676          18.219         20.732
+   s345                       p032 half 15.163 16.792 16.010             12.941            13.075          17.611         20.411
+   s345                    PRIMARY half 15.226 16.594 16.366             12.941            13.099          18.421         21.003

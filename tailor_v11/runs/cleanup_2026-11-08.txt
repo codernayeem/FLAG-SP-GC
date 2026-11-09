@@ -145,3 +145,4 @@ cache 4412620928 /home/vscode/FLAG-SP-GC/tailor_v1/cache/face__facenet+farl_b16+
 cache 9192960128 /home/vscode/FLAG-SP-GC/tailor_v1/cache/face__facenet+vggface_fc7+clip_vitl14+pe_core_l14.npy
 cache 2172051200 /home/vscode/FLAG-SP-GC/tailor_v1/cache/voice__wespeaker_r293+ecapa_sb+aud24_l12+vb2_samr100ft.npy
 cache 2172051200 /home/vscode/FLAG-SP-GC/tailor_v1/cache/voice__wespeaker_r293+ecapa_sb+wespeaker_r34+aud24_l12.npy
+2026-11-08 21:10:31 deleted voice__...+aud24_l6+aud24_l18.npy (5.07 GB, step 3 gate bank, used by no frozen system)

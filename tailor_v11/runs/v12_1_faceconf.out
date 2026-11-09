@@ -1,0 +1,25 @@
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.836
+aud: map 7.12 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.65 x, r(identity means) 0.704
+voice-age spread on CV pairs: median 2.16 y, mean weight 0.909
+face-age spread on CV pairs: median 2.17 y, mean weight 0.850
+voice-age spread on dev pairs: median English 2.31 y / Bangla 2.18 y (description only, not used)
+face-age spread on dev pairs: median English 2.52 y / Bangla 2.47 y (description only, not used)
+{'group': 'all', 'what': 'p032 (reconstructed; logged CV 15.21 / full 15.91)', 'cv': 15.205213270150347, 'hold': 16.710182948205855, 'full': 15.911469615917245, 'no_gender/English': 12.745098039215701, 'no_gender/Bangla': 12.676056338028244, 'gender/English': 17.813765182186238, 'gender/Bangla': 20.410958904238797, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1591 (15.91%)   [estimator, not CodaBench]'}
+{'group': 'all', 'what': 'PRIMARY p032 + face confidence (wv x wf)', 'cv': 15.244075829368553, 'hold': 16.81445980144648, 'full': 16.475898484435767, 'no_gender/English': 13.137254901959782, 'no_gender/Bangla': 13.380281690140865, 'gender/English': 18.016194331989276, 'gender/Bangla': 21.369863013653156, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1648 (16.48%)   [estimator, not CodaBench]'}
+{'group': 'all', 'what': 'diag: face confidence only (wf)', 'cv': 15.251954976287157, 'hold': 16.89293590312177, 'full': 16.501501822197493, 'no_gender/English': 12.745098039215714, 'no_gender/Bangla': 13.362068965640193, 'gender/English': 18.218623481781385, 'gender/Bangla': 21.68021680215268}
+{'group': 'all', 'what': 'diag: joint spread sqrt(sv^2+sf^2)', 'cv': 15.226954976314193, 'hold': 16.777338668665536, 'full': 16.43474753691727, 'no_gender/English': 13.05220883530884, 'no_gender/Bangla': 13.380281690140986, 'gender/English': 18.032786885091852, 'gender/Bangla': 21.27371273712741}
+{'group': 'seeds 0-2', 'what': 'p032', 'cv': 15.11635071097128, 'hold': 16.659490375439884, 'full': 15.983428831573935, 'no_gender/English': 12.650602409602119, 'no_gender/Bangla': 12.535211267637969, 'gender/English': 18.016194331983787, 'gender/Bangla': 20.73170731707187}
+{'group': 'seeds 0-2', 'what': 'PRIMARY', 'cv': 15.219075829398953, 'hold': 16.84166082306808, 'full': 16.498274763744778, 'no_gender/English': 12.941176470586916, 'no_gender/Bangla': 13.239436619717642, 'gender/English': 18.442622950882264, 'gender/Bangla': 21.369863013792294}
+{'group': 'seeds 3-5', 'what': 'p032', 'cv': 15.163092417048174, 'hold': 16.79169088123217, 'full': 16.009546012688826, 'no_gender/English': 12.941176470633566, 'no_gender/Bangla': 13.074712643695257, 'gender/English': 17.611336032388767, 'gender/Bangla': 20.410958904037717}
+{'group': 'seeds 3-5', 'what': 'PRIMARY', 'cv': 15.184834123233177, 'hold': 16.767198443707684, 'full': 16.45186091530466, 'no_gender/English': 13.137254901960016, 'no_gender/Bangla': 13.380281690134746, 'gender/English': 18.016194331983197, 'gender/Bangla': 21.273712737140684}
+    group                                               what     cv   hold   full  no_gender/English  no_gender/Bangla  gender/English  gender/Bangla
+      all p032 (reconstructed; logged CV 15.21 / full 15.91) 15.205 16.710 15.911             12.745            12.676          17.814         20.411
+      all           PRIMARY p032 + face confidence (wv x wf) 15.244 16.814 16.476             13.137            13.380          18.016         21.370
+      all                    diag: face confidence only (wf) 15.252 16.893 16.502             12.745            13.362          18.219         21.680
+      all                 diag: joint spread sqrt(sv^2+sf^2) 15.227 16.777 16.435             13.052            13.380          18.033         21.274
+seeds 0-2                                               p032 15.116 16.659 15.983             12.651            12.535          18.016         20.732
+seeds 0-2                                            PRIMARY 15.219 16.842 16.498             12.941            13.239          18.443         21.370
+seeds 3-5                                               p032 15.163 16.792 16.010             12.941            13.075          17.611         20.411
+seeds 3-5                                            PRIMARY 15.185 16.767 16.452             13.137            13.380          18.016         21.274

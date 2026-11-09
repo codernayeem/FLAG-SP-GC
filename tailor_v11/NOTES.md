@@ -200,3 +200,162 @@ p031 retrained without wespeaker_r34 (8 configs x 6 seeds, 32 runs, flip):
    on dev (+1.2 without it).
 4. CV disagrees with dev on member selection (Spearman 0.30 over 255 subsets) and flips sign on FaRL, aud24, zoom
    views and r34: CV must not pick members or encoders; the holdout-run estimator reading is the better second check.
+
+## After p032, step 1 (2026-11-08, USER "DO 1"): face-side confidence on the age cue: NEGATIVE
+`faceconf.py` (CPU), `runs/faceconf.csv`, `runs/v12_1_faceconf.out`. p032's age term x wf, wf = 1/(1+(sf/8)^2), sf =
+std of MiVOLO and InsightFace face age (InsightFace mapped to the MiVOLO scale on training identities: 2.67 + 0.90 x,
+r 0.836 on identity means). Same formula and s0 as the voice side, fixed before results. New estimator, not CodaBench:
+| | CV | hold | full | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| p032 (reconstructed) | 15.21 | 16.71 | 15.91 | 12.75 | 12.68 | 17.81 | 20.41 |
+| PRIMARY p032 + face confidence | 15.24 | 16.81 | 16.48 | 13.14 | 13.38 | 18.02 | 21.37 |
+| diag: face confidence only | 15.25 | 16.89 | 16.50 | 12.75 | 13.36 | 18.22 | 21.68 |
+| diag: joint spread sqrt(sv^2 + sf^2) | 15.23 | 16.78 | 16.44 | 13.05 | 13.38 | 18.03 | 21.27 |
+- Worse on every reading, every cell and both seed halves (full 15.98 -> 16.50, 16.01 -> 16.45). The two face-age
+  models are unequal (InsightFace much weaker), so their disagreement measures InsightFace error, not face-age
+  uncertainty, and the weight (mean 0.85) mutes a good MiVOLO signal. The voice side works because its three
+  estimators are of similar quality. Same lesson as step F: leave the MiVOLO face age alone. Closed.
+
+## After p032, step 2 (2026-11-08, USER "Start working. pc is ours"): new MLP member kinds: NEGATIVE
+`sweeps/v12_2_mlpkinds.sh`, `mlpkinds.py`. The MLP settings of p2r1_mlp_l12 (p_in 0.5, hidden 1024, p_hidden 0.6) on
+the input sets of the 3 linear kinds (mlpr100, mlpfc7r, mlpfarl) x {g_peg, g_pemg} x 6 seeds, holdout + full, flip;
+existing banks only, nothing tuned. Fixed before results: PRIMARY = p032 + the 3 new kinds (14 configs x 6 seeds, equal
+mean, p032 scoring) is the only family that can replace p032; diagnostics = p032 + one kind, new configs alone, seed
+halves. Bar vs p032 (CV 15.21 / full 15.91): full gain >= 0.2 with CV not worse by > 0.1 = replacement, 0.1-0.2 =
+upload candidate; holdout reading must not contradict; both seed halves must point the same way.
+
+Result (new estimator, not CodaBench; `runs/mlpkinds.csv`, `runs/v12_2_mlpkinds.out`, 24 runs in 71 min):
+| | configs | CV | hold | full | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| REF p032 | 8 | 15.21 | 16.71 | 15.91 | 12.75 | 12.68 | 17.81 | 20.41 |
+| PRIMARY p032 + 3 MLP kinds | 14 | 15.10 | 16.29 | 16.29 | 12.55 | 12.93 | 18.85 | 20.82 |
+| diag + mlpr100 | 10 | 14.95 | 16.31 | 16.22 | 12.85 | 12.93 | 18.22 | 20.87 |
+| diag + mlpfc7r | 10 | 15.02 | 16.36 | 16.23 | 12.65 | 12.68 | 18.62 | 20.96 |
+| diag + mlpfarl | 10 | 14.97 | 16.77 | 16.33 | 13.14 | 13.22 | 18.24 | 20.73 |
+| diag: 6 new configs alone | 6 | 15.37 | 16.80 | 16.72 | 13.45 | 12.39 | 19.88 | 21.14 |
+Seed halves, full: 15.98 -> 16.25 (s012), 16.01 -> 16.30 (s345); hold: 16.66 -> 16.42, 16.79 -> 16.31.
+- Fails the bar: full +0.38. The readings split: CV (-0.11) and holdout runs (-0.42) improve, full runs get worse, in
+  both seed halves and for every single kind (+0.3 to +0.4); the gender lists carry the loss (g_en +1.0).
+- The new kinds gain almost nothing from the full training set (new configs alone: hold 16.80 -> full 16.72), while
+  p032's members gain 0.8 (16.71 -> 15.91). Configs checked (holdout false, same snapshot, hidden 1024). The full-run
+  reading is the one that tracked CodaBench (lesson 5), so the MLP form on the linear kinds' inputs is closed; the one
+  MLP kind of p032 stays the only non-linear member.
+
+## After p032, step 3 (2026-11-08): two more aud24 layers as voice inputs: NEGATIVE (gate)
+`sweeps/v12_3_audlayers.sh`, `audlayers.py`. The 8 p032 configs retrained with voice = p032's 5 + aud24_l6 + aud24_l18
+(chosen before results, no layer search; one new voice bank). Gate on seeds 0-2 vs p032's seed-0-2 half: full gain
+>= 0.1, CV not worse by > 0.1, holdout reading not worse -> seeds 3-5, then the usual 6-seed bar vs p032.
+VoxBlink2 had aud24_l6..l18 for only 8,764 rows (extracted 2026-10-08, before the fetch grew): pass vgen2 run again on
+voxblink2 (44,353 new items, 0 errors, 9 min; 53,105 rows now). Gate result (new estimator, not CodaBench; `runs/audlayers.csv`):
+| seeds 0-2 | CV | hold | full | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| p032 half | 15.12 | 16.66 | 15.98 | 12.65 | 12.54 | 18.02 | 20.73 |
+| NEW al618 (replacing) | 14.97 | 16.90 | 16.77 | 13.53 | 13.79 | 18.24 | 21.51 |
+| diag: old + new (16 configs) | 15.03 | 16.69 | 16.53 | 13.45 | 13.51 | 18.03 | 21.14 |
+- Gate fails: full +0.78, hold +0.24, worse on every cell (Bangla most, ng_bn +1.26); seeds 3-5 not trained. The
+  voice bank (5.1 GB) was deleted (cleanup_2026-11-08.txt). l12 alone stays.
+- Same split as step 2: CV improves (-0.14) while both dev readings get worse. Since p031, every CV gain has come
+  with a dev loss (zoom views, r34 drop, MLP kinds, aud layers): the holdout CV no longer ranks changes of this size.
+
+## After p032, step 4 (2026-11-08, USER "Do 2"): why do new members gain little from full-set training? DONE
+`fullgap.py`, `runs/fullgap_members.csv`, `sweeps/v12_4_rep.sh`, `sweeps/v12_4_fresh.sh`. New estimator, not CodaBench.
+1. Configs of p032's runs and the retrained ones differ only in the intended keys.
+2. Training is bit-exact reproducible: 4 p032 runs retrained unchanged (`*_rep`) give identical sims (max |d| 0). No
+   code drift, no nondeterminism.
+3. Per member (3-seed mean, flip) the hold -> full gain is small and similar everywhere: p032 0.14, nor34 0.37, MLP
+   kinds 0.00, al618 0.10. p032's family gain of 0.80 is an ENSEMBLE effect: its full-run family beats its average
+   member by 1.83, its holdout-run family by 1.17; the other groups 0.9-1.2 on both.
+4. Member score diversity does not explain it: mean pairwise r of dev sims hold 0.9565 / full 0.9561 (nor34 the same).
+5. Hypothesis: selection. p032's composition was chosen over ~10 decisions on the full-run family reading, so part
+   of its full-run ensemble gain may be dev luck that was selected in. Test: p032's 8 configs unchanged, fresh seeds
+   6-8 (never seen). Readout fixed in fullgap.py (fresh): FRESH full <= 16.30 = structural, >= 16.40 with hold -> full
+   gain < 0.4 = selection, else inconclusive.
+6. Fresh seeds 6-8 (`runs/fullgap_fresh.csv`, `runs/v12_4_fresh.out`; family = 8 configs x 3 seeds, p032 scoring):
+| | CV | hold | full | hold -> full | ensemble gain hold / full |
+|---|---:|---:|---:|---:|---:|
+| p032 seeds 0-2 | 15.12 | 16.66 | 15.98 | 0.68 | 1.22 / 1.77 |
+| p032 seeds 3-5 | 15.16 | 16.79 | 16.01 | 0.78 | 1.10 / 1.72 |
+| FRESH seeds 6-8 | 15.41 | 16.60 | 16.24 | 0.37 | 1.29 / 1.47 |
+| p032 6 seeds | 15.21 | 16.71 | 15.91 | 0.80 | 1.17 / 1.83 |
+| all 9 seeds | 15.23 | 16.69 | 16.12 | 0.57 | 1.20 / 1.62 |
+   Readout (fixed before): FRESH full 16.24 <= 16.30 = STRUCTURAL. p032's configs really do ensemble better on full
+   runs (fresh 1.47 vs 0.9-1.2 for the other groups); a smaller part (~0.25, fresh vs the halves) looks like luck of
+   the runs that were selected, and the fresh seeds are also 0.27 worse on CV, which no dev selection touched.
+Conclusions:
+- The step 2 / step 3 / nor34 negatives stand: even against a fresh-seed p032 (~16.2) they are tied or worse.
+- Seed noise on the 3-seed family CV is ~0.3, not the 0.03 phase 2 measured from one pair of halves. The CV gains of
+  steps 2-3 (-0.11, -0.14) are inside it: the "CV better, dev worse" pattern is CV noise, not CV pointing the wrong way.
+- Adding seeds 6-8 to p032 makes the full reading worse (15.91 -> 16.12): more seeds do not help (as tailor_v10).
+- Expect p032's eval-phase result to be up to ~0.2 worse relative to dev (selection on dev), not more.
+- Why p032's configs ensemble better on full runs than the variants tried is not explained by score correlation;
+  no cheap lead left. Line closed.
+
+## After p032, step 5 (2026-11-09, USER "Do a" = option 1): a local validation that tracks dev better: NOT ADOPTED
+`valcheck.py` (design, cells and adoption rule fixed in its docstring before any result), CPU only: existing
+holdout-run models re-scored on new trial lists over the same held-out ids (no retraining). Cells: flag 14 ids / 844
+voices, mav_en 38 / 4,051, vox_en 207 / 3,201, mav_un 38 / 3,691, sa_un 133 South Asian ids / 6,000, vox_un 263 / 6,000;
+237,870 trials, K = 4 negatives per voice, within-cell negatives. Pool = p032's 8 configs x seed sets s012 / s345 /
+s678 + the 6 MLP-kind configs. Benchmark to beat (phase 1): CV ~ hold 0.56, CV ~ full 0.30 (255 subsets).
+Result (`runs/valcheck_spearman.csv`, `valcheck_halves.csv`, `valcheck_families.csv`, `v12_5_valcheck.out`). Spearman
+with the new dev estimator (not CodaBench), A = 255 subsets s012, B = s345 / s678, C = p032 + MLP-kind subsets (63):
+| design | A hold | A full | B s345 hold / full | B s678 hold / full | C s012 hold / full | C s345 hold / full | halves rho |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| V0 current CV | 0.71 | 0.52 | 0.45 / 0.36 | 0.58 / 0.61 | -0.27 / -0.14 | 0.12 / 0.23 | 0.76 |
+| V1 V0 cells, big lists | 0.77 | 0.57 | 0.37 / 0.46 | 0.39 / 0.46 | -0.47 / -0.62 | -0.33 / -0.15 | 0.86 |
+| V2 English + South Asian | 0.59 | 0.27 | 0.45 / 0.18 | 0.62 / 0.13 | 0.01 / 0.13 | 0.20 / 0.09 | 0.95 |
+| V3 all 6 cells | 0.71 | 0.39 | 0.50 / 0.32 | 0.70 / 0.22 | 0.11 / 0.04 | 0.22 / -0.14 | 0.92 |
+| V4 FLAG + South Asian | 0.57 | 0.30 | 0.43 / 0.24 | 0.52 / 0.16 | -0.49 / -0.55 | -0.36 / -0.08 | 0.96 |
+| diag sa_un alone | 0.33 | 0.07 | 0.27 / 0.02 | 0.39 / -0.07 | -0.38 / 0.02 | -0.02 / 0.02 | 0.99 |
+| diag English cells pooled | 0.74 | 0.51 | 0.56 / 0.48 | 0.63 / 0.42 | 0.47 / 0.15 | 0.32 / -0.04 | 0.90 |
+(dev targets themselves: halves rho hold 0.76, full 0.82.) A winner V1 fails every confirmation: nothing adopted.
+- The South Asian non-English cell is the most stable reading (halves 0.99) and ranks families unrelated to dev
+  (rho ~0 with the full reading). Language / ethnicity of the voice is not what the Bangla dev lists measure; the
+  FLAG domain (faces and recordings of the challenge data) is, and only 14 held-out FLAG ids exist locally.
+- Bigger trial lists make the CV more stable (0.76 -> 0.86) but not more dev-like.
+- On member composition (C: adding MLP kinds) every local reading disagrees with dev (rho <= 0.2, often negative):
+  this is where CV misleads, the same as steps 2-3.
+- Correction to step 4: seed sets agree on CV (all 8 configs, no flip: s012 15.11, s345 15.12) and the fresh s678 is
+  worse on CV (15.31) AND on dev full (16.80 vs 16.40 / 16.34): the CV saw the weaker seed draw, so the ~0.3 "CV seed
+  noise" read in step 4 was a real seed-quality difference, not noise, and the "run luck" share of p032's full reading
+  is smaller than 0.25. Seed-level variation: CV and dev agree; composition changes: they do not.
+- A better local check would need more held-out FLAG-domain ids (e.g. K-fold over the 70 FLAG train ids, K
+  retrains per candidate). Not started.
+
+## After p032, step 6 (2026-11-09, USER "Go"): holdout-run models as extra members: NEGATIVE
+`holdmix.py`, `runs/holdmix.csv`. p032's 16 full-run + 16 holdout-run member runs, equal weight, flip, p032 scoring
+(new estimator, not CodaBench): full 16.08 vs p032 15.91 (2:1 weighting 16.03); seed halves 15.98 -> 16.16 and
+16.01 -> 16.28. The weaker holdout-run models cost more than their variety adds.
+
+## Step 7 (2026-11-09): robust voice pooling at scoring time: NEGATIVE
+`robpool.py` (rule fixed in its docstring): per clip with >= 4 windows, drop the floor(n q) windows least similar to
+the clip's own mean (q 0.25 primary, 0.5 diag), window encoders only, on the scored pairs; heads, training rows and cues
+unchanged; face flip kept. Check: q = 0 reproduces the stored clip embeddings (max |d| 1.5e-4, fp16). 1,180 of the
+dev voices have >= 4 windows; q 0.25 moves them by mean cosine 0.99.
+
+Result (`runs/robpool.csv`, `runs/v12_7_robpool.out`; new estimator, not CodaBench):
+| | CV | hold | full | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| p032 | 15.21 | 16.71 | 15.91 | 12.75 | 12.68 | 17.81 | 20.41 |
+| PRIMARY q 0.25 | 15.30 | 16.85 | 16.12 | 12.75 | 12.79 | 18.22 | 20.73 |
+| diag q 0.5 | 15.33 | 16.94 | 16.29 | 12.94 | 12.79 | 18.42 | 21.00 |
+Halves full 15.98 -> 16.09, 16.01 -> 16.37. Worse on every reading, monotone in q: the windows far from the clip mean
+carry identity information (or the heads, trained on plain means, want the plain mean). Plain mean stays.
+
+## Step 8 (2026-11-09): late FLAG share 0.3 -> 0.5: TIE (gate not passed)
+`flagw.py`, `sweeps/v12_8_flagw.sh`: the 8 p032 configs with the late-phase FLAG share 0.5, other late shares scaled by
+0.5/0.7; gate on seeds 0-2 vs p032's half (same rule as step 3).
+Gate (`runs/flagw.csv`, `runs/v12_8_flagw.out`; new estimator, not CodaBench; one run hit a transient "CUDA device
+busy" error and was rerun, its empty dir kept as `.dead_cuda`):
+| seeds 0-2 | CV | hold | full | ng_en | ng_bn | g_en | g_bn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| p032 half | 15.12 | 16.66 | 15.98 | 12.65 | 12.54 | 18.02 | 20.73 |
+| NEW fl50 | 15.12 | 16.63 | 15.97 | 12.65 | 12.39 | 18.02 | 20.82 |
+| diag old + new | 15.13 | 16.63 | 16.01 | 12.65 | 12.54 | 18.02 | 20.82 |
+- A tie on every reading (full -0.01, gate needs -0.1): the last-15% FLAG share does not matter between 0.3 and 0.5.
+  Seeds 3-5 not trained.
+
+### After p032, steps 1-8: summary (2026-11-08/09)
+All negative or ties; p032 (15.74 CodaBench) stays. Closed: face-age confidence, new MLP member kinds, extra aud24
+layers, holdout-run members, robust voice pooling, late FLAG share, a new local validation (CV kept). Learned: p032's
+full-run advantage is mostly structural (fresh seeds 16.24); local checks agree with dev on seed quality but not on
+member composition; only FLAG-domain data predicts dev.

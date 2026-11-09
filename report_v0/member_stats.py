@@ -1,4 +1,4 @@
-"""Layer shapes and parameter counts of the 24 p027 members (frozen system, seed checkpoints). CPU only.
+"""Layer shapes and parameter counts of the 16 p032 members (frozen system, seed checkpoints). CPU only.
 CUDA_VISIBLE_DEVICES="" .venv/bin/python report_v0/member_stats.py
 """
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 import torch
 
-SYS = Path(__file__).resolve().parents[1] / "tailor_data/systems/p027_fam12_g09_s6"
+SYS = Path(__file__).resolve().parents[1] / "tailor_data/systems/p032_fam8_pg_s6_flip_conf"
 sysj = json.loads((SYS / "system.json").read_text())
 rows = []
 for name, m in sysj["members"].items():

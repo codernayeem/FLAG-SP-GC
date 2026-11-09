@@ -14,34 +14,35 @@
 
 \title{FLAG 2027 face--voice pipeline: data, model, training}
 \author{tailor (internal notes, not a submission)}
-\date{2 November 2026, state of system p027 and its running candidates}
+\date{10 November 2026, state of our best system p032}
 
 \begin{document}
 \maketitle
 
 \noindent\textbf{Task.} One (face image, voice clip) pair in, one score out; the metric is the mean of four
 equal error rates (EER): no\_gender/English, no\_gender/Bangla, gender/English, gender/Bangla. Best real CodaBench
-result: \textbf{p027 = 16.71} (12.70 / 13.66 / 18.94 / 21.53); FOP baseline 36.92.
+result: \textbf{p032 = 15.74} (12.50 / 12.52 / 17.92 / 20.03); FOP baseline 36.92.
 
-\textbf{The pipeline in one line.} Frozen pretrained face and voice encoders turn each file into fixed vectors.
-Two small trained towers map them into one 256-d space. The cosine of the two embeddings plus two fixed attribute
-cues (gender, age) gives the score. The final score is the mean over 72 trained heads.
+\textbf{The pipeline in one line.} Frozen pretrained face and voice encoders turn each file into fixed vectors
+(each face is embedded twice, as is and mirrored, and the two are averaged). Two small trained towers map them into
+one 256-d space. The cosine of the two embeddings plus two fixed attribute cues (gender, and age weighted by how
+much the voice-age models agree) gives the score. The final score is the mean over 48 trained heads.
 
 %======================================================================
 \section{Data}
 
 \subsection{Training sources}
-Counts are unique files (by SHA-1) under the p027 snapshot (VoxBlink2: 32,326 voice / 32,569 face rows).
-``Group'' is the sampling group used in training (Section~\ref{sec:train}). ``CV ids'' are identities
-held out for local cross-validation. Holdout runs never see them; the \emph{full} runs used for the submission
-train on them too.
+Counts are unique files (by SHA-1) under the p032 rows snapshot (VoxBlink2: 32,326 voice / 32,569 face rows; the
+same snapshot as p027--p031). ``Group'' is the sampling group used in training (Section~\ref{sec:train}). ``CV ids''
+are identities held out for local cross-validation. Holdout runs never see them; the \emph{full} runs used for the
+submission train on them too.
 
 \begin{table}[H]
 \centering\small
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}l l r r r r l r@{}}
 \toprule
-Source & Languages & Ids & m / f & Faces & Voices & Group in p027 & CV ids\\
+Source & Languages & Ids & m / f & Faces & Voices & Group in p032 & CV ids\\
 \midrule
 FLAG 2027 train & English & 70 & 40 / 30 & 6,041 & 4,029 & \texttt{flag} & 14\\
 MAV-Celeb v1 (train) & English, Urdu & 64 & 40 / 24 & 49,720 & 17,485 & \texttt{mavv1} & 12\\
@@ -87,7 +88,7 @@ Set & Cell & Trials & Unique faces & Unique voices & Note\\
 \bottomrule
 \end{tabular}}
 \caption{Scoring sets. CV overall = mean of the four flag\_heard and mav\_unheard cells (mav\_unheard stands in for
-Bangla). The new local dev estimator (\texttt{ground\_truth\_v0/new}, back-test MAE 0.29 against 13 real
+Bangla). The local dev estimator (\texttt{ground\_truth\_v0/new}, back-test MAE 0.29 against 13 real
 CodaBench results) scores the dev zip; it is an estimate, not CodaBench.}
 \end{table}
 
@@ -106,13 +107,13 @@ CodaBench results) scores the dev zip; it is an estimate, not CodaBench.}
   lab/.style={font=\sffamily\scriptsize, text=ink2, align=center}]
 
 % ---- face branch
-\node[box=fc] (fimg) at (0,3.0) {face\\image\\224$^2$};
+\node[box=fc] (fimg) at (0,3.0) {face\\image\\224$^2$\\[1pt]{\scriptsize + mirror}};
 \node[enc=fc, anchor=west] (f1) at (1.5,4.3) {FaceNet (512)};
 \node[enc=fc, below=0.6mm of f1] (f2) {ArcFace R100 (512)};
 \node[enc=fc, below=0.6mm of f2] (f3) {VGG-Face fc7 (4096)};
 \node[enc=fc, below=0.6mm of f3] (f4) {CLIP L/14, H/14, FaRL};
-\node[enc=fc, below=0.6mm of f4] (f5) {PE-Core L/G, MetaCLIP2-H};
-\node[lab, above=0.5mm of f1] {frozen face encoders\\(3--6 per member)};
+\node[enc=fc, below=0.6mm of f4] (f5) {PE-Core L/G, MetaCLIP2-G};
+\node[lab, above=0.5mm of f1] {frozen face encoders\\(4--6 per member)};
 \begin{scope}[on background layer]
   \node[draw=fc!50, dashed, rounded corners, fit=(f1)(f5), inner sep=2pt] (fenc) {};
 \end{scope}
@@ -133,7 +134,7 @@ CodaBench results) scores the dev zip; it is an estimate, not CodaBench.}
 \draw[->, thick, vc] (vwav) -- (venc.west|-vwav);
 
 % ---- towers
-\node[op, right=6mm of fenc] (fc1) {per block:\\$-$train mean,\\L2, $/\sqrt{k}$};
+\node[op, right=6mm of fenc] (fc1) {per block:\\flip average,\\$-$train mean,\\L2, $/\sqrt{k}$};
 \node[op, right=4mm of fc1] (fcat) {concat\\dropout 0.7};
 \node[box=fc, right=4mm of fcat] (flin) {Linear $\to$ 256\\(or MLP 1024)};
 \node[box=fc, right=4mm of flin] (fz) {$f$\\L2};
@@ -156,18 +157,19 @@ CodaBench results) scores the dev zip; it is an estimate, not CodaBench.}
 \draw[->, thick] (fz.east) -| ($(cos.north)+(-0.6,0)$);
 \draw[->, thick] (vz.east) -| ($(cos.south)+(-0.6,0)$);
 
-\node[op, right=6mm of cos] (cue) {$+$ gender cue\\$+$ age cue};
-\node[box=ink2, right=6mm of cue] (ens) {mean of\\72 heads};
+\node[op, right=6mm of cos] (cue) {$+$ gender cue\\$+$ age cue\\{\scriptsize $\times$ confidence}};
+\node[box=ink2, right=6mm of cue] (ens) {mean of\\48 heads};
 \node[box=ink2, right=6mm of ens] (out) {score\\(zip: $-$score)};
 \draw[->, thick] (cos) -- (cue);
 \draw[->, thick] (cue) -- (ens);
 \draw[->, thick] (ens) -- (out);
 
-\node[op, above=12mm of cue, font=\sffamily\scriptsize] (attr) {frozen attribute models\\MiVOLO v2 (face age, gender)\\audeering wav2vec2 (voice age, gender)\\ridge voice$\to$age (train rows)};
+\node[op, above=12mm of cue, font=\sffamily\scriptsize] (attr) {frozen attribute models\\MiVOLO v2 (face age, gender)\\audeering wav2vec2 6- and 24-layer\\(voice age, gender)\\ridge voice$\to$age (train rows)};
 \draw[->, thick, ink2] (attr) -- (cue);
 \end{tikzpicture}}
-\caption{Overview: one head and the scoring path (the four concrete head kinds are in Figure~\ref{fig:heads}). Only the two towers (and two scalars of the loss) are trained;
-every encoder and attribute model is frozen. Numbers in brackets are embedding sizes.}
+\caption{Overview: one head and the scoring path (the four concrete head kinds are in Figure~\ref{fig:heads}). Only
+the two towers (and two scalars of the loss) are trained; every encoder and attribute model is frozen. Numbers in
+brackets are embedding sizes.}
 \label{fig:arch}
 \end{figure}
 
@@ -176,19 +178,34 @@ every encoder and attribute model is frozen. Numbers in brackets are embedding s
 \item \textbf{Frozen encoders.} Every file is embedded once and cached (float16, keyed by SHA-1). Face encoders mix
 face-recognition models (FaceNet, ArcFace, VGG-Face) and general image--text models (CLIP, FaRL, PE-Core,
 MetaCLIP2). The image--text models see the whole loose crop (hair, clothes, setting), which likely carries age, gender
-and region cues that pure face-ID models are trained to ignore. Voice: four speaker encoders and one wav2vec2 age/gender model
-(layer 12 pooled).
+and region cues that pure face-ID models are trained to ignore. Voice: four speaker encoders and one wav2vec2
+age/gender model (layer 12 pooled). A voice clip longer than 6 s is cut into 3 s windows (1.5 s hop); its embedding
+is the L2-normalised mean of the L2-normalised window embeddings.
+\item \textbf{Face flip averaging (p031).} Every face is also embedded horizontally mirrored. Each face encoder block
+is $\mathrm{L2}\big(\mathrm{L2}(e(x)) + \mathrm{L2}(e(\mathrm{flip}\,x))\big)$, at scoring time only; the heads were
+trained on unflipped faces. The attribute models (MiVOLO) see the unflipped face.
 \item \textbf{Center block.} For each encoder block: undo the $1/\sqrt{k}$ scaling, subtract the mean of the
 training rows, L2-normalise, scale by $1/\sqrt{k}$ ($k$ = number of blocks). Each encoder then gets the same weight
 in the concatenation. The means are fixed buffers computed from training data only.
 \item \textbf{Tower.} Input dropout, then one linear layer to 256-d (three of the four kinds), or an MLP
 (Linear 1024, BatchNorm, GELU, dropout 0.6, Linear 256) for the \texttt{mlp} kind. Output is L2-normalised.
-\item \textbf{Score.} $s = f\cdot v + 0.09\,[\text{no\_gender list}]\,P_{\text{same gender}} +
-0.06\,\big(-|a_{\text{face}} - a_{\text{voice}}|/10\big)$. On gender lists, the male--female direction
-(mean difference of training embeddings) is projected out of $f$ and $v$ before the cosine. $P_{\text{same gender}} =
-p_f p_v + (1-p_f)(1-p_v)$ comes from independent face and voice classifiers. The voice age is mapped to the face-age
-scale by a linear fit on training identities. Every term is per pair, from fixed models and training statistics.
-No term looks at other pairs, the list language or a cohort.
+\item \textbf{Score.} Per pair,
+\[
+s = f\cdot v \;+\; 0.09\,[\text{no\_gender list}]\;P_{\text{same gender}}
+\;+\; 0.06\;c\;\Big(-\frac{|a_{\text{face}} - a_{\text{voice}}|}{10}\Big),
+\qquad c = \frac{1}{1+(\sigma_v/8)^2}.
+\]
+On gender lists, the male--female direction (mean difference of training embeddings) is projected out of $f$ and
+$v$ before the cosine. $P_{\text{same gender}} = p_f p_v + (1-p_f)(1-p_v)$ comes from independent face and voice
+classifiers. $a_{\text{face}}$ is the MiVOLO age; $a_{\text{voice}}$ is the audeering 6-layer voice age, mapped to
+the face-age scale by a linear fit on training identities. The age cue is used on both tracks with the same weight.
+\item \textbf{Age-cue confidence (p032).} $\sigma_v$ is the standard deviation of three voice-age estimates on the
+face-age scale: audeering 6-layer and 24-layer (each with its own linear map fitted on training identities) and a
+ridge regressor from the voice embeddings to face age (fitted on training rows). Where the three disagree, the age
+cue is turned down ($\sigma_v = 8$ years halves it). The constant 8 was set in tailor\_v10 (p028) and not tuned again.
+\item \textbf{Rules.} Every term is per pair, from fixed models and training statistics. No term looks at other
+pairs, the list language or a cohort; only the track (gender / no\_gender) switches the gender cue and the
+direction removal.
 \end{itemize}
 
 \subsection{Encoders}
@@ -199,17 +216,16 @@ No term looks at other pairs, the list language or a cohort.
 \toprule
  & Encoder & Key & Dim & Pretraining data & Used by\\
 \midrule
-\multirow{10}{*}{\rotatebox{90}{face}}
+\multirow{9}{*}{\rotatebox{90}{face}}
  & FaceNet InceptionResNet-v1 & \enc{facenet} & 512 & VGGFace2 (face ID) & all 4 kinds\\
  & ArcFace ResNet-100 & \enc{arcface\_r100} & 512 & Glint360K (face ID) & A, B\\
  & VGG-Face fc7 & \enc{vggface\_fc7} & 4,096 & VGG Face (face ID; organiser baseline feature) & B, C\\
  & CLIP ViT-L/14 & \enc{clip\_vitl14} & 768 & OpenAI WIT-400M image--text & A, B, C\\
  & OpenCLIP ViT-H/14 & \enc{clip\_vith14} & 1,024 & LAION-2B English image--text & D\\
  & FaRL ViT-B/16 & \enc{farl\_b16} & 512 & LAION-Face 20M (face image--text) & D\\
- & PE-Core L/14 (336 px) & \enc{pe\_core\_l14} & 1,024 & Meta PE image--text & variant \texttt{pemc}\\
+ & PE-Core L/14 (336 px) & \enc{pe\_core\_l14} & 1,024 & Meta PE image--text & variant \texttt{pemg}\\
  & PE-Core G/14 (336 px) & \enc{pe\_core\_g14} & 1,280 & Meta PE image--text & variant \texttt{peg}\\
- & MetaCLIP2 ViT-H/14 worldwide & \enc{metaclip2\_vith14} & 1,024 & web image--text, 300+ languages & variant \texttt{pemc}\\
- & MetaCLIP2 ViT-bigG/14 worldwide & \enc{metaclip2\_g14} & 1,280 & as above & candidate \texttt{pemg} (running)\\
+ & MetaCLIP2 ViT-bigG/14 worldwide & \enc{metaclip2\_g14} & 1,280 & web image--text, 300+ languages & variant \texttt{pemg}\\
 \midrule
 \multirow{5}{*}{\rotatebox{90}{voice}}
  & WeSpeaker ResNet-293 & \enc{wespeaker\_r293} & 256 & VoxCeleb2 dev (speaker ID) & all\\
@@ -220,20 +236,20 @@ No term looks at other pairs, the list language or a cohort.
 \midrule
 \multirow{4}{*}{\rotatebox{90}{attrib.}}
  & MiVOLO v2 & & & face age + gender & age and gender cues\\
- & audeering wav2vec2 6-layer age/gender & & & as the 24-layer model & voice age + gender cue\\
- & audeering wav2vec2 24-layer age head & & & & age-confidence candidate\\
- & ridge voice embeddings $\to$ face age & & & fitted on training rows & age-confidence candidate\\
+ & audeering wav2vec2 6-layer age/gender & & & as the 24-layer model & voice age + gender cue, confidence\\
+ & audeering wav2vec2 24-layer age head & & & & age confidence\\
+ & ridge voice embeddings $\to$ face age & & & fitted on training rows & age confidence\\
 \bottomrule
 \end{tabular}}
-\caption{Every frozen model. All are run once per file; the vectors are cached. The voice input of every head is the
-same five encoders, concatenated to 1,984 dimensions.}
+\caption{Every frozen model in p032. All are run once per file (faces twice: as is and mirrored); the vectors are
+cached. The voice input of every head is the same five encoders, concatenated to 1,984 dimensions.}
 \end{table}
 
 \subsection{The four head architectures}
 Every head has two towers. The towers share the same front block (per-encoder centring, then
-concatenation), then differ in their face encoder set and layer stack. The voice tower takes the same 1,984-d input in all four kinds.
-Its layer stack follows the kind: linear for A, B and D, MLP for C. The variant (Section~\ref{sec:members}) adds encoders
-to the face set only, which changes $d_f$.
+concatenation), then differ in their face encoder set and layer stack. The voice tower takes the same 1,984-d input
+in all four kinds. Its layer stack follows the kind: linear for A, B and D, MLP for C. The variant
+(Section~\ref{sec:members}) adds encoders to the face set only, which changes $d_f$.
 
 \newcommand{\headpanel}[7]{% 1 title, 2 face chip labels (comma list), 3 unused, 4 face tower, 5 voice tower, 6 dropout, 7 note
 \begin{tikzpicture}[baseline=(title.base), font=\sffamily\scriptsize, >={Stealth[length=1.6mm]},
@@ -268,29 +284,29 @@ to the face set only, which changes $d_f$.
 \resizebox{0.49\linewidth}{!}{\headpanel{A \;\texttt{fn\_r100\_clip}}%
 {FaceNet 512, ArcFace R100 512, CLIP L/14 768}%
 {}{Linear\\$d_f \to 256$}{Linear\\$1984 \to 256$}{0.7}%
-{$d_f$ = 1,792 / 3,072 / 3,840 (\texttt{e\_s2} / \texttt{peg} / \texttt{pemc}).\\Params: face 0.46--0.98 M, voice 0.51 M.}}\hfill
+{$d_f$ = 3,072 / 4,096 (\texttt{peg} / \texttt{pemg}).\\Params: face 0.79--1.05 M, voice 0.51 M.}}\hfill
 \resizebox{0.49\linewidth}{!}{\headpanel{B \;\texttt{fn\_r100\_fc7\_clip}}%
 {FaceNet 512, ArcFace R100 512, VGG-Face fc7 4096, CLIP L/14 768}%
 {}{Linear\\$d_f \to 256$}{Linear\\$1984 \to 256$}{0.7}%
-{$d_f$ = 5,888 / 7,168 / 7,936.\\Params: face 1.51--2.03 M, voice 0.51 M.}}
+{$d_f$ = 7,168 / 8,192.\\Params: face 1.84--2.10 M, voice 0.51 M.}}
 
 \vspace{4mm}
 \resizebox{0.49\linewidth}{!}{\headpanel{C \;\texttt{mlp}}%
 {FaceNet 512, VGG-Face fc7 4096, CLIP L/14 768}%
 {}{Linear $d_f\to$1024\\BN, GELU\\drop 0.6\\Linear 1024$\to$256}{Linear 1984$\to$1024\\BN, GELU\\drop 0.6\\Linear 1024$\to$256}{0.5}%
-{$d_f$ = 5,376 / 6,656 / 7,424.\\Params: face 5.77--7.87 M, voice 2.30 M. Both towers are MLPs.}}\hfill
+{$d_f$ = 6,656 / 7,680.\\Params: face 7.08--8.13 M, voice 2.30 M. Both towers are MLPs.}}\hfill
 \resizebox{0.49\linewidth}{!}{\headpanel{D \;\texttt{fn\_farl\_cliph}}%
 {FaceNet 512, FaRL B/16 512, CLIP H/14 1024}%
 {}{Linear\\$d_f \to 256$}{Linear\\$1984 \to 256$}{0.7}%
-{$d_f$ = 2,048 / 3,328 / 4,096.\\Params: face 0.52--1.05 M, voice 0.51 M.}}
+{$d_f$ = 3,328 / 4,352.\\Params: face 0.85--1.11 M, voice 0.51 M.}}
 \caption{The four head kinds (blue: face side, orange: voice side). ``centre + L2 per enc.'' subtracts the training mean
 of each encoder block, L2-normalises it and scales it by $1/\sqrt{k}$, so every encoder weighs the same; it has no trained
-weights. Dropout is applied to the concatenated input. Parameter counts are read from the frozen checkpoints. Each
+weights. Dropout is applied to the concatenated input. Parameter counts are read from the frozen p032 checkpoints. Each
 model also holds two loss scalars (SigLIP scale and bias) and an unused identity classifier (15,433$\times$256, loss weight 0).}
 \label{fig:heads}
 \end{figure}
 
-\subsection{Members of p027: kinds, encoder variants, seeds}\label{sec:members}
+\subsection{Members of p032: kinds, encoder variants, seeds}\label{sec:members}
 \begin{table}[H]
 \centering\small
 \resizebox{\linewidth}{!}{%
@@ -298,30 +314,26 @@ model also holds two loss scalars (SigLIP scale and bias) and an unused identity
 \toprule
 \# & Kind & Variant & Face encoders & $d_f$ & Towers & Face params & Voice params & Seeds\\
 \midrule
-1 & A \texttt{fn\_r100\_clip} & \texttt{e\_s2} & FaceNet, ArcFace, CLIP-L & 1,792 & linear & 459k & 508k & 0,1,2 \;|\; 3,4,5\\
-2 & & \texttt{g\_peg} & + PE-Core G & 3,072 & linear & 787k & 508k & 0,1,2 \;|\; 3,4,5\\
-3 & & \texttt{g\_pemc} & + PE-Core L, MetaCLIP2-H & 3,840 & linear & 983k & 508k & 0,1,2 \;|\; 3,4,5\\
+1 & A \texttt{fn\_r100\_clip} & \texttt{g\_peg} & FaceNet, ArcFace, CLIP-L + PE-Core G & 3,072 & linear & 787k & 508k & 0,1,2 \;|\; 3,4,5\\
+2 & & \texttt{g\_pemg} & FaceNet, ArcFace, CLIP-L + PE-Core L, MetaCLIP2-G & 4,096 & linear & 1.05M & 508k & 0,1,2 \;|\; 3,4,5\\
 \midrule
-4 & B \texttt{fn\_r100\_fc7\_clip} & \texttt{e\_s2} & FaceNet, ArcFace, VGG fc7, CLIP-L & 5,888 & linear & 1.51M & 508k & 0,1,2 \;|\; 3,4,5\\
-5 & & \texttt{g\_peg} & + PE-Core G & 7,168 & linear & 1.84M & 508k & 0,1,2 \;|\; 3,4,5\\
-6 & & \texttt{g\_pemc} & + PE-Core L, MetaCLIP2-H & 7,936 & linear & 2.03M & 508k & 0,1,2 \;|\; 3,4,5\\
+3 & B \texttt{fn\_r100\_fc7\_clip} & \texttt{g\_peg} & FaceNet, ArcFace, VGG fc7, CLIP-L + PE-Core G & 7,168 & linear & 1.84M & 508k & 0,1,2 \;|\; 3,4,5\\
+4 & & \texttt{g\_pemg} & FaceNet, ArcFace, VGG fc7, CLIP-L + PE-Core L, MetaCLIP2-G & 8,192 & linear & 2.10M & 508k & 0,1,2 \;|\; 3,4,5\\
 \midrule
-7 & C \texttt{mlp} & \texttt{e\_s2} & FaceNet, VGG fc7, CLIP-L & 5,376 & MLP 1024 & 5.77M & 2.30M & 0,1,2 \;|\; 3,4,5\\
-8 & & \texttt{g\_peg} & + PE-Core G & 6,656 & MLP 1024 & 7.08M & 2.30M & 0,1,2 \;|\; 3,4,5\\
-9 & & \texttt{g\_pemc} & + PE-Core L, MetaCLIP2-H & 7,424 & MLP 1024 & 7.87M & 2.30M & 0,1,2 \;|\; 3,4,5\\
+5 & C \texttt{mlp} & \texttt{g\_peg} & FaceNet, VGG fc7, CLIP-L + PE-Core G & 6,656 & MLP 1024 & 7.08M & 2.30M & 0,1,2 \;|\; 3,4,5\\
+6 & & \texttt{g\_pemg} & FaceNet, VGG fc7, CLIP-L + PE-Core L, MetaCLIP2-G & 7,680 & MLP 1024 & 8.13M & 2.30M & 0,1,2 \;|\; 3,4,5\\
 \midrule
-10 & D \texttt{fn\_farl\_cliph} & \texttt{e\_s2} & FaceNet, FaRL, CLIP-H & 2,048 & linear & 525k & 508k & 0,1,2 \;|\; 3,4,5\\
-11 & & \texttt{g\_peg} & + PE-Core G & 3,328 & linear & 852k & 508k & 0,1,2 \;|\; 3,4,5\\
-12 & & \texttt{g\_pemc} & + PE-Core L, MetaCLIP2-H & 4,096 & linear & 1.05M & 508k & 0,1,2 \;|\; 3,4,5\\
+7 & D \texttt{fn\_farl\_cliph} & \texttt{g\_peg} & FaceNet, FaRL, CLIP-H + PE-Core G & 3,328 & linear & 852k & 508k & 0,1,2 \;|\; 3,4,5\\
+8 & & \texttt{g\_pemg} & FaceNet, FaRL, CLIP-H + PE-Core L, MetaCLIP2-G & 4,352 & linear & 1.11M & 508k & 0,1,2 \;|\; 3,4,5\\
 \midrule
-\multicolumn{9}{@{}l}{12 configs $\times$ 6 seeds = \textbf{72 trained heads}; score = equal mean of all 72 (per pair, per track).}\\
+\multicolumn{9}{@{}l}{8 configs $\times$ 6 seeds = \textbf{48 trained heads} (16 member runs of 3 seeds); score = equal mean of all 48 (per pair, per track).}\\
 \bottomrule
 \end{tabular}}
-\caption{The p027 ensemble. Seeds 0--2 are run \texttt{<kind>\_<variant>\_full}, seeds 3--5 are run
-\texttt{<kind>\_<variant>\_s345\_full} (added in tailor\_v9; 6 seeds lower seed noise, which is 0.1--0.2 EER).
-Seeds differ only in initialisation and in the random batch stream; data, config and cues are the same.
-Members are highly correlated (0.93--0.99 on CV). The running MetaCLIP2-G test adds a fourth variant
-\texttt{g\_pemg} (= \texttt{g\_pemc} with MetaCLIP2-H replaced by MetaCLIP2-bigG, $d_f$ +256).}
+\caption{The p032 ensemble (frozen system \texttt{p032\_fam8\_pg\_s6\_flip\_conf}). Seeds 0--2 are run
+\texttt{<kind>\_<variant>\_full}, seeds 3--5 are run \texttt{<kind>\_<variant>\_s345\_full}. Seeds differ only in
+initialisation and in the random batch stream; data, config and cues are the same. p027's base variant
+\texttt{e\_s2} (no image--text model beyond CLIP) was dropped in p030, and its MetaCLIP2-H was replaced by
+MetaCLIP2-bigG in p029.}
 \end{table}
 
 %======================================================================
@@ -333,8 +345,9 @@ Pairwise sigmoid loss (SigLIP, Zhai et al.\ 2023) over every face--voice pair in
 \mathcal{L} = -\frac{1}{B}\sum_{i=1}^{B}\sum_{j=1}^{B}\log\sigma\!\big(z_{ij}\,(t\, f_i\!\cdot v_j + b)\big),
 \qquad z_{ij} = \begin{cases}+1 & \text{same identity}\\-1 & \text{otherwise}\end{cases}
 \]
-with learned scale $t=e^{\log t}$ (init 10) and bias $b$ (init $-10$). Each pair is its own match/no-match decision. In the tailor\_v5 D study (27 loss and fusion variants) it was the only change
-that won on both CV and the estimator; softmax InfoNCE was used up to p021.
+with learned scale $t=e^{\log t}$ (init 10) and bias $b$ (init $-10$). Each pair is its own match/no-match decision.
+In the tailor\_v5 D study (27 loss and fusion variants) it was the only change that won on both CV and the estimator;
+softmax InfoNCE was used up to p021.
 
 \subsection{Batches and sampling}
 A batch has 512 \emph{distinct} identities. For each identity, the trainer draws one random face row and,
@@ -362,44 +375,69 @@ Input dropout & 0.7 (MLP kind 0.5) & Augmentation & none (FLAG augmented copies 
 Seeds & 6 per config (0--2, 3--5) & Time & about 40 s per head on the RTX 4070\\
 \bottomrule
 \end{tabular}
-\caption{Training settings shared by all members. All encoder features are cached, so a full 72-head retrain is
-about one hour on the local GPU.}
+\caption{Training settings shared by all members. All encoder features are cached, so a full 48-head retrain is
+about half an hour on the local GPU. Training is bit-exact reproducible (four member runs retrained unchanged give
+identical scores).}
 \end{table}
 
 \subsection{From training to a submission}
 \begin{enumerate}\setlength\itemsep{1pt}
 \item \textbf{Holdout run} (502 CV ids removed from training): gives the CV numbers used for every decision.
 \item \textbf{Full twin} (same config, all identities): gives the dev and eval scores that are submitted.
-\item \textbf{Cue weights} (gender 0.09, age 0.06) are picked on holdout CV and checked on the new dev estimator.
-\item \textbf{Ensemble}: equal mean of all heads per pair; the zip holds $-$score, because the scorer reads lower = same.
-\item \textbf{Freeze} (\texttt{tv2.system freeze/verify}): models, frozen training statistics and config are stored
-read-only. The frozen copy re-scores the zip exactly and can score the eval lists.
+\item \textbf{Scoring}: mirrored faces are embedded and flip-averaged; cosine, gender cue (0.09, no\_gender lists)
+and confidence-weighted age cue (0.06, both tracks). The cue weights were picked on holdout CV and checked on the
+dev estimator.
+\item \textbf{Ensemble}: equal mean of all 48 heads per pair; the zip holds $-$score, because the scorer reads lower = same.
+\item \textbf{Freeze} (\texttt{tv2.system freeze/verify}): models, frozen training statistics, config, the flip path
+and the score settings are stored read-only. The frozen copy re-scores the dev zip exactly (difference $10^{-6}$)
+and can score the eval lists (\texttt{tv2.evallists extract}, mirrored faces included).
 \end{enumerate}
+
+%======================================================================
+\section{Results}
 
 \subsection{How we got here}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\linewidth]{figs/history.pdf}
+\includegraphics[width=0.92\linewidth]{figs/history.pdf}
 \caption{Real CodaBench overall EER of the compliant submissions (dev phase), with the main change of each step.
-p022/p023 are left out (they used a forbidden language switch).}
+p022/p023 are left out (they used a forbidden language switch), p028 is a side branch (the age confidence on p027,
+16.53).}
 \end{figure}
 
 \begin{table}[H]
 \centering\small
-\begin{tabular}{@{}l r r r r r r@{}}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l l r r r r r r r@{}}
 \toprule
-System & CV & ng\_en & ng\_bn & g\_en & g\_bn & overall\\
+System & Change & CV & ng\_en & ng\_bn & g\_en & g\_bn & CodaBench & estimator\\
 \midrule
-p027, CodaBench & & 12.70 & 13.66 & 18.94 & 21.53 & \textbf{16.71}\\
-p027, new estimator & 15.22 & 13.45 & 13.79 & 18.65 & 21.92 & 16.95\\
-age-confidence candidate, new estimator & 15.12 & 12.94 & 13.65 & 18.44 & 21.78 & 16.70\\
-p027 + MetaCLIP2-G members & \multicolumn{6}{c}{running (extraction, then 8 member trainings)}\\
+p027 & 12 configs $\times$ 6 seeds, MetaCLIP2-H & 15.22 & 12.70 & 13.66 & 18.94 & 21.53 & 16.71 & 16.95\\
+p029 & MetaCLIP2-H $\to$ MetaCLIP2-bigG & 15.09 & 12.70 & 13.23 & 18.53 & 20.98 & 16.36 & 16.60\\
+p030 & drop the \texttt{e\_s2} members (72 $\to$ 48 heads) & 15.17 & 12.70 & 13.23 & 18.13 & 20.84 & 16.22 & 16.41\\
+p031 & face flip averaging (same models) & 15.16 & 12.30 & 12.94 & 17.92 & 20.71 & 15.97 & 16.18\\
+\textbf{p032} & \textbf{age-cue confidence (same models)} & \textbf{15.21} & \textbf{12.50} & \textbf{12.52} &
+\textbf{17.92} & \textbf{20.03} & \textbf{15.74} & \textbf{15.91}\\
 \bottomrule
-\end{tabular}
-\caption{Current state. Estimator numbers are not CodaBench. The age-confidence candidate keeps the p027 models and
-down-weights the age cue where the three voice-age estimates disagree: $c = 1/(1+(\sigma_v/8)^2)$, with age weight
-0.075 on gender lists. The gender lists remain the hard part (about 20 vs 13 on no\_gender), because same-gender
-negatives remove the easiest cue and age is left as the main attribute signal.}
+\end{tabular}}
+\caption{The last steps to p032. Cell columns are the real CodaBench dev EERs; ``estimator'' is the local dev
+estimator (not CodaBench). The estimator predicted each step's gain within 0.05 (p032: predicted 0.27, real 0.23).
+p032's gain over p031 comes from the Bangla lists (ng\_bn $-0.42$, g\_bn $-0.68$; g\_en unchanged, ng\_en $+0.20$).}
 \end{table}
+
+\subsection{How reliable is 15.74}
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{p031 and p032 are not seed luck.} Both only change the scoring of the same 48 trained heads, so the
+comparison is paired; CodaBench confirmed both gains (0.25, 0.23).
+\item \textbf{The base models carry some favourable seed draw.} Three fresh seeds (6--8) of the same 8 configs were
+trained afterwards. On the estimator (not CodaBench) the three possible 6-seed families read 15.91 (p032),
+16.22 and 16.31. The fresh seeds are also weaker on CV (15.41 vs 15.12 and 15.16), which uses held-out training
+identities that no dev decision touched. So most of the difference is real model quality, not only dev noise, and
+it should carry over to eval. Adding seeds 6--8 to p032 makes it worse (16.12), so p032 keeps 6 seeds.
+\item \textbf{Expected on eval.} p032's composition was chosen over about ten decisions on the 30 dev identities;
+expect the eval result to be up to about 0.2 worse relative to dev than its dev number suggests.
+\item \textbf{Where the error is.} The gender lists remain the hard part (about 18--20 vs 12.5 on no\_gender):
+same-gender negatives remove the easiest cue, and age is left as the main attribute signal.
+\end{itemize}
 
 \end{document}
