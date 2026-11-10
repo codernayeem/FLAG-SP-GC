@@ -35,7 +35,40 @@ def _domain(source: str) -> str:
     return "other"
 
 
-def holdout_ids(seed: int = 0) -> set[str]:
+N_FLAG_FOLDS = 5
+
+
+def holdout_ids(seed: int = 0, fold: int | None = None) -> set[str]:
+    """Held-out identities. fold (tailor_v12 step 4, opt-in; None = unchanged): the external held ids stay those of
+    `seed`, and the FLAG part is replaced by FLAG fold `fold` of N_FLAG_FOLDS disjoint folds over all FLAG train ids.
+    Fold 0 = the seed's own FLAG holdout; folds 1.. split the other FLAG ids, gender-stratified, fixed rng."""
+    base = _holdout_ids(seed)
+    if fold is None:
+        return base
+    return (base - set(flag_ids())) | flag_folds(seed)[fold]
+
+
+def flag_ids() -> list[str]:
+    rt = D.rows_table("voice")
+    return sorted(rt[rt.source == "challenge"].identity.unique())
+
+
+def flag_folds(seed: int = 0) -> list[set[str]]:
+    g = D.identity_gender()
+    ids = flag_ids()
+    f0 = set(ids) & _holdout_ids(seed)
+    rest = [i for i in ids if i not in f0]
+    folds = [set() for _ in range(N_FLAG_FOLDS - 1)]
+    rng = np.random.default_rng(12345 + seed)
+    k = 0
+    for sex in ("m", "f"):
+        for i in rng.permutation([i for i in rest if g.get(i) == sex]):
+            folds[k % len(folds)].add(str(i))
+            k += 1
+    return [f0] + folds
+
+
+def _holdout_ids(seed: int = 0) -> set[str]:
     rng = np.random.default_rng(seed)
     g = D.identity_gender()
     rt = D.rows_table("voice")

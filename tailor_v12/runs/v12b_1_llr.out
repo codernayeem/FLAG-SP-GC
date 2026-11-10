@@ -1,0 +1,31 @@
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.836
+aud: map 7.12 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.65 x, r(identity means) 0.704
+check: gap from ages vs the Scorer's age term: max |d| 4.88e-07; missing ages CV 0.0000, dev 0.0000
+training pairs: same 49,089 (14,931 ids), different 49,085
+fits: {"same_hetero": {"alpha": 6.407044650695987, "beta": -0.17680476933778577, "s0": 7.208374341280539, "k": 3.2336198643194356, "nll": 2.647068602101198, "ok": true}, "same_homo": {"alpha": 8.039119974931257, "beta": -0.21848887954665747, "s0": 8.795316824262162, "k": 0.0, "nll": 2.6742194086020925, "ok": true}, "diff": {"m_d": 0.27367445174085886, "s_d": 13.990305295891549}, "maps": {"aud": [7.115219336615808, 0.7352368937129675], "aud24": [9.644232936460257, 0.6450905409845862]}, "n_same": 49089, "n_diff": 49085}
+check spread: same-pair gap sd training 8.99 y (sv median 2.17) vs CV positives 9.74 y (sv median 2.15); different sd 13.99 y
+lambda (x 0.06 inside the cue weight): {'primary': 0.62071, 'homo': 0.79751, 'same_only': 0.40825, 'face_prior': 0.46542}
+{'group': 'all', 'what': 'p032 (reconstructed; logged CV 15.21 / full 15.91)', 'cv': 15.205213270150347, 'hold': 16.710182948205855, 'full': 15.911469615917245, 'no_gender/English': 12.745098039215701, 'no_gender/Bangla': 12.676056338028244, 'gender/English': 17.813765182186238, 'gender/Bangla': 20.410958904238797, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1591 (15.91%)   [estimator, not CodaBench]'}
+{'group': 'all', 'what': 'PRIMARY llr (hetero same / gap-only different)', 'cv': 15.044075829382844, 'hold': 17.156664364563046, 'full': 16.763350977883846, 'no_gender/English': 12.54901960784222, 'no_gender/Bangla': 13.661971830985916, 'gender/English': 19.433198380566306, 'gender/Bangla': 21.409214092140928, 'zip_estimator': 'OVERALL: mean EER over 4 cells = 0.1676 (16.76%)   [estimator, not CodaBench]'}
+{'group': 'all', 'what': 'diag a: homoscedastic same (no sv)', 'cv': 15.115817535579847, 'hold': 16.989832194181226, 'full': 16.555785132593318, 'no_gender/English': 12.650602409544778, 'no_gender/Bangla': 13.380281690141027, 'gender/English': 18.647540983547703, 'gender/Bangla': 21.54471544713977}
+{'group': 'all', 'what': 'diag b: same-identity part only', 'cv': 15.042713270173287, 'hold': 16.828606327373606, 'full': 16.658801353165504, 'no_gender/English': 12.745098039215685, 'no_gender/Bangla': 13.521126760563268, 'gender/English': 19.230769230769234, 'gender/Bangla': 21.138211382113823}
+{'group': 'all', 'what': 'diag c: different = face-age density (KDE)', 'cv': 15.145971563980954, 'hold': 17.01800100745992, 'full': 16.85295919281982, 'no_gender/English': 13.052208835408303, 'no_gender/Bangla': 13.649425287258923, 'gender/English': 18.623481781403385, 'gender/Bangla': 22.086720867208673}
+diag d: CV by lambda multiplier {0.5: 15.139, 0.75: 15.002, 1.0: 15.044, 1.25: 14.872, 1.5: 15.097}
+{'group': 'all', 'what': 'diag d: PRIMARY, lambda x 1.25 (CV-chosen)', 'cv': 14.872334123237515, 'hold': 17.07311766551419, 'full': 16.65349526307043, 'no_gender/English': 12.851405622550077, 'no_gender/Bangla': 13.362068965610469, 'gender/English': 19.262295082006958, 'gender/Bangla': 21.138211382114203}
+{'group': 'seeds 0-2', 'what': 'p032', 'cv': 15.11635071097128, 'hold': 16.659490375439884, 'full': 15.983428831573935, 'no_gender/English': 12.650602409602119, 'no_gender/Bangla': 12.535211267637969, 'gender/English': 18.016194331983787, 'gender/Bangla': 20.73170731707187}
+{'group': 'seeds 0-2', 'what': 'PRIMARY', 'cv': 15.028317535546083, 'hold': 17.060854931571296, 'full': 16.763666384093092, 'no_gender/English': 12.6506024096038, 'no_gender/Bangla': 13.362068965386149, 'gender/English': 19.672131147657513, 'gender/Bangla': 21.369863013724903}
+{'group': 'seeds 3-5', 'what': 'p032', 'cv': 15.163092417048174, 'hold': 16.79169088123217, 'full': 16.009546012688826, 'no_gender/English': 12.941176470633566, 'no_gender/Bangla': 13.074712643695257, 'gender/English': 17.611336032388767, 'gender/Bangla': 20.410958904037717}
+{'group': 'seeds 3-5', 'what': 'PRIMARY', 'cv': 14.994075829369933, 'hold': 17.112948646771404, 'full': 16.557795379387635, 'no_gender/English': 12.248995984016666, 'no_gender/Bangla': 13.649425287255697, 'gender/English': 18.82591093117409, 'gender/Bangla': 21.506849315104088}
+    group                                               what     cv   hold   full  no_gender/English  no_gender/Bangla  gender/English  gender/Bangla
+      all p032 (reconstructed; logged CV 15.21 / full 15.91) 15.205 16.710 15.911             12.745            12.676          17.814         20.411
+      all     PRIMARY llr (hetero same / gap-only different) 15.044 17.157 16.763             12.549            13.662          19.433         21.409
+      all                 diag a: homoscedastic same (no sv) 15.116 16.990 16.556             12.651            13.380          18.648         21.545
+      all                    diag b: same-identity part only 15.043 16.829 16.659             12.745            13.521          19.231         21.138
+      all         diag c: different = face-age density (KDE) 15.146 17.018 16.853             13.052            13.649          18.623         22.087
+      all         diag d: PRIMARY, lambda x 1.25 (CV-chosen) 14.872 17.073 16.653             12.851            13.362          19.262         21.138
+seeds 0-2                                               p032 15.116 16.659 15.983             12.651            12.535          18.016         20.732
+seeds 0-2                                            PRIMARY 15.028 17.061 16.764             12.651            13.362          19.672         21.370
+seeds 3-5                                               p032 15.163 16.792 16.010             12.941            13.075          17.611         20.411
+seeds 3-5                                            PRIMARY 14.994 17.113 16.558             12.249            13.649          18.826         21.507

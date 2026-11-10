@@ -162,3 +162,62 @@ class VoiceLayersGPU(VoiceGeneralGPU):
 
     def __call__(self, items: list[dict]) -> dict[str, np.ndarray]:
         return TIMER("audeering_layers", self._run, [np.asarray(it["wav"], np.float32) for it in items])
+
+
+AUDEMO = ("audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim", "6eba34a2485ea31cb03600241787c3a5edab8626")
+EMO_LAYERS = (6, 12)
+VGEN7_OUTPUTS = tuple(f"audemo_l{k}" for k in EMO_LAYERS)
+
+
+class VoiceEmotionGPU(VoiceLayersGPU):
+    """Pass `vgen7` (2026-11-10, tailor_v12 step 3): the audeering dimensional emotion model (wav2vec2-large-robust
+    pruned to 12 layers, fine-tuned on MSP-Podcast v1.7 (English) for arousal / dominance / valence; same pretrained
+    base as the age/gender models). Layers 6 (middle) and 12 (last, the input of its regression head), same input
+    handling and masked mean pooling as `vgen2`. Only the wav2vec2 backbone is loaded (the regression head is not
+    needed)."""
+
+    def __init__(self):
+        import torch
+        from transformers import Wav2Vec2Model, Wav2Vec2Processor
+
+        self.torch = torch
+        self.batch, self.max_padded = 16, 16 * SR * 12
+        self.proc = Wav2Vec2Processor.from_pretrained(AUDEMO[0], revision=AUDEMO[1])
+        self.backbone = Wav2Vec2Model.from_pretrained(AUDEMO[0], revision=AUDEMO[1]).to(DEVICE).eval().half()
+        assert self.backbone.config.num_hidden_layers == 12, self.backbone.config.num_hidden_layers
+        common = {
+            "license": "cc-by-nc-sa-4.0 (card; research only, non-commercial)",
+            "training_data": "card: fine-tuned from facebook/wav2vec2-large-robust (Libri-Light, CommonVoice, "
+            "Switchboard, Fisher) on MSP-Podcast v1.7 (English); pruned 24 -> 12 layers before fine-tuning",
+            "preprocessing": f"Wav2Vec2Processor normalisation, whole clip (centre {AUD_MAX_SEC} s if longer), "
+            "length-sorted padded batches with attention mask, masked mean pooling, fp16; embeddings L2-normalised",
+            "checkpoint": f"hf:{AUDEMO[0]}@{AUDEMO[1]}",
+        }
+        self.meta = {f"audemo_l{k}": {**common, "pooling": f"mean over time of hidden_states[{k}]"} for k in EMO_LAYERS}
+
+    def _run(self, wavs: list[np.ndarray]) -> dict[str, np.ndarray]:
+        torch = self.torch
+        n = len(wavs)
+        out = {f"audemo_l{k}": np.zeros((n, 1024), np.float32) for k in EMO_LAYERS}
+        clips = [self.proc(centre_crop(w, AUD_MAX_SEC * SR), sampling_rate=SR)["input_values"][0].astype(np.float32)
+                 for w in wavs]
+        for idx in sorted_batches([len(c) for c in clips], self.batch, self.max_padded):
+            L = max(len(clips[i]) for i in idx)
+            x = np.zeros((len(idx), L), np.float32)
+            mask = np.zeros((len(idx), L), np.int64)
+            for k, i in enumerate(idx):
+                x[k, : len(clips[i])] = clips[i]
+                mask[k, : len(clips[i])] = 1
+            lens = torch.tensor([len(clips[i]) for i in idx], device=DEVICE)
+            with torch.no_grad():
+                xt, mt = torch.from_numpy(x).to(DEVICE).half(), torch.from_numpy(mask).to(DEVICE)
+                hs = self.backbone(xt, attention_mask=mt, output_hidden_states=True).hidden_states
+                flen = self.backbone._get_feat_extract_output_lengths(lens)
+                for k in EMO_LAYERS:
+                    h = hs[k]
+                    m = (torch.arange(h.shape[1], device=DEVICE)[None, :] < flen[:, None]).to(h.dtype)[..., None]
+                    out[f"audemo_l{k}"][idx] = ((h.float() * m).sum(1) / m.sum(1).float()).cpu().numpy()
+        return {k: l2n(v) for k, v in out.items()}
+
+    def __call__(self, items: list[dict]) -> dict[str, np.ndarray]:
+        return TIMER("audeering_emotion", self._run, [np.asarray(it["wav"], np.float32) for it in items])

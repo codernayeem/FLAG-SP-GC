@@ -1,0 +1,5 @@
+2026-11-11 (USER "Clear cache, cleanup, commit"): deleted two voice bank caches built for tailor_v12 steps 3/4
+(rebuilt automatically from tailor_data/features if a run needs them again):
+tailor_v1/cache/voice__wespeaker_r293+ecapa_sb+wespeaker_r34+aud24_l12+vb2_samr100ft+audemo_l6.npy (~4 GB, emo6)
+tailor_v1/cache/voice__wespeaker_r293+ecapa_sb+wespeaker_r34+aud24_l12+vb2_samr100ft+aud24_l6+aud24_l18.npy (~5 GB, al618)
+Kept: all run dirs (models) in tailor_v7/runs, the audemo_l6/l12 features in tailor_data/features (pass vgen7).

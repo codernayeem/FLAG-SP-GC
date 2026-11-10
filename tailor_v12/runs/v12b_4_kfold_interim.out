@@ -1,0 +1,36 @@
+candidates with all folds: ['p032', 'nor34']
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.836
+aud: map 7.12 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.65 x, r(identity means) 0.704
+dev (new estimator, not CodaBench): {'p032': 15.983, 'nor34': 16.118}
+{'cand': 'p032', 'fold': 0, 'flag_heard/no_gender': 11.374407582957307, 'flag_heard/gender': 18.00947867300109, 'flag_mean': np.float64(14.691943127979199), 'cv_overall': 15.158471563958233}
+{'cand': 'nor34', 'fold': 0, 'flag_heard/no_gender': 10.900473933649309, 'flag_heard/gender': 17.772511848329277, 'flag_mean': np.float64(14.336492890989293), 'cv_overall': 14.943246445499106}
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.68 + 0.90 x, r(identity means) 0.836
+aud: map 7.06 + 0.74 x, r(identity means) 0.701
+aud24: map 9.61 + 0.65 x, r(identity means) 0.706
+{'cand': 'p032', 'fold': 1, 'flag_heard/no_gender': 17.11366538954088, 'flag_heard/gender': 29.88505747126678, 'flag_mean': np.float64(23.49936143040383), 'cv_overall': 19.787180715206816}
+{'cand': 'nor34', 'fold': 1, 'flag_heard/no_gender': 17.113665389523476, 'flag_heard/gender': 29.118773946360736, 'flag_mean': np.float64(23.116219667942104), 'cv_overall': 19.583109833965445}
+mivolo: map -0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.72 + 0.90 x, r(identity means) 0.837
+aud: map 7.12 + 0.73 x, r(identity means) 0.701
+aud24: map 9.63 + 0.65 x, r(identity means) 0.705
+{'cand': 'p032', 'fold': 2, 'flag_heard/no_gender': 17.20297029702971, 'flag_heard/gender': 24.752475247524103, 'flag_mean': np.float64(20.977722772276906), 'cv_overall': 18.326361386138476}
+{'cand': 'nor34', 'fold': 2, 'flag_heard/no_gender': 17.202970297029946, 'flag_heard/gender': 24.5049504950517, 'flag_mean': np.float64(20.853960396040822), 'cv_overall': 18.264480197978216}
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.71 + 0.90 x, r(identity means) 0.836
+aud: map 7.09 + 0.74 x, r(identity means) 0.700
+aud24: map 9.64 + 0.64 x, r(identity means) 0.705
+{'cand': 'p032', 'fold': 3, 'flag_heard/no_gender': 11.734693877568183, 'flag_heard/gender': 19.897959183669723, 'flag_mean': np.float64(15.816326530618953), 'cv_overall': 16.195663265309488}
+{'cand': 'nor34', 'fold': 3, 'flag_heard/no_gender': 11.607142857198438, 'flag_heard/gender': 20.02551020412311, 'flag_mean': np.float64(15.816326530660774), 'cv_overall': 16.22066326533151}
+mivolo: map 0.00 + 1.00 x, r(identity means) 1.000
+insight: map 2.67 + 0.90 x, r(identity means) 0.837
+aud: map 7.06 + 0.74 x, r(identity means) 0.701
+aud24: map 9.59 + 0.65 x, r(identity means) 0.706
+{'cand': 'p032', 'fold': 4, 'flag_heard/no_gender': 16.54320987667046, 'flag_heard/gender': 26.666666666666668, 'flag_mean': np.float64(21.604938271668566), 'cv_overall': 18.514969135855967}
+{'cand': 'nor34', 'fold': 4, 'flag_heard/no_gender': 16.790123456759805, 'flag_heard/gender': 26.543209876534284, 'flag_mean': np.float64(21.666666666647046), 'cv_overall': 18.358333333323518}
+ cand     K5  d_vs_p032    se  folds_worse  pooled  cv_overall_fold0  dev_full_s012  dev_d_vs_p032  fold0  fold1  fold2  fold3  fold4
+ p032 19.318       0.00   NaN          NaN  19.111            15.158         15.983          0.000 14.692 23.499 20.978 15.816 21.605
+nor34 19.158      -0.16 0.091          2.0  18.963            14.943         16.118          0.135 14.336 23.116 20.854 15.816 21.667
+K5 agrees with dev (sign, gap > se) on []; fold-0 CV disagrees with dev on ['nor34']; K5 right where CV was wrong: []

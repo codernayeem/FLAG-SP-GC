@@ -69,7 +69,7 @@ def _run(cfg: dict, log=print, estimate: bool = True) -> dict:
     (out / "config.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
     fe, ve = tuple(cfg["face"]), tuple(cfg["voice"])
     fbank, vbank = D.bank("face", fe), D.bank("voice", ve)
-    held = SP.holdout_ids(cfg.get("split_seed", 0))
+    held = SP.holdout_ids(cfg.get("split_seed", 0), cfg.get("split_fold"))  # split_fold: tailor_v12 step 4
     trials = SP.build_trials(held, cfg.get("split_seed", 0))
     # holdout: false trains on every identity (for final systems): CV is then contaminated and flagged in results
     train_held = held if cfg.get("holdout", True) else set()
