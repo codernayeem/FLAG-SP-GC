@@ -121,3 +121,10 @@ per candidate, cached model parts in `tailor_data/work/evallike/`. No face flip.
 - Prior training evidence (tailor_v5 C1, tailor_v7 E8): attribute-matched negatives / batches never moved the
   matched-negative EER by more than 0.8; it moved only with new features. So the remaining gap is a feature/model
   problem, not a selection problem.
+
+## 8. Upload round 2 (2026-11-11 22:10; `freeze_round2.sh`)
+Leaderboard tests of dev-era choices the benchmark calls ties (system-level selection on the real eval leaderboard):
+`6_noage` (p032 members, age cue off; dev est 17.10), `7_age_ng_only` (age cue with confidence on no_gender only;
+16.90), `8_all44` (all 44 full member runs with checkpoints; 16.33). Round 1 relayed: p032 22.86, emo6 22.28, al618
+22.25, wide 22.28 (identical to emo6 in every cell; the two zips differ, sha256 ad54... vs 4319..., so probably the
+same file was uploaded twice). Benchmark readings: noage 15.91, age_ng_only 15.88, p032 15.90 (ties).

@@ -1,0 +1,16 @@
+2026-11-11 21:32:58 freeze cand_v13_noage
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_v13_noage
+2026-11-11 21:37:41 freeze cand_v13_agengonly
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_v13_agengonly
+2026-11-11 21:43:52 freeze cand_v13_all
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_v13_all
+cand_v13_noage zips written
+cand_v13_agengonly zips written
+cand_v13_all zips written
+== cand_v13_noage dev estimator
+OVERALL: mean EER over 4 cells = 0.1710 (17.10%)   [estimator, not CodaBench]
+== cand_v13_agengonly dev estimator
+OVERALL: mean EER over 4 cells = 0.1690 (16.90%)   [estimator, not CodaBench]
+== cand_v13_all dev estimator
+OVERALL: mean EER over 4 cells = 0.1633 (16.33%)   [estimator, not CodaBench]
+DONE
