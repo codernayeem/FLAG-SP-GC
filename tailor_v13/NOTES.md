@@ -128,3 +128,23 @@ Leaderboard tests of dev-era choices the benchmark calls ties (system-level sele
 16.90), `8_all44` (all 44 full member runs with checkpoints; 16.33). Round 1 relayed: p032 22.86, emo6 22.28, al618
 22.25, wide 22.28 (identical to emo6 in every cell; the two zips differ, sha256 ad54... vs 4319..., so probably the
 same file was uploaded twice). Benchmark readings: noage 15.91, age_ng_only 15.88, p032 15.90 (ties).
+
+## 9. Which dev-era decisions transfer to eval-shaped data (2026-11-11 22:28 - 2026-11-12 04:30)
+`sweeps/v13_families.sh` (52 fold runs), `families_eval.py`, `runs/families.csv`. One controlled variant per family of
+p032's best member kind (fn_r100_clip_l12, face sets g_peg_g09 + g_pemg; nope: g_peg only), folds 1-4, vs the same
+members' existing fold runs. d = variant (decision reversed) - baseline; positive = the dev-era decision helps.
+Dev = dev estimator on the same fold runs' dev predictions; bench = eval-like benchmark (paired over 32 list sets).
+| family (decision reversed) | dev est d | bench d +- se |
+|---|---:|---:|
+| noregion (SA id groups + late phase off) | +0.51 | **+0.89 +- 0.14** |
+| nope (PE-Core / MetaCLIP2 faces off) | +0.55 | **+0.59 +- 0.13** |
+| novb2 (VoxBlink2 WeSpeaker voice off) | +0.26 | **+0.58 +- 0.10** |
+| nolate (late region-heavy phase off) | +0.04 | **+0.35 +- 0.09** |
+| steps2k (2000 instead of 4000 steps) | +0.04 | **+0.27 +- 0.08** |
+| noaud24 (aud24_l12 voice block off) | **+1.34** | +0.14 +- 0.13 |
+| nce (InfoNCE instead of SigLIP) | +0.03 | +0.10 +- 0.08 |
+| nor34 / emo6 / al618 (existing fold runs) | +0.14 / -0.15 / +0.16 | +0.03 / -0.03 / -0.02 |
+Reading: aud24_l12 is the clearest dev-specific gain (dev's largest single input, a tie on eval-shaped lists). The
+region emphasis, the late phase and training length help MORE on eval-shaped data than dev showed (dev saw +0.04 for
+late phase and steps), so dev-based selection never pushed them. Round 2 (started 04:14): steps6k, late60, sa2x,
+lateheavy, steps8k.
