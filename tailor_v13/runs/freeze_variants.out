@@ -1,0 +1,28 @@
+2026-11-11 18:33:34 freeze cand_v13_p032half: p2r1_fn_r100_clip_l12_g_peg_full,p2r1_fn_r100_fc7_clip_l12_g_peg_full,p2r1_mlp_l12_g_peg_full,p2r1_fn_farl_cliph_l12_g_peg_full,p2r1_fn_r100_clip_l12_g_pemg_full,p2r1_fn_r100_fc7_clip_l12_g_pemg_full,p2r1_mlp_l12_g_pemg_full,p2r1_fn_farl_cliph_l12_g_pemg_full
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_v13_p032half
+2026-11-11 18:37:22 freeze cand_v13_nor34: p2r1_fn_r100_clip_l12_g_peg_s0_nor34_full,p2r1_fn_r100_fc7_clip_l12_g_peg_s0_nor34_full,p2r1_mlp_l12_g_peg_s0_nor34_full,p2r1_fn_farl_cliph_l12_g_peg_s0_nor34_full,p2r1_fn_r100_clip_l12_g_pemg_nor34_full,p2r1_fn_r100_fc7_clip_l12_g_pemg_nor34_full,p2r1_mlp_l12_g_pemg_nor34_full,p2r1_fn_farl_cliph_l12_g_pemg_nor34_full,p2r1_fn_r100_clip_l12_g_peg_s345_nor34_full,p2r1_fn_r100_fc7_clip_l12_g_peg_s345_nor34_full,p2r1_mlp_l12_g_peg_s345_nor34_full,p2r1_fn_farl_cliph_l12_g_peg_s345_nor34_full,p2r1_fn_r100_clip_l12_g_pemg_s345_nor34_full,p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_nor34_full,p2r1_mlp_l12_g_pemg_s345_nor34_full,p2r1_fn_farl_cliph_l12_g_pemg_s345_nor34_full
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/vscode/FLAG-SP-GC/tailor_v2/tv2/system.py", line 311, in <module>
+    main()
+  File "/home/vscode/FLAG-SP-GC/tailor_v2/tv2/system.py", line 301, in main
+    print(freeze(a.name, a.ng.split(","), a.g.split(","), limits, a.note,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/FLAG-SP-GC/tailor_v2/tv2/system.py", line 154, in freeze
+    raise FileNotFoundError(f"{run}: no checkpoints in {rd / 'models'}")
+FileNotFoundError: p2r1_fn_r100_clip_l12_g_peg_s0_nor34_full: no checkpoints in /home/vscode/FLAG-SP-GC/tailor_v7/x8/runs/20261104T205618Z_p2r1_fn_r100_clip_l12_g_peg_s0_nor34_full/models
+FREEZE FAILED cand_v13_nor34
+skip cand_v13_p032half
+2026-11-11 18:38:45 freeze cand_v13_mlpk: p2r1_fn_r100_clip_l12_g_peg_full,p2r1_fn_r100_fc7_clip_l12_g_peg_full,p2r1_mlp_l12_g_peg_full,p2r1_fn_farl_cliph_l12_g_peg_full,p2r1_fn_r100_clip_l12_g_pemg_full,p2r1_fn_r100_fc7_clip_l12_g_pemg_full,p2r1_mlp_l12_g_pemg_full,p2r1_fn_farl_cliph_l12_g_pemg_full,p2r1_fn_r100_clip_l12_g_peg_s345_full,p2r1_fn_r100_fc7_clip_l12_g_peg_s345_full,p2r1_mlp_l12_g_peg_s345_full,p2r1_fn_farl_cliph_l12_g_peg_s345_full,p2r1_fn_r100_clip_l12_g_pemg_s345_full,p2r1_fn_r100_fc7_clip_l12_g_pemg_s345_full,p2r1_mlp_l12_g_pemg_s345_full,p2r1_fn_farl_cliph_l12_g_pemg_s345_full,p2r1_mlpr100_l12_g_peg_s0_full,p2r1_mlpfc7r_l12_g_peg_s0_full,p2r1_mlpfarl_l12_g_peg_s0_full,p2r1_mlpr100_l12_g_pemg_full,p2r1_mlpfc7r_l12_g_pemg_full,p2r1_mlpfarl_l12_g_pemg_full,p2r1_mlpr100_l12_g_peg_s345_full,p2r1_mlpfc7r_l12_g_peg_s345_full,p2r1_mlpfarl_l12_g_peg_s345_full,p2r1_mlpr100_l12_g_pemg_s345_full,p2r1_mlpfc7r_l12_g_pemg_s345_full,p2r1_mlpfarl_l12_g_pemg_s345_full
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_v13_mlpk
+2026-11-11 18:52:01 freeze cand_v13_emo6: p2r1_fn_r100_clip_l12_g_peg_s0_emo6_full,p2r1_fn_r100_fc7_clip_l12_g_peg_s0_emo6_full,p2r1_mlp_l12_g_peg_s0_emo6_full,p2r1_fn_farl_cliph_l12_g_peg_s0_emo6_full,p2r1_fn_r100_clip_l12_g_pemg_emo6_full,p2r1_fn_r100_fc7_clip_l12_g_pemg_emo6_full,p2r1_mlp_l12_g_pemg_emo6_full,p2r1_fn_farl_cliph_l12_g_pemg_emo6_full
+WARNING voxblink2/vb2_samr100ft: 1 of 32326 sha1 missing, zero block
+WARNING voxblink2/audemo_l6: 1 of 32326 sha1 missing, zero block
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_v13_emo6
+2026-11-11 18:56:41 freeze cand_v13_al618: p2r1_fn_r100_clip_l12_g_peg_s0_al618_full,p2r1_fn_r100_fc7_clip_l12_g_peg_s0_al618_full,p2r1_mlp_l12_g_peg_s0_al618_full,p2r1_fn_farl_cliph_l12_g_peg_s0_al618_full,p2r1_fn_r100_clip_l12_g_pemg_al618_full,p2r1_fn_r100_fc7_clip_l12_g_pemg_al618_full,p2r1_mlp_l12_g_pemg_al618_full,p2r1_fn_farl_cliph_l12_g_pemg_al618_full
+WARNING voxblink2/vb2_samr100ft: 1 of 32326 sha1 missing, zero block
+WARNING voxblink2/aud24_l6: 1 of 32326 sha1 missing, zero block
+WARNING voxblink2/aud24_l18: 1 of 32326 sha1 missing, zero block
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_v13_al618
+2026-11-11 19:02:37 ALLDONE

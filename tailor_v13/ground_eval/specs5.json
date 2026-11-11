@@ -1,0 +1,6 @@
+[["t65_70_a3", ["thr", 0.65], ["thr", 0.70], {"absorb_f": 3, "absorb_v": 3}],
+ ["t65_70_a5", ["thr", 0.65], ["thr", 0.70], {"absorb_f": 5, "absorb_v": 5}],
+ ["t65_70_a10", ["thr", 0.65], ["thr", 0.70], {"absorb_f": 10, "absorb_v": 10}],
+ ["t60_65_a5", ["thr", 0.60], ["thr", 0.65], {"absorb_f": 5, "absorb_v": 5}],
+ ["t55_65_a5", ["thr", 0.55], ["thr", 0.65], {"absorb_f": 5, "absorb_v": 5}],
+ ["t60_65_a10", ["thr", 0.60], ["thr", 0.65], {"absorb_f": 10, "absorb_v": 10}]]

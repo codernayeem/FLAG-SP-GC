@@ -1,0 +1,221 @@
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass voice --workers 6
+2026-11-11 17:02:40 [lists_eval] [voice] 1588 items, 0 done or dropped, 1588 to do
+Could not parse CUDA device string 'cuda': not enough values to unpack (expected 2, got 1). Falling back to device 0.
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files: 100%|██████████| 6/6 [00:00<00:00, 1683.78it/s]
+Could not parse CUDA device string 'cuda': not enough values to unpack (expected 2, got 1). Falling back to device 0.
+2026-11-11 17:03:31 [lists_eval] [voice] 512/1588, 13.8/s, eta 0.02 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'r293': 17, 'wavlm': 6, 'ecapa_sb': 4, 'r34': 2, 'ecapa_org': 2}
+2026-11-11 17:03:57 [lists_eval] [voice] 1024/1588, 16.2/s, eta 0.01 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'r293': 31, 'wavlm': 10, 'ecapa_sb': 8, 'r34': 5, 'ecapa_org': 3}
+2026-11-11 17:04:21 [lists_eval] [voice] 1536/1588, 17.6/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'r293': 44, 'wavlm': 15, 'ecapa_sb': 12, 'r34': 6, 'ecapa_org': 5}
+2026-11-11 17:04:25 [lists_eval] [voice] 1588/1588, 17.3/s, eta 0.00 h, {'items': 1588, 'dropped': 0, 'errors': 0}, gpu_s={'r293': 46, 'wavlm': 16, 'ecapa_sb': 12, 'r34': 7, 'ecapa_org': 5}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass vattr --workers 6
+2026-11-11 17:04:31 [lists_eval] [vattr] 1588 items, 0 done or dropped, 1588 to do
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.9.0 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/sklearn/base.py:525: InconsistentVersionWarning: Trying to unpickle estimator LogisticRegression from version 1.9.0 when using version 1.9.1. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 1957.49it/s]
+Could not parse CUDA device string 'cuda': not enough values to unpack (expected 2, got 1). Falling back to device 0.
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 1997.29it/s]
+Could not parse CUDA device string 'cuda': not enough values to unpack (expected 2, got 1). Falling back to device 0.
+2026-11-11 17:04:59 [lists_eval] [vattr] 512/1588, 32.7/s, eta 0.01 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'audeering': 8, 'moorlee': 3, 'commonlang': 2}
+2026-11-11 17:05:09 [lists_eval] [vattr] 1024/1588, 40.2/s, eta 0.00 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'audeering': 14, 'moorlee': 5, 'commonlang': 4}
+2026-11-11 17:05:17 [lists_eval] [vattr] 1536/1588, 45.1/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'audeering': 18, 'moorlee': 7, 'commonlang': 6}
+2026-11-11 17:05:18 [lists_eval] [vattr] 1588/1588, 45.5/s, eta 0.00 h, {'items': 1588, 'dropped': 0, 'errors': 0}, gpu_s={'audeering': 19, 'moorlee': 8, 'commonlang': 6}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass face --workers 6
+2026-11-11 17:05:20 [lists_eval] [face] 2098 items, 0 done or dropped, 2098 to do
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/1k3d68.onnx landmark_3d_68
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/2d106det.onnx landmark_2d_106
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+find model: /home/vscode/.insightface/models/buffalo_l/det_10g.onnx detection [1, 3, '?', '?'] 127.5 128.0
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/genderage.onnx genderage
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/w600k_r50.onnx recognition
+set det-size: (640, 640)
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+Fetching 18 files:   0%|          | 0/18 [00:00<?, ?it/s]Fetching 18 files: 100%|██████████| 18/18 [00:00<00:00, 2503.90it/s]
+Loaded iResNet model
+compatible keys in state_dict 917 / 917
+Check
+
+
+<All keys matched successfully>
+Loaded pretrained model from pretrained_model/model.pt
+Fetching 18 files:   0%|          | 0/18 [00:00<?, ?it/s]Fetching 18 files: 100%|██████████| 18/18 [00:00<00:00, 2252.04it/s]
+Loaded iResNet model
+compatible keys in state_dict 467 / 467
+Check
+
+
+<All keys matched successfully>
+Loaded pretrained model from pretrained_model/model.pt
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:05:46 [lists_eval] [face] 512/2098, 36.5/s, eta 0.01 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'detect': 4, 'adaface_ir101': 2, 'arcface_r100': 2, 'senet50': 1, 'arcface_r50': 1, 'adaface_ir50': 1, 'facenet': 0}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:05:56 [lists_eval] [face] 1024/2098, 41.6/s, eta 0.01 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'detect': 8, 'adaface_ir101': 4, 'arcface_r100': 3, 'senet50': 2, 'adaface_ir50': 2, 'arcface_r50': 2, 'facenet': 1}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:06:07 [lists_eval] [face] 1536/2098, 43.7/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'detect': 11, 'adaface_ir101': 5, 'arcface_r100': 5, 'adaface_ir50': 3, 'senet50': 3, 'arcface_r50': 3, 'facenet': 1}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:06:17 [lists_eval] [face] 2048/2098, 45.6/s, eta 0.00 h, {'items': 2048, 'dropped': 0, 'errors': 0}, gpu_s={'detect': 14, 'adaface_ir101': 7, 'arcface_r100': 6, 'adaface_ir50': 4, 'senet50': 4, 'arcface_r50': 4, 'facenet': 1}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:06:18 [lists_eval] [face] 2098/2098, 45.6/s, eta 0.00 h, {'items': 2098, 'dropped': 0, 'errors': 0}, gpu_s={'detect': 14, 'adaface_ir101': 7, 'arcface_r100': 7, 'adaface_ir50': 4, 'senet50': 4, 'arcface_r50': 4, 'facenet': 1}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass fattr --workers 6
+2026-11-11 17:06:20 [lists_eval] [fattr] 2098 items, 0 done or dropped, 2098 to do
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/1k3d68.onnx landmark_3d_68
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/2d106det.onnx landmark_2d_106
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+find model: /home/vscode/.insightface/models/buffalo_l/det_10g.onnx detection [1, 3, '?', '?'] 127.5 128.0
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/genderage.onnx genderage
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+model ignore: /home/vscode/.insightface/models/buffalo_l/w600k_r50.onnx recognition
+set det-size: (640, 640)
+Applied providers: ['CUDAExecutionProvider', 'CPUExecutionProvider'], with options: {'CPUExecutionProvider': {}, 'CUDAExecutionProvider': {'sdpa_kernel': '0', 'use_tf32': '1', 'fuse_conv_bias': '0', 'prefer_nhwc': '0', 'tunable_op_max_tuning_duration_ms': '0', 'enable_skip_layer_norm_strict_mode': '0', 'tunable_op_tuning_enable': '0', 'tunable_op_enable': '0', 'use_ep_level_unified_stream': '0', 'device_id': '0', 'has_user_compute_stream': '0', 'gpu_external_empty_cache': '0', 'cudnn_conv_algo_search': 'EXHAUSTIVE', 'cudnn_conv1d_pad_to_nc1d': '0', 'gpu_mem_limit': '18446744073709551615', 'gpu_external_alloc': '0', 'gpu_external_free': '0', 'arena_extend_strategy': 'kNextPowerOfTwo', 'do_copy_in_default_stream': '1', 'enable_cuda_graph': '0', 'user_compute_stream': '0', 'cudnn_conv_use_max_workspace': '1'}}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:06:44 [lists_eval] [fattr] 512/2098, 33.4/s, eta 0.01 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'mivolo_v2': 5, 'attr_detect': 4, 'insightface_genderage': 4}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:06:54 [lists_eval] [fattr] 1024/2098, 41.0/s, eta 0.01 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'mivolo_v2': 10, 'attr_detect': 8, 'insightface_genderage': 5}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:07:03 [lists_eval] [fattr] 1536/2098, 44.4/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'mivolo_v2': 15, 'attr_detect': 11, 'insightface_genderage': 6}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:07:12 [lists_eval] [fattr] 2048/2098, 47.2/s, eta 0.00 h, {'items': 2048, 'dropped': 0, 'errors': 0}, gpu_s={'mivolo_v2': 20, 'attr_detect': 14, 'insightface_genderage': 7}
+/home/vscode/FLAG-SP-GC/.venv/lib/python3.12/site-packages/insightface/utils/face_align.py:23: FutureWarning: `estimate` is deprecated since version 0.26 and will be removed in version 2.2. Please use `SimilarityTransform.from_estimate` class constructor instead.
+  tform.estimate(lmk, dst)
+2026-11-11 17:07:13 [lists_eval] [fattr] 2098/2098, 47.4/s, eta 0.00 h, {'items': 2098, 'dropped': 0, 'errors': 0}, gpu_s={'mivolo_v2': 20, 'attr_detect': 14, 'insightface_genderage': 7}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass fgen --workers 6
+2026-11-11 17:07:16 [lists_eval] [fgen] 2098 items, 0 done or dropped, 2098 to do
+2026-11-11 17:07:36 [lists_eval] [fgen] 512/2098, 57.6/s, eta 0.01 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vitl14': 3, 'dinov2_vitl14': 2, 'vggface_fc7': 1}
+2026-11-11 17:07:41 [lists_eval] [fgen] 1024/2098, 70.8/s, eta 0.00 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vitl14': 5, 'dinov2_vitl14': 4, 'vggface_fc7': 2}
+2026-11-11 17:07:47 [lists_eval] [fgen] 1536/2098, 76.6/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vitl14': 7, 'dinov2_vitl14': 6, 'vggface_fc7': 3}
+2026-11-11 17:07:52 [lists_eval] [fgen] 2048/2098, 80.0/s, eta 0.00 h, {'items': 2048, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vitl14': 9, 'dinov2_vitl14': 7, 'vggface_fc7': 4}
+2026-11-11 17:07:53 [lists_eval] [fgen] 2098/2098, 80.2/s, eta 0.00 h, {'items': 2098, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vitl14': 9, 'dinov2_vitl14': 8, 'vggface_fc7': 4}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass fgen2 --workers 6
+2026-11-11 17:07:55 [lists_eval] [fgen2] 2098 items, 0 done or dropped, 2098 to do
+2026-11-11 17:08:17 [lists_eval] [fgen2] 512/2098, 52.6/s, eta 0.01 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vith14': 4, 'siglip2_so400m': 3, 'farl_b16': 0}
+2026-11-11 17:08:24 [lists_eval] [fgen2] 1024/2098, 62.8/s, eta 0.00 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vith14': 7, 'siglip2_so400m': 5, 'farl_b16': 1}
+2026-11-11 17:08:31 [lists_eval] [fgen2] 1536/2098, 67.0/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vith14': 11, 'siglip2_so400m': 8, 'farl_b16': 1}
+2026-11-11 17:08:37 [lists_eval] [fgen2] 2048/2098, 69.6/s, eta 0.00 h, {'items': 2048, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vith14': 14, 'siglip2_so400m': 10, 'farl_b16': 2}
+2026-11-11 17:08:38 [lists_eval] [fgen2] 2098/2098, 69.7/s, eta 0.00 h, {'items': 2098, 'dropped': 0, 'errors': 0}, gpu_s={'clip_vith14': 15, 'siglip2_so400m': 10, 'farl_b16': 2}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass vgen --workers 6
+2026-11-11 17:08:40 [lists_eval] [vgen] 1588 items, 0 done or dropped, 1588 to do
+2026-11-11 17:09:02 [lists_eval] [vgen] 512/1588, 42.2/s, eta 0.01 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_gen': 10}
+2026-11-11 17:09:10 [lists_eval] [vgen] 1024/1588, 53.1/s, eta 0.00 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_gen': 17}
+2026-11-11 17:09:16 [lists_eval] [vgen] 1536/1588, 59.7/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_gen': 23}
+2026-11-11 17:09:17 [lists_eval] [vgen] 1588/1588, 60.2/s, eta 0.00 h, {'items': 1588, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_gen': 24}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass vgen3 --workers 6
+2026-11-11 17:09:19 [lists_eval] [vgen3] 1588 items, 0 done or dropped, 1588 to do
+2026-11-11 17:10:13 [lists_eval] [vgen3] 512/1588, 11.0/s, eta 0.03 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'vb2_samr100': 23, 'vb2_samr100ft': 18}
+2026-11-11 17:10:50 [lists_eval] [vgen3] 1024/1588, 12.3/s, eta 0.01 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'vb2_samr100': 43, 'vb2_samr100ft': 34}
+2026-11-11 17:11:23 [lists_eval] [vgen3] 1536/1588, 13.2/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'vb2_samr100': 60, 'vb2_samr100ft': 50}
+2026-11-11 17:11:28 [lists_eval] [vgen3] 1588/1588, 13.0/s, eta 0.00 h, {'items': 1588, 'dropped': 0, 'errors': 0}, gpu_s={'vb2_samr100': 63, 'vb2_samr100ft': 52}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass fgen3 --workers 6
+2026-11-11 17:11:31 [lists_eval] [fgen3] 2098 items, 0 done or dropped, 2098 to do
+2026-11-11 17:12:23 [lists_eval] [fgen3] 512/2098, 29.5/s, eta 0.01 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_l14': 6, 'metaclip2_vith14': 4, 'dfn5b_vith14': 4}
+2026-11-11 17:12:35 [lists_eval] [fgen3] 1024/2098, 34.2/s, eta 0.01 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_l14': 11, 'metaclip2_vith14': 7, 'dfn5b_vith14': 7}
+2026-11-11 17:12:48 [lists_eval] [fgen3] 1536/2098, 36.2/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_l14': 17, 'metaclip2_vith14': 11, 'dfn5b_vith14': 11}
+2026-11-11 17:13:01 [lists_eval] [fgen3] 2048/2098, 37.2/s, eta 0.00 h, {'items': 2048, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_l14': 22, 'metaclip2_vith14': 14, 'dfn5b_vith14': 14}
+2026-11-11 17:13:02 [lists_eval] [fgen3] 2098/2098, 37.3/s, eta 0.00 h, {'items': 2098, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_l14': 22, 'metaclip2_vith14': 15, 'dfn5b_vith14': 14}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass fgen4 --workers 6
+2026-11-11 17:13:04 [lists_eval] [fgen4] 2098 items, 0 done or dropped, 2098 to do
+2026-11-11 17:14:19 [lists_eval] [fgen4] 512/2098, 17.0/s, eta 0.03 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_g14': 27}
+2026-11-11 17:14:47 [lists_eval] [fgen4] 1024/2098, 17.8/s, eta 0.02 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_g14': 55}
+2026-11-11 17:15:14 [lists_eval] [fgen4] 1536/2098, 18.0/s, eta 0.01 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_g14': 82}
+2026-11-11 17:15:42 [lists_eval] [fgen4] 2048/2098, 18.2/s, eta 0.00 h, {'items': 2048, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_g14': 109}
+2026-11-11 17:15:45 [lists_eval] [fgen4] 2098/2098, 18.2/s, eta 0.00 h, {'items': 2098, 'dropped': 0, 'errors': 0}, gpu_s={'pe_core_g14': 112}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass fgen5 --workers 6
+2026-11-11 17:15:47 [lists_eval] [fgen5] 2098 items, 0 done or dropped, 2098 to do
+2026-11-11 17:16:33 [lists_eval] [fgen5] 512/2098, 40.9/s, eta 0.01 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'metaclip2_g14': 10}
+2026-11-11 17:16:43 [lists_eval] [fgen5] 1024/2098, 45.7/s, eta 0.01 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'metaclip2_g14': 20}
+2026-11-11 17:16:53 [lists_eval] [fgen5] 1536/2098, 47.6/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'metaclip2_g14': 29}
+2026-11-11 17:17:03 [lists_eval] [fgen5] 2048/2098, 48.6/s, eta 0.00 h, {'items': 2048, 'dropped': 0, 'errors': 0}, gpu_s={'metaclip2_g14': 39}
+2026-11-11 17:17:04 [lists_eval] [fgen5] 2098/2098, 48.7/s, eta 0.00 h, {'items': 2098, 'dropped': 0, 'errors': 0}, gpu_s={'metaclip2_g14': 40}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass finalize
+2026-11-11 17:17:09 [lists_eval] finalized: {"source": "lists_eval", "voice_items": 1588, "voice_unique_sha1": 1588, "ecapa_org_rows": 1588, "ecapa_sb_rows": 1588, "wavlm_sv_rows": 1588, "wespeaker_r293_rows": 1588, "wespeaker_r34_rows": 1588, "face_items": 2098, "face_unique_sha1": 2098, "adaface_ir101_rows": 2098, "adaface_ir50_rows": 2098, "arcface_r100_rows": 2098, "arcface_r50_rows": 2098, "facenet_rows": 2098, "senet50_vggface2_rows": 2098, "vattr_items": 1588, "vattr_unique_sha1": 1588, "audeering_age_gender_rows": 1588, "commonlanguage_lid_rows": 1588, "commonlanguage_lid_probs_rows": 1588, "moorlee_gender_rows": 1588, "fattr_items": 2098, "fattr_unique_sha1": 2098, "insightface_genderage_rows": 2098, "mivolo_v2_rows": 2098, "fgen_items": 2098, "fgen_unique_sha1": 2098, "clip_vitl14_rows": 2098, "dinov2_vitl14_rows": 2098, "vggface_fc7_rows": 2098, "fgen2_items": 2098, "fgen2_unique_sha1": 2098, "clip_vith14_rows": 2098, "farl_b16_rows": 2098, "siglip2_so400m_rows": 2098, "vgen_items": 1588, "vgen_unique_sha1": 1588, "aud24_age_gender_rows": 1588, "aud24_hidden_rows": 1588, "aud24_l12_rows": 1588, "aud6_hidden_rows": 1588, "vgen3_items": 1588, "vgen3_unique_sha1": 1588, "vb2_samr100_rows": 1588, "vb2_samr100ft_rows": 1588, "fgen3_items": 2098, "fgen3_unique_sha1": 2098, "dfn5b_vith14_rows": 2098, "metaclip2_vith14_rows": 2098, "pe_core_l14_rows": 2098, "fgen4_items": 2098, "fgen4_unique_sha1": 2098, "pe_core_g14_rows": 2098, "fgen5_items": 2098, "fgen5_unique_sha1": 2098, "metaclip2_g14_rows": 2098, "dropped_by_reason": {}, "dropped": 0, "errors": 0, "minutes": 0.1}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass finalize_fgen
+2026-11-11 17:17:11 [lists_eval] finalized: {"source": "lists_eval", "fgen_items": 2098, "fgen_unique_sha1": 2098, "clip_vitl14_rows": 2098, "dinov2_vitl14_rows": 2098, "vggface_fc7_rows": 2098, "minutes": 0.0}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass finalize_fgen2
+2026-11-11 17:17:13 [lists_eval] finalized: {"source": "lists_eval", "fgen2_items": 2098, "fgen2_unique_sha1": 2098, "clip_vith14_rows": 2098, "farl_b16_rows": 2098, "siglip2_so400m_rows": 2098, "minutes": 0.0}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass finalize_vgen
+2026-11-11 17:17:15 [lists_eval] finalized: {"source": "lists_eval", "vgen_items": 1588, "vgen_unique_sha1": 1588, "aud24_age_gender_rows": 1588, "aud24_hidden_rows": 1588, "aud24_l12_rows": 1588, "aud6_hidden_rows": 1588, "minutes": 0.0}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass finalize_vgen3
+2026-11-11 17:17:18 [lists_eval] finalized: {"source": "lists_eval", "vgen3_items": 1588, "vgen3_unique_sha1": 1588, "vb2_samr100_rows": 1588, "vb2_samr100ft_rows": 1588, "minutes": 0.0}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass finalize_fgen3
+2026-11-11 17:17:20 [lists_eval] finalized: {"source": "lists_eval", "fgen3_items": 2098, "fgen3_unique_sha1": 2098, "dfn5b_vith14_rows": 2098, "metaclip2_vith14_rows": 2098, "pe_core_l14_rows": 2098, "minutes": 0.0}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass finalize_fgen4
+2026-11-11 17:17:22 [lists_eval] finalized: {"source": "lists_eval", "fgen4_items": 2098, "fgen4_unique_sha1": 2098, "pe_core_g14_rows": 2098, "minutes": 0.0}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tailor.extract lists_eval --pass finalize_fgen5
+2026-11-11 17:17:24 [lists_eval] finalized: {"source": "lists_eval", "fgen5_items": 2098, "fgen5_unique_sha1": 2098, "metaclip2_g14_rows": 2098, "minutes": 0.0}
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tv2.flip extract lists_eval --system p032_fam8_pg_s6_flip_conf
+[facenet] 2098 faces {'lists_eval': 2098}
+  loaded lists_eval: 2098
+[facenet] parity facenet: min cos 1.0000, mean 1.00000
+[facenet] 512 / 2098
+[facenet] 1024 / 2098
+[facenet] 1536 / 2098
+[facenet] 2048 / 2098
+[facenet] 2098 / 2098
+[fgen] 2098 faces {'lists_eval': 2098}
+  loaded lists_eval: 2098
+[fgen] parity clip_vitl14: min cos 1.0000, mean 1.00000
+[fgen] parity vggface_fc7: min cos 1.0000, mean 1.00000
+[fgen] 512 / 2098
+[fgen] 1024 / 2098
+[fgen] 1536 / 2098
+[fgen] 2048 / 2098
+[fgen] 2098 / 2098
+[fgen2] 2098 faces {'lists_eval': 2098}
+  loaded lists_eval: 2098
+[fgen2] parity clip_vith14: min cos 1.0000, mean 1.00000
+[fgen2] parity farl_b16: min cos 1.0000, mean 1.00000
+[fgen2] 512 / 2098
+[fgen2] 1024 / 2098
+[fgen2] 1536 / 2098
+[fgen2] 2048 / 2098
+[fgen2] 2098 / 2098
+[fgen3] 2098 faces {'lists_eval': 2098}
+  loaded lists_eval: 2098
+[fgen3] parity pe_core_l14: min cos 1.0000, mean 1.00000
+[fgen3] 512 / 2098
+[fgen3] 1024 / 2098
+[fgen3] 1536 / 2098
+[fgen3] 2048 / 2098
+[fgen3] 2098 / 2098
+[fgen4] 2098 faces {'lists_eval': 2098}
+  loaded lists_eval: 2098
+[fgen4] parity pe_core_g14: min cos 1.0000, mean 1.00000
+[fgen4] 512 / 2098
+[fgen4] 1024 / 2098
+[fgen4] 1536 / 2098
+[fgen4] 2048 / 2098
+[fgen4] 2098 / 2098
+[fgen5] 2098 faces {'lists_eval': 2098}
+  loaded lists_eval: 2098
+[fgen5] parity metaclip2_g14: min cos 1.0000, mean 1.00000
+[fgen5] 512 / 2098
+[fgen5] 1024 / 2098
+[fgen5] 1536 / 2098
+[fgen5] 2048 / 2098
+[fgen5] 2098 / 2098
+DONE
+/home/vscode/FLAG-SP-GC/.venv/bin/python -m tv2.flip check lists_eval --system p032_fam8_pg_s6_flip_conf
+{
+ "source": "lists_eval",
+ "faces": 2098,
+ "missing": {}
+}

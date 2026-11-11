@@ -1,0 +1,38 @@
+2026-11-11 17:24:37 [lists_eval] [vgen2] 1588 items, 0 done or dropped, 1588 to do
+2026-11-11 17:24:56 [lists_eval] [vgen2] 512/1588, 55.9/s, eta 0.01 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_layers': 7}
+2026-11-11 17:25:01 [lists_eval] [vgen2] 1024/1588, 71.6/s, eta 0.00 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_layers': 12}
+2026-11-11 17:25:05 [lists_eval] [vgen2] 1536/1588, 82.4/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_layers': 16}
+2026-11-11 17:25:06 [lists_eval] [vgen2] 1588/1588, 83.2/s, eta 0.00 h, {'items': 1588, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_layers': 17}
+2026-11-11 17:25:09 [lists_eval] finalized: {"source": "lists_eval", "vgen2_items": 1588, "vgen2_unique_sha1": 1588, "aud24_l15_rows": 1588, "aud24_l18_rows": 1588, "aud24_l6_rows": 1588, "aud24_l9_rows": 1588, "minutes": 0.0}
+PASS vgen2 DONE
+2026-11-11 17:25:10 [lists_eval] [vgen4] 1588 items, 0 done or dropped, 1588 to do
+Using cache found in /home/vscode/.cache/torch/hub/IDRnD_ReDimNet_ce039a624cb99fe127702ceb94c6080090e5032f
+2026-11-11 17:26:42 [lists_eval] [vgen4] 512/1588, 5.8/s, eta 0.05 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'redimnet_m': 84}
+2026-11-11 17:27:46 [lists_eval] [vgen4] 1024/1588, 6.7/s, eta 0.02 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'redimnet_m': 148}
+2026-11-11 17:28:38 [lists_eval] [vgen4] 1536/1588, 7.5/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'redimnet_m': 200}
+2026-11-11 17:28:47 [lists_eval] [vgen4] 1588/1588, 7.4/s, eta 0.00 h, {'items': 1588, 'dropped': 0, 'errors': 0}, gpu_s={'redimnet_m': 209}
+2026-11-11 17:28:50 [lists_eval] finalized: {"source": "lists_eval", "vgen4_items": 1588, "vgen4_unique_sha1": 1588, "redimnet_m_rows": 1588, "minutes": 0.0}
+PASS vgen4 DONE
+2026-11-11 17:28:52 [lists_eval] [vgen5] 1588 items, 0 done or dropped, 1588 to do
+Using cache found in /home/vscode/.cache/torch/hub/PalabraAI_redimnet2_c5bbe0b76e37df698c403f8844e41304ceab6307
+2026-11-11 17:29:40 [lists_eval] [vgen5] 512/1588, 11.3/s, eta 0.03 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'redimnet2_b6': 40}
+2026-11-11 17:30:08 [lists_eval] [vgen5] 1024/1588, 14.0/s, eta 0.01 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'redimnet2_b6': 68}
+2026-11-11 17:30:29 [lists_eval] [vgen5] 1536/1588, 16.3/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'redimnet2_b6': 89}
+2026-11-11 17:30:31 [lists_eval] [vgen5] 1588/1588, 16.5/s, eta 0.00 h, {'items': 1588, 'dropped': 0, 'errors': 0}, gpu_s={'redimnet2_b6': 91}
+2026-11-11 17:30:34 [lists_eval] finalized: {"source": "lists_eval", "vgen5_items": 1588, "vgen5_unique_sha1": 1588, "redimnet2_b6_rows": 1588, "minutes": 0.0}
+PASS vgen5 DONE
+2026-11-11 17:30:35 [lists_eval] [vgen6] 1588 items, 0 done or dropped, 1588 to do
+2026-11-11 17:31:22 [lists_eval] [vgen6] 512/1588, 11.5/s, eta 0.03 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'ecapa2': 39}
+2026-11-11 17:31:54 [lists_eval] [vgen6] 1024/1588, 13.5/s, eta 0.01 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'ecapa2': 70}
+2026-11-11 17:32:26 [lists_eval] [vgen6] 1536/1588, 14.2/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'ecapa2': 102}
+2026-11-11 17:32:29 [lists_eval] [vgen6] 1588/1588, 14.2/s, eta 0.00 h, {'items': 1588, 'dropped': 0, 'errors': 0}, gpu_s={'ecapa2': 106}
+2026-11-11 17:32:32 [lists_eval] finalized: {"source": "lists_eval", "vgen6_items": 1588, "vgen6_unique_sha1": 1588, "ecapa2_rows": 1588, "minutes": 0.0}
+PASS vgen6 DONE
+2026-11-11 17:32:33 [lists_eval] [vgen7] 1588 items, 0 done or dropped, 1588 to do
+2026-11-11 17:32:51 [lists_eval] [vgen7] 512/1588, 60.9/s, eta 0.00 h, {'items': 512, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_emotion': 6}
+2026-11-11 17:32:55 [lists_eval] [vgen7] 1024/1588, 81.8/s, eta 0.00 h, {'items': 1024, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_emotion': 10}
+2026-11-11 17:32:58 [lists_eval] [vgen7] 1536/1588, 97.5/s, eta 0.00 h, {'items': 1536, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_emotion': 13}
+2026-11-11 17:32:58 [lists_eval] [vgen7] 1588/1588, 98.7/s, eta 0.00 h, {'items': 1588, 'dropped': 0, 'errors': 0}, gpu_s={'audeering_emotion': 13}
+2026-11-11 17:33:02 [lists_eval] finalized: {"source": "lists_eval", "vgen7_items": 1588, "vgen7_unique_sha1": 1588, "audemo_l12_rows": 1588, "audemo_l6_rows": 1588, "minutes": 0.0}
+PASS vgen7 DONE
+ALLDONE

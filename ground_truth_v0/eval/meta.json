@@ -1,0 +1,61 @@
+{
+ "rules": {
+  "t60_65": [
+   "('thr', 0.6)",
+   "('thr', 0.65)",
+   {}
+  ],
+  "t65_70": [
+   "('thr', 0.65)",
+   "('thr', 0.7)",
+   {}
+  ],
+  "t60_65_a5": [
+   "('thr', 0.6)",
+   "('thr', 0.65)",
+   {
+    "absorb_f": 5,
+    "absorb_v": 5
+   }
+  ]
+ },
+ "t60_65": {
+  "file": "labels.csv",
+  "k_face": 11,
+  "k_voice_en": 17,
+  "k_voice_bn": 22,
+  "sha256": "912d666cab74afecada456db7cddb5ff1de40c6a62cbcdc4452b1a6d3ddca966",
+  "positives": {
+   "gender/Bangla": 0.496,
+   "gender/English": 0.498,
+   "no_gender/Bangla": 0.496,
+   "no_gender/English": 0.505
+  }
+ },
+ "t65_70": {
+  "file": "labels_t65_70.csv",
+  "k_face": 11,
+  "k_voice_en": 15,
+  "k_voice_bn": 19,
+  "sha256": "27889f8ac616f93e018ccc54d47004c8618f394e32d041e497ab902416c57853",
+  "positives": {
+   "gender/Bangla": 0.494,
+   "gender/English": 0.5,
+   "no_gender/Bangla": 0.496,
+   "no_gender/English": 0.5
+  }
+ },
+ "t60_65_a5": {
+  "file": "labels_t60_65_a5.csv",
+  "k_face": 10,
+  "k_voice_en": 7,
+  "k_voice_bn": 11,
+  "sha256": "cb452f515c3664f8ed50f08221b817da1277d416eb0e2801d4582ab4d8750365",
+  "positives": {
+   "gender/Bangla": 0.494,
+   "gender/English": 0.548,
+   "no_gender/Bangla": 0.498,
+   "no_gender/English": 0.531
+  }
+ }
+}
