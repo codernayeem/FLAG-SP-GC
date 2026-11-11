@@ -1,0 +1,15 @@
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_v13_wide
+zips written
+==========================================================================
+Submission: cand_v13_wide.zip   polarity: distance   labels: ground-v0 m3_k50
+==========================================================================
+track       test      cond        pairs    pos        EER
+--------------------------------------------------------------------------
+no_gender   English   heard        1008    510     13.14%
+no_gender   Bangla    unheard      1406    710     13.22%
+gender      English   heard         982    494     18.42%
+gender      Bangla    unheard      1468    738     20.96%
+--------------------------------------------------------------------------
+OVERALL: mean EER over 4 cells = 0.1643 (16.43%)   [estimator, not CodaBench]
+==========================================================================
+DONE

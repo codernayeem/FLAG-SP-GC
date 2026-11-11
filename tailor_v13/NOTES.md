@@ -89,3 +89,11 @@ Reading:
 - Upload: zip A `subs/eval/p032_fam8_pg_s6_flip_conf.zip`, zip B `subs/eval/p031_fam8_pg_s6_flip.zip` (pre-registered;
   both checked: every pair once, raw list order, finite, lower = same). File names are the dev ones
   (`sub_score_v4_<Lang>_<heard|unheard>.txt`); check the eval phase's expected names before uploading.
+
+## 6. Upload slate (2026-11-11; USER "go")
+Selection goes through the eval-phase CodaBench leaderboard (allowed: system-level selection among our own finished
+candidates), not through the eval estimator (pseudo-labels from eval data: forbidden by the FAQ). Slate chosen on
+dev / overfitting reasoning: `subs/eval/upload/` 1_p032, 2_emo6, 3_al618, 4_wide (`cand_v13_wide` = p032 + emo6 +
+al618 members, 32 runs equal mean, `freeze_wide.sh`, dev est 16.43; not read on the eval estimator), 5_p031.
+README.txt there has the order. Final = best real CodaBench eval score. Eval estimator plumbing check: its own labels
+as a submission give 0.00%, inverted 100.00% (zip writer, order, polarity all correct).
