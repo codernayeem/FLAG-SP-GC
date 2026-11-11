@@ -97,3 +97,27 @@ dev / overfitting reasoning: `subs/eval/upload/` 1_p032, 2_emo6, 3_al618, 4_wide
 al618 members, 32 runs equal mean, `freeze_wide.sh`, dev est 16.43; not read on the eval estimator), 5_p031.
 README.txt there has the order. Final = best real CodaBench eval score. Eval estimator plumbing check: its own labels
 as a submission give 0.00%, inverted 100.00% (zip writer, order, polarity all correct).
+
+## 7. Eval-like labelled benchmark (2026-11-11 20:00-21:10; `evallike.py`, `evallike_cues.py`, `runs/evallike*.csv`)
+USER: dev overfits, choose for eval. Built WITHOUT eval data: per FLAG fold 1-4 (fold runs of tailor_v12 step 4,
+identities unseen by those models), 8 draws x 10 ids (6 m / 4 f), 450 pairs per list, same-gender negatives on
+gender lists; heard = the fold's 14 FLAG ids, unheard = MAV-Celeb held ids with non-English speech. 57,600 trials
+per candidate, cached model parts in `tailor_data/work/evallike/`. No face flip.
+| cand | FLAG ng | MAV-unheard ng | FLAG gender | MAV-unheard gender | overall | vs p032 |
+|---|---:|---:|---:|---:|---:|---:|
+| p032 | 15.06 | 9.60 | 23.56 | 15.40 | 15.90 | |
+| al618 | 14.71 | 9.64 | 23.51 | 15.57 | 15.86 | -0.05 +- 0.06 |
+| emo6 | 14.92 | 9.75 | 23.38 | 15.64 | 15.92 | +0.02 +- 0.07 |
+| nor34 | 15.22 | 9.61 | 23.56 | 15.49 | 15.97 | +0.07 +- 0.07 |
+| mlpk | 15.57 | 9.21 | 24.18 | 15.39 | 16.09 | +0.18 +- 0.13 |
+- Composition, cues and degender are all ties: age weight on gender lists best at 0 (19.43 vs 19.48 at 0.06; larger
+  hurts), no_gender best at p032's setting (12.33); degender off 15.898 vs 15.905. All 38 member runs equal mean 15.83.
+- Member kind matters more than any add-on: fn_r100_clip members 16.0-16.1 alone, fc7 16.1-16.3, mlpfc7r/mlpr100
+  16.5-17.1, farl_cliph 17.0-17.2, mlp 17.2-17.9, mlpfarl 18.0-18.1. Greedy member selection on folds 1-2 tested on
+  3-4: 15.22 vs p032 15.26; on 3-4 tested on 1-2: 16.15 vs 16.54 (noisy, ~0.2 on average).
+- The relayed eval uploads (p032 22.86, emo6 22.28, al618 22.25) differ by < 0.6, which the benchmark calls ties; an
+  eval list of 392-802 pairs over ~10 ids moves ~0.5 per 2-3 pairs. The benchmark reproduces eval's pattern
+  (gender lists far harder) but not its level (FLAG gender 23.6 vs eval 28-29).
+- Prior training evidence (tailor_v5 C1, tailor_v7 E8): attribute-matched negatives / batches never moved the
+  matched-negative EER by more than 0.8; it moved only with new features. So the remaining gap is a feature/model
+  problem, not a selection problem.

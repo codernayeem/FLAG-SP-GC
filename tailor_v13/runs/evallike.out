@@ -1,0 +1,33 @@
+fold 1: 14400 trials, key 40f46a559d, ids per cell {'flag_heard/no_gender': 3600, 'flag_heard/gender': 3600, 'mav_unheard/no_gender': 3600, 'mav_unheard/gender': 3600}
+p032 1 {'flag_heard/gender': 23.94, 'flag_heard/no_gender': 14.28, 'mav_unheard/gender': 15.78, 'mav_unheard/no_gender': 9.89} mean 15.972
+nor34 1 {'flag_heard/gender': 23.39, 'flag_heard/no_gender': 14.39, 'mav_unheard/gender': 15.78, 'mav_unheard/no_gender': 9.72} mean 15.819
+mlpk 1 {'flag_heard/gender': 24.78, 'flag_heard/no_gender': 14.72, 'mav_unheard/gender': 15.61, 'mav_unheard/no_gender': 9.06} mean 16.042
+emo6 1 {'flag_heard/gender': 24.0, 'flag_heard/no_gender': 14.5, 'mav_unheard/gender': 15.94, 'mav_unheard/no_gender': 9.89} mean 16.083
+al618 1 {'flag_heard/gender': 23.56, 'flag_heard/no_gender': 14.0, 'mav_unheard/gender': 16.11, 'mav_unheard/no_gender': 10.0} mean 15.917
+fold 2: 14400 trials, key c1507a4b64, ids per cell {'flag_heard/no_gender': 3600, 'flag_heard/gender': 3600, 'mav_unheard/no_gender': 3600, 'mav_unheard/gender': 3600}
+p032 2 {'flag_heard/gender': 26.94, 'flag_heard/no_gender': 17.56, 'mav_unheard/gender': 14.39, 'mav_unheard/no_gender': 9.56} mean 17.111
+nor34 2 {'flag_heard/gender': 27.11, 'flag_heard/no_gender': 17.94, 'mav_unheard/gender': 14.56, 'mav_unheard/no_gender': 9.5} mean 17.278
+mlpk 2 {'flag_heard/gender': 26.94, 'flag_heard/no_gender': 18.0, 'mav_unheard/gender': 14.83, 'mav_unheard/no_gender': 9.83} mean 17.403
+emo6 2 {'flag_heard/gender': 26.17, 'flag_heard/no_gender': 16.89, 'mav_unheard/gender': 14.5, 'mav_unheard/no_gender': 9.83} mean 16.847
+al618 2 {'flag_heard/gender': 26.44, 'flag_heard/no_gender': 16.83, 'mav_unheard/gender': 14.5, 'mav_unheard/no_gender': 9.78} mean 16.889
+fold 3: 14400 trials, key 1d8b91ab4a, ids per cell {'flag_heard/no_gender': 3600, 'flag_heard/gender': 3600, 'mav_unheard/no_gender': 3600, 'mav_unheard/gender': 3600}
+p032 3 {'flag_heard/gender': 19.0, 'flag_heard/no_gender': 11.28, 'mav_unheard/gender': 16.28, 'mav_unheard/no_gender': 10.0} mean 14.139
+nor34 3 {'flag_heard/gender': 19.17, 'flag_heard/no_gender': 11.17, 'mav_unheard/gender': 16.67, 'mav_unheard/no_gender': 9.94} mean 14.236
+mlpk 3 {'flag_heard/gender': 20.61, 'flag_heard/no_gender': 12.0, 'mav_unheard/gender': 16.44, 'mav_unheard/no_gender': 9.44} mean 14.625
+emo6 3 {'flag_heard/gender': 18.61, 'flag_heard/no_gender': 11.11, 'mav_unheard/gender': 16.83, 'mav_unheard/no_gender': 10.06} mean 14.153
+al618 3 {'flag_heard/gender': 19.33, 'flag_heard/no_gender': 11.22, 'mav_unheard/gender': 16.61, 'mav_unheard/no_gender': 9.89} mean 14.264
+fold 4: 14400 trials, key 410fcbed16, ids per cell {'flag_heard/no_gender': 3600, 'flag_heard/gender': 3600, 'mav_unheard/no_gender': 3600, 'mav_unheard/gender': 3600}
+p032 4 {'flag_heard/gender': 24.33, 'flag_heard/no_gender': 17.11, 'mav_unheard/gender': 15.17, 'mav_unheard/no_gender': 8.94} mean 16.389
+nor34 4 {'flag_heard/gender': 24.56, 'flag_heard/no_gender': 17.39, 'mav_unheard/gender': 14.94, 'mav_unheard/no_gender': 9.28} mean 16.542
+mlpk 4 {'flag_heard/gender': 24.39, 'flag_heard/no_gender': 17.56, 'mav_unheard/gender': 14.67, 'mav_unheard/no_gender': 8.5} mean 16.278
+emo6 4 {'flag_heard/gender': 24.72, 'flag_heard/no_gender': 17.17, 'mav_unheard/gender': 15.28, 'mav_unheard/no_gender': 9.22} mean 16.597
+al618 4 {'flag_heard/gender': 24.72, 'flag_heard/no_gender': 16.78, 'mav_unheard/gender': 15.06, 'mav_unheard/no_gender': 8.89} mean 16.361
+/home/vscode/FLAG-SP-GC/tailor_v13/evallike.py:204: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  piv["overall"] = piv.mean(1)
+cell   flag_heard/no_gender  mav_unheard/no_gender  flag_heard/gender  mav_unheard/gender  overall  d_vs_p032     se
+cand                                                                                                                
+al618                14.708                  9.639             23.514              15.569   15.858     -0.045  0.059
+emo6                 14.917                  9.750             23.375              15.639   15.920      0.017  0.074
+mlpk                 15.569                  9.208             24.181              15.389   16.087      0.184  0.126
+nor34                15.222                  9.611             23.556              15.486   15.969      0.066  0.073
+p032                 15.056                  9.597             23.556              15.403   15.903      0.000    NaN
