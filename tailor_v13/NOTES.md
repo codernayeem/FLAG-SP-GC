@@ -148,3 +148,13 @@ Reading: aud24_l12 is the clearest dev-specific gain (dev's largest single input
 region emphasis, the late phase and training length help MORE on eval-shaped data than dev showed (dev saw +0.04 for
 late phase and steps), so dev-based selection never pushed them. Round 2 (started 04:14): steps6k, late60, sa2x,
 lateheavy, steps8k.
+
+## 10. Mass export for manual picking (2026-11-12 04:20-05:55; USER: every system / sub-head with dev < 18, + ensembles)
+`export_inventory.py` (468 run dirs with checkpoints, dev estimator from stored dev predictions), `export_runs.py`
+(214 heads with dev est < 18, own scoring config; lazy feature reads + caches: ~20 s per head; dev re-score matches the
+stored dev predictions to ~3e-7 for every head), `export_systems.py` (25 frozen systems, p022/p023 skipped; 20 system
+zips + 100 unique member zips with dev est < 18), `export_index.py` -> `subs/eval/all/` (334 zips, index.json/csv,
+README), `ensembles.py` -> `subs/eval/ens/` (51 equal-mean ensembles chosen by dev est / CV / both, greedy on each,
+pools; index_ens.json/csv). Best by dev est: greedy_dev 15.44 (2 members, fitted on dev itself), topdev8 15.66,
+topdev16 15.74; p032 system 15.91. Best by CV: greedy_cv 14.74 (dev est 17.05), cand_v13_mlpk 14.95 (system).
+The eval estimator is not read anywhere in this export. Round-2 family training stopped at 6 / 40 runs by USER request.
