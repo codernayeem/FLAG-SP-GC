@@ -145,7 +145,8 @@ def group(items: list) -> list:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     inv = pd.read_csv(REPO / "tailor_v13/runs/export_inventory.csv")
-    inv = inv[(inv.dev_est < 18) & inv.compliant].copy()
+    maxdev = float(os.environ.get("MAXDEV", 18))  # USER 2026-11-12: first < 18, then up to 20
+    inv = inv[(inv.dev_est < maxdev) & inv.compliant].copy()
     # unique, readable tags: run name, + short stamp when a name occurs twice
     stamp = inv.run_dir.map(lambda p: os.path.basename(p).split("_", 1)[0])
     dup = inv.name.duplicated(keep=False)
@@ -153,7 +154,7 @@ def main() -> None:
     jl = REPO / "tailor_v13/runs/export_runs.jsonl"
     done = {__import__("json").loads(x)["name"] for x in jl.read_text().splitlines()} if jl.exists() else set()
     todo = [(str(REPO / d), t) for d, t in zip(inv.run_dir, inv.tag) if t not in done]
-    print(f"{len(inv)} runs with dev est < 18; {len(todo)} to export", flush=True)
+    print(f"{len(inv)} runs with dev est < {maxdev}; {len(todo)} to export", flush=True)
     workers = int(sys.argv[1]) if len(sys.argv) > 1 else 4
     combo = dict(zip(inv.tag, inv.face + "|" + inv.voice))
     groups: dict = {}

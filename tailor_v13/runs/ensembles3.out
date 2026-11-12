@@ -1,0 +1,106 @@
+pool: {'fold': 205, 'member': 182, 'holdout': 130, 'full': 129, 'system': 24}
+{'zip': 'ens__topdev3.zip', 'name': 'topdev3', 'n_members': 3, 'dev_est': 16.115, 'dev_est_no_gender_English': 13.14, 'dev_est_no_gender_Bangla': 12.96, 'dev_est_gender_English': 18.44, 'dev_est_gender_Bangla': 19.92, 'cv': None, 'cv_note': '2 of 3 members have a fold-0 CV'}
+{'zip': 'ens__topcv3.zip', 'name': 'topcv3', 'n_members': 3, 'dev_est': 17.21, 'dev_est_no_gender_English': 13.45, 'dev_est_no_gender_Bangla': 14.8, 'dev_est_gender_English': 17.83, 'dev_est_gender_Bangla': 22.76, 'cv': 15.102, 'cv_note': None}
+{'zip': 'ens__toprank3.zip', 'name': 'toprank3', 'n_members': 3, 'dev_est': 16.4, 'dev_est_no_gender_English': 11.96, 'dev_est_no_gender_Bangla': 14.37, 'dev_est_gender_English': 16.8, 'dev_est_gender_Bangla': 22.47, 'cv': 14.867, 'cv_note': None}
+{'zip': 'ens__topdev5.zip', 'name': 'topdev5', 'n_members': 5, 'dev_est': 15.845, 'dev_est_no_gender_English': 12.75, 'dev_est_no_gender_Bangla': 12.68, 'dev_est_gender_English': 17.62, 'dev_est_gender_Bangla': 20.33, 'cv': None, 'cv_note': '3 of 5 members have a fold-0 CV'}
+{'zip': 'ens__topcv5.zip', 'name': 'topcv5', 'n_members': 5, 'dev_est': 16.68, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 14.22, 'dev_est_gender_English': 17.42, 'dev_est_gender_Bangla': 22.63, 'cv': 14.783, 'cv_note': None}
+{'zip': 'ens__toprank5.zip', 'name': 'toprank5', 'n_members': 5, 'dev_est': 16.42, 'dev_est_no_gender_English': 12.25, 'dev_est_no_gender_Bangla': 14.37, 'dev_est_gender_English': 17.42, 'dev_est_gender_Bangla': 21.64, 'cv': 15.17, 'cv_note': None}
+{'zip': 'ens__topdev8.zip', 'name': 'topdev8', 'n_members': 8, 'dev_est': 15.662, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 12.39, 'dev_est_gender_English': 17.81, 'dev_est_gender_Bangla': 20.0, 'cv': None, 'cv_note': '6 of 8 members have a fold-0 CV'}
+{'zip': 'ens__topcv8.zip', 'name': 'topcv8', 'n_members': 8, 'dev_est': 16.933, 'dev_est_no_gender_English': 12.85, 'dev_est_no_gender_Bangla': 14.51, 'dev_est_gender_English': 17.61, 'dev_est_gender_Bangla': 22.76, 'cv': 14.909, 'cv_note': None}
+{'zip': 'ens__toprank8.zip', 'name': 'toprank8', 'n_members': 8, 'dev_est': 16.578, 'dev_est_no_gender_English': 12.55, 'dev_est_no_gender_Bangla': 14.22, 'dev_est_gender_English': 17.62, 'dev_est_gender_Bangla': 21.92, 'cv': 15.127, 'cv_note': None}
+{'zip': 'ens__topdev12.zip', 'name': 'topdev12', 'n_members': 12, 'dev_est': 15.828, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 12.64, 'dev_est_gender_English': 18.03, 'dev_est_gender_Bangla': 20.19, 'cv': None, 'cv_note': '9 of 12 members have a fold-0 CV'}
+{'zip': 'ens__topcv12.zip', 'name': 'topcv12', 'n_members': 12, 'dev_est': 16.988, 'dev_est_no_gender_English': 12.65, 'dev_est_no_gender_Bangla': 14.8, 'dev_est_gender_English': 17.21, 'dev_est_gender_Bangla': 23.29, 'cv': 14.976, 'cv_note': None}
+{'zip': 'ens__toprank12.zip', 'name': 'toprank12', 'n_members': 12, 'dev_est': 16.273, 'dev_est_no_gender_English': 12.05, 'dev_est_no_gender_Bangla': 13.94, 'dev_est_gender_English': 17.01, 'dev_est_gender_Bangla': 22.09, 'cv': 15.115, 'cv_note': None}
+{'zip': 'ens__topdev16.zip', 'name': 'topdev16', 'n_members': 16, 'dev_est': 15.742, 'dev_est_no_gender_English': 12.55, 'dev_est_no_gender_Bangla': 12.39, 'dev_est_gender_English': 17.62, 'dev_est_gender_Bangla': 20.41, 'cv': None, 'cv_note': '13 of 16 members have a fold-0 CV'}
+{'zip': 'ens__topcv16.zip', 'name': 'topcv16', 'n_members': 16, 'dev_est': 17.07, 'dev_est_no_gender_English': 12.85, 'dev_est_no_gender_Bangla': 14.93, 'dev_est_gender_English': 17.21, 'dev_est_gender_Bangla': 23.29, 'cv': 15.043, 'cv_note': None}
+{'zip': 'ens__toprank16.zip', 'name': 'toprank16', 'n_members': 16, 'dev_est': 16.422, 'dev_est_no_gender_English': 12.35, 'dev_est_no_gender_Bangla': 14.08, 'dev_est_gender_English': 17.21, 'dev_est_gender_Bangla': 22.05, 'cv': 15.035, 'cv_note': None}
+{'zip': 'ens__topdev24.zip', 'name': 'topdev24', 'n_members': 24, 'dev_est': 15.878, 'dev_est_no_gender_English': 12.85, 'dev_est_no_gender_Bangla': 12.5, 'dev_est_gender_English': 17.61, 'dev_est_gender_Bangla': 20.55, 'cv': None, 'cv_note': '21 of 24 members have a fold-0 CV'}
+{'zip': 'ens__topcv24.zip', 'name': 'topcv24', 'n_members': 24, 'dev_est': 16.968, 'dev_est_no_gender_English': 12.85, 'dev_est_no_gender_Bangla': 14.51, 'dev_est_gender_English': 17.61, 'dev_est_gender_Bangla': 22.9, 'cv': 14.892, 'cv_note': None}
+{'zip': 'ens__toprank24.zip', 'name': 'toprank24', 'n_members': 24, 'dev_est': 16.44, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 14.22, 'dev_est_gender_English': 17.0, 'dev_est_gender_Bangla': 22.09, 'cv': 15.065, 'cv_note': None}
+{'zip': 'ens__topdev32.zip', 'name': 'topdev32', 'n_members': 32, 'dev_est': 16.14, 'dev_est_no_gender_English': 12.65, 'dev_est_no_gender_Bangla': 12.79, 'dev_est_gender_English': 18.02, 'dev_est_gender_Bangla': 21.1, 'cv': None, 'cv_note': '28 of 32 members have a fold-0 CV'}
+{'zip': 'ens__topcv32.zip', 'name': 'topcv32', 'n_members': 32, 'dev_est': 16.422, 'dev_est_no_gender_English': 12.65, 'dev_est_no_gender_Bangla': 13.94, 'dev_est_gender_English': 17.42, 'dev_est_gender_Bangla': 21.68, 'cv': 14.75, 'cv_note': None}
+{'zip': 'ens__toprank32.zip', 'name': 'toprank32', 'n_members': 32, 'dev_est': 16.415, 'dev_est_no_gender_English': 12.25, 'dev_est_no_gender_Bangla': 14.08, 'dev_est_gender_English': 17.41, 'dev_est_gender_Bangla': 21.92, 'cv': 15.137, 'cv_note': None}
+{'zip': 'ens__topdev48.zip', 'name': 'topdev48', 'n_members': 48, 'dev_est': 15.937, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 12.79, 'dev_est_gender_English': 17.83, 'dev_est_gender_Bangla': 20.68, 'cv': None, 'cv_note': '42 of 48 members have a fold-0 CV'}
+{'zip': 'ens__topcv48.zip', 'name': 'topcv48', 'n_members': 48, 'dev_est': 16.43, 'dev_est_no_gender_English': 12.35, 'dev_est_no_gender_Bangla': 14.08, 'dev_est_gender_English': 17.61, 'dev_est_gender_Bangla': 21.68, 'cv': 14.887, 'cv_note': None}
+{'zip': 'ens__toprank48.zip', 'name': 'toprank48', 'n_members': 48, 'dev_est': 16.438, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 13.94, 'dev_est_gender_English': 17.41, 'dev_est_gender_Bangla': 21.95, 'cv': 15.082, 'cv_note': None}
+{'zip': 'ens__topdev64.zip', 'name': 'topdev64', 'n_members': 64, 'dev_est': 16.233, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 13.36, 'dev_est_gender_English': 18.02, 'dev_est_gender_Bangla': 21.1, 'cv': None, 'cv_note': '57 of 64 members have a fold-0 CV'}
+{'zip': 'ens__topcv64.zip', 'name': 'topcv64', 'n_members': 64, 'dev_est': 16.312, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 14.08, 'dev_est_gender_English': 17.21, 'dev_est_gender_Bangla': 21.51, 'cv': 14.964, 'cv_note': None}
+{'zip': 'ens__toprank64.zip', 'name': 'toprank64', 'n_members': 64, 'dev_est': 16.38, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 13.94, 'dev_est_gender_English': 17.21, 'dev_est_gender_Bangla': 21.92, 'cv': 15.01, 'cv_note': None}
+{'zip': 'ens__topdev96.zip', 'name': 'topdev96', 'n_members': 96, 'dev_est': 16.108, 'dev_est_no_gender_English': 12.55, 'dev_est_no_gender_Bangla': 13.07, 'dev_est_gender_English': 17.81, 'dev_est_gender_Bangla': 21.0, 'cv': None, 'cv_note': '83 of 96 members have a fold-0 CV'}
+{'zip': 'ens__topcv96.zip', 'name': 'topcv96', 'n_members': 96, 'dev_est': 16.413, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 13.94, 'dev_est_gender_English': 17.62, 'dev_est_gender_Bangla': 21.64, 'cv': 15.04, 'cv_note': None}
+{'zip': 'ens__toprank96.zip', 'name': 'toprank96', 'n_members': 96, 'dev_est': 16.455, 'dev_est_no_gender_English': 12.65, 'dev_est_no_gender_Bangla': 13.8, 'dev_est_gender_English': 17.42, 'dev_est_gender_Bangla': 21.95, 'cv': 15.032, 'cv_note': None}
+{'zip': 'ens__topdev128.zip', 'name': 'topdev128', 'n_members': 128, 'dev_est': 16.305, 'dev_est_no_gender_English': 12.55, 'dev_est_no_gender_Bangla': 13.22, 'dev_est_gender_English': 18.22, 'dev_est_gender_Bangla': 21.23, 'cv': None, 'cv_note': '110 of 128 members have a fold-0 CV'}
+{'zip': 'ens__topcv128.zip', 'name': 'topcv128', 'n_members': 128, 'dev_est': 16.515, 'dev_est_no_gender_English': 12.55, 'dev_est_no_gender_Bangla': 13.8, 'dev_est_gender_English': 18.03, 'dev_est_gender_Bangla': 21.68, 'cv': 14.797, 'cv_note': None}
+{'zip': 'ens__toprank128.zip', 'name': 'toprank128', 'n_members': 128, 'dev_est': 16.497, 'dev_est_no_gender_English': 13.05, 'dev_est_no_gender_Bangla': 13.51, 'dev_est_gender_English': 18.02, 'dev_est_gender_Bangla': 21.41, 'cv': 15.012, 'cv_note': None}
+{'zip': 'ens__all_heads.zip', 'name': 'all_heads', 'n_members': 646, 'dev_est': 16.595, 'dev_est_no_gender_English': 13.33, 'dev_est_no_gender_Bangla': 13.1, 'dev_est_gender_English': 18.85, 'dev_est_gender_Bangla': 21.1, 'cv': None, 'cv_note': '435 of 646 members have a fold-0 CV'}
+{'zip': 'ens__all_full.zip', 'name': 'all_full', 'n_members': 129, 'dev_est': 16.517, 'dev_est_no_gender_English': 13.33, 'dev_est_no_gender_Bangla': 12.68, 'dev_est_gender_English': 18.65, 'dev_est_gender_Bangla': 21.41, 'cv': None, 'cv_note': '127 of 129 members have a fold-0 CV'}
+{'zip': 'ens__all_holdout.zip', 'name': 'all_holdout', 'n_members': 130, 'dev_est': 16.753, 'dev_est_no_gender_English': 13.92, 'dev_est_no_gender_Bangla': 13.65, 'dev_est_gender_English': 19.03, 'dev_est_gender_Bangla': 20.41, 'cv': 15.237, 'cv_note': None}
+{'zip': 'ens__all_fold.zip', 'name': 'all_fold', 'n_members': 205, 'dev_est': 16.867, 'dev_est_no_gender_English': 13.33, 'dev_est_no_gender_Bangla': 13.94, 'dev_est_gender_English': 19.06, 'dev_est_gender_Bangla': 21.14, 'cv': None, 'cv_note': '0 of 205 members have a fold-0 CV'}
+{'zip': 'ens__all_member.zip', 'name': 'all_member', 'n_members': 182, 'dev_est': 16.455, 'dev_est_no_gender_English': 13.14, 'dev_est_no_gender_Bangla': 13.07, 'dev_est_gender_English': 18.65, 'dev_est_gender_Bangla': 20.96, 'cv': None, 'cv_note': '178 of 182 members have a fold-0 CV'}
+{'zip': 'ens__kind_fn_r100_clip.zip', 'name': 'kind_fn_r100_clip', 'n_members': 191, 'dev_est': 16.82, 'dev_est_no_gender_English': 12.55, 'dev_est_no_gender_Bangla': 14.37, 'dev_est_gender_English': 18.03, 'dev_est_gender_Bangla': 22.33, 'cv': None, 'cv_note': '101 of 191 members have a fold-0 CV'}
+{'zip': 'ens__kind_fn_r100_fc7.zip', 'name': 'kind_fn_r100_fc7', 'n_members': 133, 'dev_est': 16.715, 'dev_est_no_gender_English': 12.94, 'dev_est_no_gender_Bangla': 14.22, 'dev_est_gender_English': 18.02, 'dev_est_gender_Bangla': 21.68, 'cv': None, 'cv_note': '100 of 133 members have a fold-0 CV'}
+{'zip': 'ens__kind_farl.zip', 'name': 'kind_farl', 'n_members': 132, 'dev_est': 17.573, 'dev_est_no_gender_English': 13.92, 'dev_est_no_gender_Bangla': 14.51, 'dev_est_gender_English': 19.67, 'dev_est_gender_Bangla': 22.19, 'cv': None, 'cv_note': '99 of 132 members have a fold-0 CV'}
+{'zip': 'ens__kind_mlp.zip', 'name': 'kind_mlp', 'n_members': 131, 'dev_est': 17.872, 'dev_est_no_gender_English': 15.26, 'dev_est_no_gender_Bangla': 12.93, 'dev_est_gender_English': 21.93, 'dev_est_gender_Bangla': 21.37, 'cv': None, 'cv_note': '99 of 131 members have a fold-0 CV'}
+{'zip': 'ens__kind_mlpk.zip', 'name': 'kind_mlpk', 'n_members': 59, 'dev_est': 16.85, 'dev_est_no_gender_English': 13.86, 'dev_est_no_gender_Bangla': 12.5, 'dev_est_gender_English': 19.67, 'dev_est_gender_Bangla': 21.37, 'cv': None, 'cv_note': '36 of 59 members have a fold-0 CV'}
+{'zip': 'ens__face_peg.zip', 'name': 'face_peg', 'n_members': 251, 'dev_est': 16.792, 'dev_est_no_gender_English': 13.86, 'dev_est_no_gender_Bangla': 13.94, 'dev_est_gender_English': 17.83, 'dev_est_gender_Bangla': 21.54, 'cv': None, 'cv_note': '150 of 251 members have a fold-0 CV'}
+{'zip': 'ens__face_pemg.zip', 'name': 'face_pemg', 'n_members': 217, 'dev_est': 16.965, 'dev_est_no_gender_English': 13.05, 'dev_est_no_gender_Bangla': 13.66, 'dev_est_gender_English': 19.64, 'dev_est_gender_Bangla': 21.51, 'cv': None, 'cv_note': '115 of 217 members have a fold-0 CV'}
+{'zip': 'ens__p032_members_all_kinds.zip', 'name': 'p032_members_all_kinds', 'n_members': 159, 'dev_est': 16.32, 'dev_est_no_gender_English': 12.75, 'dev_est_no_gender_Bangla': 13.22, 'dev_est_gender_English': 18.44, 'dev_est_gender_Bangla': 20.87, 'cv': 14.94, 'cv_note': None}
+{'zip': 'ens__topsys2.zip', 'name': 'topsys2', 'n_members': 2, 'dev_est': 15.987, 'dev_est_no_gender_English': 12.75, 'dev_est_no_gender_Bangla': 12.5, 'dev_est_gender_English': 18.02, 'dev_est_gender_Bangla': 20.68, 'cv': None, 'cv_note': '0 of 2 members have a fold-0 CV'}
+{'zip': 'ens__topsys3.zip', 'name': 'topsys3', 'n_members': 3, 'dev_est': 16.1, 'dev_est_no_gender_English': 12.65, 'dev_est_no_gender_Bangla': 12.93, 'dev_est_gender_English': 18.22, 'dev_est_gender_Bangla': 20.6, 'cv': None, 'cv_note': '0 of 3 members have a fold-0 CV'}
+{'zip': 'ens__topsys5.zip', 'name': 'topsys5', 'n_members': 5, 'dev_est': 16.325, 'dev_est_no_gender_English': 12.94, 'dev_est_no_gender_Bangla': 12.64, 'dev_est_gender_English': 18.85, 'dev_est_gender_Bangla': 20.87, 'cv': None, 'cv_note': '0 of 5 members have a fold-0 CV'}
+{'zip': 'ens__topsys8.zip', 'name': 'topsys8', 'n_members': 8, 'dev_est': 16.305, 'dev_est_no_gender_English': 12.94, 'dev_est_no_gender_Bangla': 12.93, 'dev_est_gender_English': 18.62, 'dev_est_gender_Bangla': 20.73, 'cv': None, 'cv_note': '0 of 8 members have a fold-0 CV'}
+{'zip': 'ens__greedy_dev.zip', 'name': 'greedy_dev', 'n_members': 2, 'dev_est': 15.435, 'dev_est_no_gender_English': 12.45, 'dev_est_no_gender_Bangla': 12.36, 'dev_est_gender_English': 17.42, 'dev_est_gender_Bangla': 19.51, 'cv': 15.328, 'cv_note': None}
+{'zip': 'ens__greedy_cv.zip', 'name': 'greedy_cv', 'n_members': 3, 'dev_est': 16.797, 'dev_est_no_gender_English': 13.65, 'dev_est_no_gender_Bangla': 13.65, 'dev_est_gender_English': 18.62, 'dev_est_gender_Bangla': 21.27, 'cv': 14.455, 'cv_note': None}
+                            zip  n_members  dev_est        cv  rank_dev_est  rank_cv
+            ens__greedy_dev.zip          2  15.4350 15.328318             1     26.0
+               ens__topdev8.zip          8  15.6625       NaN             2      NaN
+              ens__topdev16.zip         16  15.7425       NaN             3      NaN
+              ens__topdev12.zip         12  15.8275       NaN             4      NaN
+               ens__topdev5.zip          5  15.8450       NaN             5      NaN
+              ens__topdev24.zip         24  15.8775       NaN             6      NaN
+              ens__topdev48.zip         48  15.9375       NaN             7      NaN
+               ens__topsys2.zip          2  15.9875       NaN             8      NaN
+               ens__topsys3.zip          3  16.1000       NaN             9      NaN
+              ens__topdev96.zip         96  16.1075       NaN            10      NaN
+               ens__topdev3.zip          3  16.1150       NaN            11      NaN
+              ens__topdev32.zip         32  16.1400       NaN            12      NaN
+              ens__topdev64.zip         64  16.2325       NaN            13      NaN
+             ens__toprank12.zip         12  16.2725 15.114988            14     21.0
+               ens__topsys8.zip          8  16.3050       NaN            15      NaN
+             ens__topdev128.zip        128  16.3050       NaN            15      NaN
+               ens__topcv64.zip         64  16.3125 14.963626            17     10.0
+ens__p032_members_all_kinds.zip        159  16.3200 14.939988            18      9.0
+               ens__topsys5.zip          5  16.3250       NaN            19      NaN
+             ens__toprank64.zip         64  16.3800 15.010367            20     12.0
+              ens__toprank3.zip          3  16.4000 14.866884            21      5.0
+               ens__topcv96.zip         96  16.4125 15.039988            22     16.0
+             ens__toprank32.zip         32  16.4150 15.136730            23     23.0
+              ens__toprank5.zip          5  16.4200 15.169609            24     24.0
+             ens__toprank16.zip         16  16.4225 15.035367            25     15.0
+               ens__topcv32.zip         32  16.4225 14.749763            25      2.0
+               ens__topcv48.zip         48  16.4300 14.887263            27      6.0
+             ens__toprank48.zip         48  16.4375 15.082109            28     19.0
+             ens__toprank24.zip         24  16.4400 15.064988            29     18.0
+            ens__all_member.zip        182  16.4550       NaN            30      NaN
+             ens__toprank96.zip         96  16.4550 15.032109            31     14.0
+            ens__toprank128.zip        128  16.4975 15.011730            32     13.0
+              ens__topcv128.zip        128  16.5150 14.796505            33      4.0
+              ens__all_full.zip        129  16.5175       NaN            34      NaN
+              ens__toprank8.zip          8  16.5775 15.127488            35     22.0
+             ens__all_heads.zip        646  16.5950       NaN            36      NaN
+                ens__topcv5.zip          5  16.6800 14.782642            37      3.0
+      ens__kind_fn_r100_fc7.zip        133  16.7150       NaN            38      NaN
+           ens__all_holdout.zip        130  16.7525 15.236730            39     25.0
+              ens__face_peg.zip        251  16.7925       NaN            40      NaN
+             ens__greedy_cv.zip          3  16.7975 14.454917            41      1.0
+     ens__kind_fn_r100_clip.zip        191  16.8200       NaN            42      NaN
+             ens__kind_mlpk.zip         59  16.8500       NaN            43      NaN
+              ens__all_fold.zip        205  16.8675       NaN            44      NaN
+                ens__topcv8.zip          8  16.9325 14.909005            45      8.0
+             ens__face_pemg.zip        217  16.9650       NaN            46      NaN
+               ens__topcv24.zip         24  16.9675 14.891884            47      7.0
+               ens__topcv12.zip         12  16.9875 14.976126            48     11.0
+               ens__topcv16.zip         16  17.0700 15.043246            49     17.0
+                ens__topcv3.zip          3  17.2100 15.102488            50     20.0
+             ens__kind_farl.zip        132  17.5725       NaN            51      NaN
+              ens__kind_mlp.zip        131  17.8725       NaN            52      NaN

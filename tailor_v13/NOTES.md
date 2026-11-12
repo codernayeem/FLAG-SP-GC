@@ -158,3 +158,8 @@ README), `ensembles.py` -> `subs/eval/ens/` (51 equal-mean ensembles chosen by d
 pools; index_ens.json/csv). Best by dev est: greedy_dev 15.44 (2 members, fitted on dev itself), topdev8 15.66,
 topdev16 15.74; p032 system 15.91. Best by CV: greedy_cv 14.74 (dev est 17.05), cand_v13_mlpk 14.95 (system).
 The eval estimator is not read anywhere in this export. Round-2 family training stopped at 6 / 40 runs by USER request.
+- Extended 2026-11-12 06:10-07:11 (USER: up to dev est 20): `MAXDEV=20` export_runs.py (464 heads, all with dev repro
+  <= 3.8e-7, 0 errors; a 4-worker run beside the system re-score broke its pool once, finished on 3 workers),
+  `export_systems_extra.py` (24 systems, 182 unique members). `subs/eval/all/`: 670 zips (24 system, 182 member,
+  129 full, 130 holdout, 205 fold). Ensembles redone on the full pool: 52 zips (dev est best: greedy_dev 15.44,
+  topdev8 15.66; CV best: greedy_cv 14.45 (3 members), topcv32 14.75).
