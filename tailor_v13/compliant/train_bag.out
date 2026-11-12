@@ -1,0 +1,161 @@
+[p2r1_mlp_sg_al618_b1_k1] face ('facenet', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4352), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2]
+/home/vscode/FLAG-SP-GC/tailor_v1/tv1/train.py:84: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out[a : a + chunk] = torch.from_numpy(np.ascontiguousarray(x[a : a + chunk])).to(DEV)
+/home/vscode/FLAG-SP-GC/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1250/5000 loss=11.578 (17s)
+  seed 0 step 2500/5000 loss=14.728 (33s)
+  seed 0 step 3750/5000 loss=13.010 (51s)
+  seed 0 step 5000/5000 loss=6.824 (66s)
+  seed 1 step 1250/5000 loss=13.818 (16s)
+  seed 1 step 2500/5000 loss=10.408 (31s)
+  seed 1 step 3750/5000 loss=5.819 (45s)
+  seed 1 step 5000/5000 loss=6.715 (59s)
+  seed 2 step 1250/5000 loss=7.113 (17s)
+  seed 2 step 2500/5000 loss=16.798 (32s)
+  seed 2 step 3750/5000 loss=13.534 (45s)
+  seed 2 step 5000/5000 loss=6.949 (59s)
+[p2r1_mlp_sg_al618_b1_k1] CV 19.38 (flag_heard/gender=25.8 flag_heard/no_gender=16.9 mav_heard/gender=19.9 mav_heard/no_gender=13.6 mav_unheard/gender=19.2 mav_unheard/no_gender=15.7 vox_unheard/gender=7.2 vox_unheard/no_gender=6.0)  [5.8 min]  CV per seed [20.68, 19.2, 20.37]
+2026-11-12 21:52:05 p2r1_mlp_sg_al618_b1_k1 rc=0
+[p2r1_mlp_sg_al618_b1_k2] face ('facenet', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4352), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2]
+/home/vscode/FLAG-SP-GC/tailor_v1/tv1/train.py:84: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out[a : a + chunk] = torch.from_numpy(np.ascontiguousarray(x[a : a + chunk])).to(DEV)
+/home/vscode/FLAG-SP-GC/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1250/5000 loss=11.351 (14s)
+  seed 0 step 2500/5000 loss=14.560 (28s)
+  seed 0 step 3750/5000 loss=12.830 (40s)
+  seed 0 step 5000/5000 loss=6.978 (53s)
+  seed 1 step 1250/5000 loss=13.958 (17s)
+  seed 1 step 2500/5000 loss=10.290 (30s)
+  seed 1 step 3750/5000 loss=5.820 (44s)
+  seed 1 step 5000/5000 loss=6.830 (57s)
+  seed 2 step 1250/5000 loss=7.065 (17s)
+  seed 2 step 2500/5000 loss=16.748 (31s)
+  seed 2 step 3750/5000 loss=13.326 (45s)
+  seed 2 step 5000/5000 loss=6.965 (58s)
+[p2r1_mlp_sg_al618_b1_k2] CV 16.25 (flag_heard/gender=16.6 flag_heard/no_gender=12.6 mav_heard/gender=21.1 mav_heard/no_gender=14.3 mav_unheard/gender=20.4 mav_unheard/no_gender=15.2 vox_unheard/gender=8.0 vox_unheard/no_gender=6.2)  [5.3 min]  CV per seed [16.77, 16.8, 17.22]
+2026-11-12 21:57:28 p2r1_mlp_sg_al618_b1_k2 rc=0
+[p2r1_mlp_sg_al618_b1_k3] face ('facenet', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4352), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2]
+/home/vscode/FLAG-SP-GC/tailor_v1/tv1/train.py:84: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out[a : a + chunk] = torch.from_numpy(np.ascontiguousarray(x[a : a + chunk])).to(DEV)
+/home/vscode/FLAG-SP-GC/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1250/5000 loss=12.260 (14s)
+  seed 0 step 2500/5000 loss=14.623 (28s)
+  seed 0 step 3750/5000 loss=12.875 (42s)
+  seed 0 step 5000/5000 loss=7.017 (56s)
+  seed 1 step 1250/5000 loss=13.586 (16s)
+  seed 1 step 2500/5000 loss=10.296 (30s)
+  seed 1 step 3750/5000 loss=5.734 (45s)
+  seed 1 step 5000/5000 loss=6.758 (60s)
+  seed 2 step 1250/5000 loss=7.116 (16s)
+  seed 2 step 2500/5000 loss=16.661 (31s)
+  seed 2 step 3750/5000 loss=13.211 (46s)
+  seed 2 step 5000/5000 loss=6.880 (59s)
+[p2r1_mlp_sg_al618_b1_k3] CV 18.80 (flag_heard/gender=24.2 flag_heard/no_gender=14.6 mav_heard/gender=21.1 mav_heard/no_gender=14.2 mav_unheard/gender=20.2 mav_unheard/no_gender=16.3 vox_unheard/gender=7.9 vox_unheard/no_gender=6.9)  [5.3 min]  CV per seed [19.96, 18.89, 18.65]
+2026-11-12 22:02:53 p2r1_mlp_sg_al618_b1_k3 rc=0
+[p2r1_mlp_sg_al618_b1_k4] face ('facenet', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4352), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2]
+/home/vscode/FLAG-SP-GC/tailor_v1/tv1/train.py:84: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  out[a : a + chunk] = torch.from_numpy(np.ascontiguousarray(x[a : a + chunk])).to(DEV)
+/home/vscode/FLAG-SP-GC/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1250/5000 loss=13.366 (15s)
+  seed 0 step 2500/5000 loss=14.509 (29s)
+  seed 0 step 3750/5000 loss=12.760 (43s)
+  seed 0 step 5000/5000 loss=6.956 (57s)
+  seed 1 step 1250/5000 loss=13.903 (16s)
+  seed 1 step 2500/5000 loss=10.285 (31s)
+  seed 1 step 3750/5000 loss=5.884 (46s)
+  seed 1 step 5000/5000 loss=6.826 (60s)
+  seed 2 step 1250/5000 loss=7.003 (16s)
+  seed 2 step 2500/5000 loss=16.637 (31s)
+  seed 2 step 3750/5000 loss=13.121 (46s)
+  seed 2 step 5000/5000 loss=7.000 (59s)
+[p2r1_mlp_sg_al618_b1_k4] CV 20.06 (flag_heard/gender=27.4 flag_heard/no_gender=18.1 mav_heard/gender=20.8 mav_heard/no_gender=14.3 mav_unheard/gender=20.1 mav_unheard/no_gender=14.6 vox_unheard/gender=8.4 vox_unheard/no_gender=6.4)  [5.4 min]  CV per seed [20.32, 20.61, 20.52]
+2026-11-12 22:08:19 p2r1_mlp_sg_al618_b1_k4 rc=0
+[p2r1_sg_al618_b1_k1] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2]
+/home/vscode/FLAG-SP-GC/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/FLAG-SP-GC/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=5.054 (12s)
+  seed 0 step 2000/4000 loss=4.500 (23s)
+  seed 0 step 3000/4000 loss=4.163 (35s)
+  seed 0 step 4000/4000 loss=9.758 (46s)
+  seed 1 step 1000/4000 loss=4.957 (12s)
+  seed 1 step 2000/4000 loss=10.252 (23s)
+  seed 1 step 3000/4000 loss=4.221 (35s)
+  seed 1 step 4000/4000 loss=5.243 (46s)
+  seed 2 step 1000/4000 loss=4.747 (12s)
+  seed 2 step 2000/4000 loss=9.756 (23s)
+  seed 2 step 3000/4000 loss=9.122 (35s)
+  seed 2 step 4000/4000 loss=7.736 (46s)
+[p2r1_sg_al618_b1_k1] CV 18.69 (flag_heard/gender=24.9 flag_heard/no_gender=16.3 mav_heard/gender=19.6 mav_heard/no_gender=12.5 mav_unheard/gender=19.2 mav_unheard/no_gender=14.4 vox_unheard/gender=6.3 vox_unheard/no_gender=3.8)  [4.7 min]  CV per seed [18.81, 18.6, 18.86]
+2026-11-12 22:13:03 p2r1_sg_al618_b1_k1 rc=0
+[p2r1_sg_al618_b1_k2] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2]
+/home/vscode/FLAG-SP-GC/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/FLAG-SP-GC/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=5.027 (12s)
+  seed 0 step 2000/4000 loss=4.519 (23s)
+  seed 0 step 3000/4000 loss=4.167 (35s)
+  seed 0 step 4000/4000 loss=8.384 (47s)
+  seed 1 step 1000/4000 loss=4.986 (12s)
+  seed 1 step 2000/4000 loss=10.266 (23s)
+  seed 1 step 3000/4000 loss=4.224 (34s)
+  seed 1 step 4000/4000 loss=5.210 (45s)
+  seed 2 step 1000/4000 loss=4.714 (11s)
+  seed 2 step 2000/4000 loss=9.701 (23s)
+  seed 2 step 3000/4000 loss=9.141 (34s)
+  seed 2 step 4000/4000 loss=8.543 (45s)
+[p2r1_sg_al618_b1_k2] CV 14.80 (flag_heard/gender=13.6 flag_heard/no_gender=11.3 mav_heard/gender=20.0 mav_heard/no_gender=13.2 mav_unheard/gender=19.9 mav_unheard/no_gender=14.4 vox_unheard/gender=6.4 vox_unheard/no_gender=4.7)  [4.5 min]  CV per seed [14.61, 14.9, 14.96]
+2026-11-12 22:17:39 p2r1_sg_al618_b1_k2 rc=0
+[p2r1_sg_al618_b1_k3] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2]
+/home/vscode/FLAG-SP-GC/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/FLAG-SP-GC/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=5.030 (12s)
+  seed 0 step 2000/4000 loss=4.486 (23s)
+  seed 0 step 3000/4000 loss=4.157 (34s)
+  seed 0 step 4000/4000 loss=8.088 (46s)
+  seed 1 step 1000/4000 loss=4.950 (12s)
+  seed 1 step 2000/4000 loss=10.246 (24s)
+  seed 1 step 3000/4000 loss=4.259 (35s)
+  seed 1 step 4000/4000 loss=5.227 (47s)
+  seed 2 step 1000/4000 loss=4.719 (12s)
+  seed 2 step 2000/4000 loss=9.636 (24s)
+  seed 2 step 3000/4000 loss=9.120 (35s)
+  seed 2 step 4000/4000 loss=7.700 (47s)
+[p2r1_sg_al618_b1_k3] CV 16.89 (flag_heard/gender=21.3 flag_heard/no_gender=12.9 mav_heard/gender=20.8 mav_heard/no_gender=12.4 mav_unheard/gender=18.7 mav_unheard/no_gender=14.7 vox_unheard/gender=6.7 vox_unheard/no_gender=5.2)  [4.6 min]  CV per seed [17.02, 16.93, 16.91]
+2026-11-12 22:22:18 p2r1_sg_al618_b1_k3 rc=0
+[p2r1_sg_al618_b1_k4] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2]
+/home/vscode/FLAG-SP-GC/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/FLAG-SP-GC/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=5.057 (12s)
+  seed 0 step 2000/4000 loss=4.444 (23s)
+  seed 0 step 3000/4000 loss=4.126 (35s)
+  seed 0 step 4000/4000 loss=9.744 (47s)
+  seed 1 step 1000/4000 loss=5.003 (12s)
+  seed 1 step 2000/4000 loss=10.286 (23s)
+  seed 1 step 3000/4000 loss=4.250 (35s)
+  seed 1 step 4000/4000 loss=5.159 (46s)
+  seed 2 step 1000/4000 loss=4.727 (12s)
+  seed 2 step 2000/4000 loss=9.776 (23s)
+  seed 2 step 3000/4000 loss=9.131 (35s)
+  seed 2 step 4000/4000 loss=9.422 (46s)
+[p2r1_sg_al618_b1_k4] CV 17.93 (flag_heard/gender=23.4 flag_heard/no_gender=14.9 mav_heard/gender=20.8 mav_heard/no_gender=12.8 mav_unheard/gender=19.8 mav_unheard/no_gender=13.6 vox_unheard/gender=6.7 vox_unheard/no_gender=5.6)  [4.5 min]  CV per seed [18.21, 17.8, 17.88]
+2026-11-12 22:26:55 p2r1_sg_al618_b1_k4 rc=0
+2026-11-12 22:26:55 train_bag ALLDONE p2r1_mlp_sg_al618 p2r1_sg_al618

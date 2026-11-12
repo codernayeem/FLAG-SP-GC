@@ -1,0 +1,24 @@
+2026-11-12 21:39:50 freeze cand_c1_sgmlp ng=p2r1_sg_al618_full,p2r1_mlp_sg_al618_full g=p2r1_sg_al618_full,p2r1_mlp_sg_al618_full 
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c1_sgmlp
+wrote /home/vscode/FLAG-SP-GC/subs/eval/compliant/cand_c1_sgmlp.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-12 21:40:33 cand_c1_sgmlp done
+2026-11-12 21:40:33 freeze_score ALLDONE
+2026-11-12 21:41:55 freeze cand_c3_bag ng=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_mlp_sg_al618_k1,p2r1_mlp_sg_al618_k2,p2r1_mlp_sg_al618_k3,p2r1_mlp_sg_al618_k4,p2r1_mlp_sg_al618_full g=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_mlp_sg_al618_k1,p2r1_mlp_sg_al618_k2,p2r1_mlp_sg_al618_k3,p2r1_mlp_sg_al618_k4,p2r1_mlp_sg_al618_full 
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c3_bag
+wrote /home/vscode/FLAG-SP-GC/subs/eval/compliant/cand_c3_bag.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-12 21:43:37 cand_c3_bag done
+2026-11-12 21:43:37 freeze cand_c4_bag_trk ng=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_sg_flag_sa_k1,p2r1_sg_flag_sa_k2,p2r1_sg_flag_sa_k3,p2r1_sg_flag_sa_k4,p2r1_sg_flag_sa_full,p2r1_mlp_sg_al618_k1,p2r1_mlp_sg_al618_k2,p2r1_mlp_sg_al618_k3,p2r1_mlp_sg_al618_k4,p2r1_mlp_sg_al618_full g=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_mlp_sg_al618_k1,p2r1_mlp_sg_al618_k2,p2r1_mlp_sg_al618_k3,p2r1_mlp_sg_al618_k4,p2r1_mlp_sg_al618_full 
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c4_bag_trk
+wrote /home/vscode/FLAG-SP-GC/subs/eval/compliant/cand_c4_bag_trk.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-12 21:45:47 cand_c4_bag_trk done
+2026-11-12 21:45:47 freeze_score ALLDONE
+2026-11-12 22:27:22 freeze cand_c5_bag2 ng=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_sg_al618_b1_k1,p2r1_sg_al618_b1_k2,p2r1_sg_al618_b1_k3,p2r1_sg_al618_b1_k4,p2r1_mlp_sg_al618_k1,p2r1_mlp_sg_al618_k2,p2r1_mlp_sg_al618_k3,p2r1_mlp_sg_al618_k4,p2r1_mlp_sg_al618_full,p2r1_mlp_sg_al618_b1_k1,p2r1_mlp_sg_al618_b1_k2,p2r1_mlp_sg_al618_b1_k3,p2r1_mlp_sg_al618_b1_k4 g=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_sg_al618_b1_k1,p2r1_sg_al618_b1_k2,p2r1_sg_al618_b1_k3,p2r1_sg_al618_b1_k4,p2r1_mlp_sg_al618_k1,p2r1_mlp_sg_al618_k2,p2r1_mlp_sg_al618_k3,p2r1_mlp_sg_al618_k4,p2r1_mlp_sg_al618_full,p2r1_mlp_sg_al618_b1_k1,p2r1_mlp_sg_al618_b1_k2,p2r1_mlp_sg_al618_b1_k3,p2r1_mlp_sg_al618_b1_k4 
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c5_bag2
+wrote /home/vscode/FLAG-SP-GC/subs/eval/compliant/cand_c5_bag2.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-12 22:29:52 cand_c5_bag2 done
+2026-11-12 22:29:52 freeze_score ALLDONE
+2026-11-12 22:30:22 freeze cand_c3_bag_flip ng=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_mlp_sg_al618_k1,p2r1_mlp_sg_al618_k2,p2r1_mlp_sg_al618_k3,p2r1_mlp_sg_al618_k4,p2r1_mlp_sg_al618_full g=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_mlp_sg_al618_k1,p2r1_mlp_sg_al618_k2,p2r1_mlp_sg_al618_k3,p2r1_mlp_sg_al618_k4,p2r1_mlp_sg_al618_full --face-flip
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c3_bag_flip
+wrote /home/vscode/FLAG-SP-GC/subs/eval/compliant/cand_c3_bag_flip.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-12 22:32:05 cand_c3_bag_flip done
+2026-11-12 22:32:05 freeze_score ALLDONE

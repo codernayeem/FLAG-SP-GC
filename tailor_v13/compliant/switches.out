@@ -1,0 +1,41 @@
+{'switch': 'own', 'comp': 'p2r1_sg_al618', 'ng_en': 17.01, 'ng_bn': 13.86, 'g_en': 25.84, 'g_bn': 25.76, 'eval_est': 20.62}
+{'switch': 'own', 'comp': 'p2r1_mlp_sg_al618', 'ng_en': 13.92, 'ng_bn': 18.59, 'g_en': 18.84, 'g_bn': 29.92, 'eval_est': 20.32}
+{'switch': 'own', 'comp': 'sg+mlp', 'ng_en': 15.15, 'ng_bn': 14.82, 'g_en': 21.05, 'g_bn': 27.32, 'eval_est': 19.59}
+WARNING voxblink2/pe_core_l14: 1 of 1943 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1943 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1943 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1943 sha1 missing, zero block
+{'switch': 'degender_g', 'comp': 'p2r1_sg_al618', 'ng_en': 17.01, 'ng_bn': 13.86, 'g_en': 28.23, 'g_bn': 25.92, 'eval_est': 21.26}
+{'switch': 'degender_g', 'comp': 'p2r1_mlp_sg_al618', 'ng_en': 13.92, 'ng_bn': 18.59, 'g_en': 20.29, 'g_bn': 29.92, 'eval_est': 20.68}
+{'switch': 'degender_g', 'comp': 'sg+mlp', 'ng_en': 15.15, 'ng_bn': 14.82, 'g_en': 23.19, 'g_bn': 28.53, 'eval_est': 20.42}
+{'switch': 'age_g', 'comp': 'p2r1_sg_al618', 'ng_en': 17.01, 'ng_bn': 13.86, 'g_en': 27.27, 'g_bn': 24.93, 'eval_est': 20.77}
+{'switch': 'age_g', 'comp': 'p2r1_mlp_sg_al618', 'ng_en': 13.92, 'ng_bn': 18.59, 'g_en': 21.53, 'g_bn': 30.7, 'eval_est': 21.18}
+{'switch': 'age_g', 'comp': 'sg+mlp', 'ng_en': 15.15, 'ng_bn': 14.82, 'g_en': 21.74, 'g_bn': 27.7, 'eval_est': 19.85}
+{'switch': 'age_conf', 'comp': 'p2r1_sg_al618', 'ng_en': 15.98, 'ng_bn': 13.86, 'g_en': 25.84, 'g_bn': 25.76, 'eval_est': 20.36}
+{'switch': 'age_conf', 'comp': 'p2r1_mlp_sg_al618', 'ng_en': 15.15, 'ng_bn': 17.57, 'g_en': 18.84, 'g_bn': 29.92, 'eval_est': 20.37}
+{'switch': 'age_conf', 'comp': 'sg+mlp', 'ng_en': 15.46, 'ng_bn': 13.82, 'g_en': 21.05, 'g_bn': 27.32, 'eval_est': 19.41}
+{'switch': 'p032scoring', 'comp': 'p2r1_sg_al618', 'ng_en': 15.98, 'ng_bn': 13.86, 'g_en': 26.32, 'g_bn': 26.48, 'eval_est': 20.66}
+{'switch': 'p032scoring', 'comp': 'p2r1_mlp_sg_al618', 'ng_en': 15.15, 'ng_bn': 17.57, 'g_en': 21.74, 'g_bn': 29.92, 'eval_est': 21.09}
+{'switch': 'p032scoring', 'comp': 'sg+mlp', 'ng_en': 15.46, 'ng_bn': 13.82, 'g_en': 22.97, 'g_bn': 28.45, 'eval_est': 20.18}
+{'switch': 'nocues', 'comp': 'p2r1_sg_al618', 'ng_en': 16.16, 'ng_bn': 15.58, 'g_en': 25.84, 'g_bn': 25.76, 'eval_est': 20.84}
+{'switch': 'nocues', 'comp': 'p2r1_mlp_sg_al618', 'ng_en': 16.16, 'ng_bn': 21.04, 'g_en': 18.84, 'g_bn': 29.92, 'eval_est': 21.49}
+{'switch': 'nocues', 'comp': 'sg+mlp', 'ng_en': 14.14, 'ng_bn': 17.08, 'g_en': 21.05, 'g_bn': 27.32, 'eval_est': 19.9}
+     switch              comp  ng_en  ng_bn  g_en  g_bn  eval_est
+        own     p2r1_sg_al618  17.01  13.86 25.84 25.76     20.62
+        own p2r1_mlp_sg_al618  13.92  18.59 18.84 29.92     20.32
+        own            sg+mlp  15.15  14.82 21.05 27.32     19.58
+ degender_g     p2r1_sg_al618  17.01  13.86 28.23 25.92     21.26
+ degender_g p2r1_mlp_sg_al618  13.92  18.59 20.29 29.92     20.68
+ degender_g            sg+mlp  15.15  14.82 23.19 28.53     20.42
+      age_g     p2r1_sg_al618  17.01  13.86 27.27 24.93     20.77
+      age_g p2r1_mlp_sg_al618  13.92  18.59 21.53 30.70     21.18
+      age_g            sg+mlp  15.15  14.82 21.74 27.70     19.85
+   age_conf     p2r1_sg_al618  15.98  13.86 25.84 25.76     20.36
+   age_conf p2r1_mlp_sg_al618  15.15  17.57 18.84 29.92     20.37
+   age_conf            sg+mlp  15.46  13.82 21.05 27.32     19.41
+p032scoring     p2r1_sg_al618  15.98  13.86 26.32 26.48     20.66
+p032scoring p2r1_mlp_sg_al618  15.15  17.57 21.74 29.92     21.10
+p032scoring            sg+mlp  15.46  13.82 22.97 28.45     20.18
+     nocues     p2r1_sg_al618  16.16  15.58 25.84 25.76     20.84
+     nocues p2r1_mlp_sg_al618  16.16  21.04 18.84 29.92     21.49
+     nocues            sg+mlp  14.14  17.08 21.05 27.32     19.90

@@ -1,0 +1,4 @@
+cand,ng_en,ng_bn,g_en,g_bn,eval_est
+E3 sg-variant bag alone,17.17,13.82,25.36,26.2,20.6375
+E3 sg-variant bag + mlp,15.66,14.07,19.32,27.89,19.235
+ref sg + mlp,15.15,14.82,21.05,27.32,19.585
