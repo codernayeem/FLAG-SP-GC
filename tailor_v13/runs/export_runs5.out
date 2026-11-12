@@ -1,0 +1,156 @@
+464 runs with dev est < 20.0; 250 to export
+WARNING voxblink2/pe_core_g14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_g14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_k3', 'run_dir': 'tailor_v7/runs/20261110T143026Z_p2r1_fn_r100_clip_l12_g_peg_g09_k3', 'dev_repro_maxdiff': 9.934107464415476e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_k3.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg', 'run_dir': 'tailor_v7/runs/20261030T010223Z_p2r1_fn_farl_cliph_l12_g_peg', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_full', 'run_dir': 'tailor_v7/runs/20261030T011605Z_p2r1_fn_farl_cliph_l12_g_peg_full', 'dev_repro_maxdiff': 8.940696716308594e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_full.zip'}
+{'name': 'p2r1_mlp_l12_g_peg', 'run_dir': 'tailor_v7/runs/20261030T005603Z_p2r1_mlp_l12_g_peg', 'dev_repro_maxdiff': 1.6391277313232422e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg.zip'}
+WARNING voxblink2/pe_core_g14: 1 of 1943 sha1 missing, zero block
+{'name': 'p2r1_mlp_l12_g_pemg', 'run_dir': 'tailor_v7/runs/20261102T170848Z_p2r1_mlp_l12_g_pemg', 'dev_repro_maxdiff': 1.701215902975839e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s345', 'run_dir': 'tailor_v7/runs/20261031T131219Z_p2r1_fn_farl_cliph_l12_g_peg_s345', 'dev_repro_maxdiff': 9.934107464415476e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s345.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s345_full', 'run_dir': 'tailor_v7/runs/20261031T133707Z_p2r1_fn_farl_cliph_l12_g_peg_s345_full', 'dev_repro_maxdiff': 1.0927518212522358e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s345_full.zip'}
+{'name': 'p2r1_mlpr100_l12_g_peg_s0_k1', 'run_dir': 'tailor_v7/runs/20261110T163924Z_p2r1_mlpr100_l12_g_peg_s0_k1', 'dev_repro_maxdiff': 1.4901161193847656e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpr100_l12_g_peg_s0_k1.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_full', 'run_dir': 'tailor_v7/runs/20261030T011151Z_p2r1_mlp_l12_g_peg_full', 'dev_repro_maxdiff': 1.4901161193847656e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_full.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_full', 'run_dir': 'tailor_v7/runs/20261102T174518Z_p2r1_mlp_l12_g_pemg_full', 'dev_repro_maxdiff': 1.4901161193847656e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_full.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_peg_s0', 'run_dir': 'tailor_v7/runs/20261108T133650Z_p2r1_mlpfarl_l12_g_peg_s0', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_peg_s0.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_peg_s0_full', 'run_dir': 'tailor_v7/runs/20261108T133928Z_p2r1_mlpfarl_l12_g_peg_s0_full', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_peg_s0_full.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_s345', 'run_dir': 'tailor_v7/runs/20261031T130953Z_p2r1_mlp_l12_g_peg_s345', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s345.zip'}
+{'name': 'p2r1_mlpr100_l12_g_peg_s0_k2', 'run_dir': 'tailor_v7/runs/20261110T165627Z_p2r1_mlpr100_l12_g_peg_s0_k2', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpr100_l12_g_peg_s0_k2.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_s345', 'run_dir': 'tailor_v7/runs/20261102T184538Z_p2r1_mlp_l12_g_pemg_s345', 'dev_repro_maxdiff': 1.7881393432617188e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_s345.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_peg_s345', 'run_dir': 'tailor_v7/runs/20261108T134159Z_p2r1_mlpfarl_l12_g_peg_s345', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_peg_s345.zip'}
+{'name': 'p2r1_mlpr100_l12_g_peg_s0_k3', 'run_dir': 'tailor_v7/runs/20261110T171521Z_p2r1_mlpr100_l12_g_peg_s0_k3', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpr100_l12_g_peg_s0_k3.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_s345_full', 'run_dir': 'tailor_v7/runs/20261031T133441Z_p2r1_mlp_l12_g_peg_s345_full', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s345_full.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_s345_full', 'run_dir': 'tailor_v7/runs/20261102T191631Z_p2r1_mlp_l12_g_pemg_s345_full', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_s345_full.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_peg_s345_full', 'run_dir': 'tailor_v7/runs/20261108T134421Z_p2r1_mlpfarl_l12_g_peg_s345_full', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_peg_s345_full.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s678', 'run_dir': 'tailor_v7/runs/20261108T180640Z_p2r1_fn_farl_cliph_l12_g_peg_s678', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s678.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_s678', 'run_dir': 'tailor_v7/runs/20261108T175942Z_p2r1_mlp_l12_g_peg_s678', 'dev_repro_maxdiff': 1.7881393432617188e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s678.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_rep', 'run_dir': 'tailor_v7/runs/20261108T174222Z_p2r1_mlp_l12_g_pemg_rep', 'dev_repro_maxdiff': 1.6887982684510305e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_rep.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s678_full', 'run_dir': 'tailor_v7/runs/20261108T180858Z_p2r1_fn_farl_cliph_l12_g_peg_s678_full', 'dev_repro_maxdiff': 1.0927518212522358e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s678_full.zip'}
+{'name': 'p2r1_mlpr100_l12_g_peg_s0_k4', 'run_dir': 'tailor_v7/runs/20261110T173043Z_p2r1_mlpr100_l12_g_peg_s0_k4', 'dev_repro_maxdiff': 1.7881393432617188e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpr100_l12_g_peg_s0_k4.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_fl50', 'run_dir': 'tailor_v7/runs/20261109T003404Z_p2r1_fn_farl_cliph_l12_g_peg_s0_fl50', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_fl50.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k1', 'run_dir': 'tailor_v7/runs/20261111T162818Z_p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k1', 'dev_repro_maxdiff': 9.934107458864361e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k1.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_s678_full', 'run_dir': 'tailor_v7/runs/20261108T180319Z_p2r1_mlp_l12_g_peg_s678_full', 'dev_repro_maxdiff': 1.7881393432617188e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s678_full.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_fl50_full', 'run_dir': 'tailor_v7/runs/20261109T003628Z_p2r1_fn_farl_cliph_l12_g_peg_s0_fl50_full', 'dev_repro_maxdiff': 9.934107464415476e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_fl50_full.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k2', 'run_dir': 'tailor_v7/runs/20261111T163236Z_p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k2', 'dev_repro_maxdiff': 9.934107464415476e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k2.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_full_rep', 'run_dir': 'tailor_v7/runs/20261108T174542Z_p2r1_mlp_l12_g_pemg_full_rep', 'dev_repro_maxdiff': 1.4901161193847656e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_full_rep.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k3', 'run_dir': 'tailor_v7/runs/20261111T163623Z_p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k3', 'dev_repro_maxdiff': 9.934107464415476e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k3.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k4', 'run_dir': 'tailor_v7/runs/20261111T164002Z_p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k4', 'dev_repro_maxdiff': 9.934107458864361e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_noregion_k4.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_s0_fl50', 'run_dir': 'tailor_v7/runs/20261108T235852Z_p2r1_mlp_l12_g_peg_s0_fl50', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s0_fl50.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_s678', 'run_dir': 'tailor_v7/runs/20261108T182326Z_p2r1_mlp_l12_g_pemg_s678', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_s678.zip'}
+WARNING voxblink2/pe_core_g14: 1 of 1943 sha1 missing, zero block
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_nolate_k3', 'run_dir': 'tailor_v7/runs/20261111T165046Z_p2r1_fn_r100_clip_l12_g_peg_g09_nolate_k3', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_nolate_k3.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_nce_k3', 'run_dir': 'tailor_v7/runs/20261111T170620Z_p2r1_fn_r100_clip_l12_g_peg_g09_nce_k3', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_nce_k3.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_s0_fl50_full', 'run_dir': 'tailor_v7/runs/20261109T000609Z_p2r1_mlp_l12_g_peg_s0_fl50_full', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s0_fl50_full.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_s678_full', 'run_dir': 'tailor_v7/runs/20261108T182745Z_p2r1_mlp_l12_g_pemg_s678_full', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_s678_full.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_g09_k1', 'run_dir': 'tailor_v7/runs/20261110T135951Z_p2r1_fn_farl_cliph_l12_g_peg_g09_k1', 'dev_repro_maxdiff': 1.291433970040945e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_g09_k1.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_steps2k_k3', 'run_dir': 'tailor_v7/runs/20261111T180001Z_p2r1_fn_r100_clip_l12_g_peg_g09_steps2k_k3', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_steps2k_k3.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_e_s2', 'run_dir': 'tailor_v6/runs/20261025T130341Z_p2r1_fn_r100_clip_l12_e_s2', 'dev_repro_maxdiff': 1.4901161193847656e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_e_s2.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_fl50', 'run_dir': 'tailor_v7/runs/20261109T005019Z_p2r1_mlp_l12_g_pemg_fl50', 'dev_repro_maxdiff': 1.4901161193847656e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_fl50.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_g09_k2', 'run_dir': 'tailor_v7/runs/20261110T141846Z_p2r1_fn_farl_cliph_l12_g_peg_g09_k2', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_g09_k2.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_e_s2_full', 'run_dir': 'tailor_v6/runs/20261025T131308Z_p2r1_fn_r100_clip_l12_e_s2_full', 'dev_repro_maxdiff': 9.934107464415476e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_e_s2_full.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g9', 'run_dir': 'tailor_v7/runs/20261028T191118Z_p2r1_fn_r100_clip_l12_g9', 'dev_repro_maxdiff': 9.934107458864361e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g9.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g9_full', 'run_dir': 'tailor_v7/runs/20261028T191900Z_p2r1_fn_r100_clip_l12_g9_full', 'dev_repro_maxdiff': 9.934107458864361e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g9_full.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_fl50_full', 'run_dir': 'tailor_v7/runs/20261109T005446Z_p2r1_mlp_l12_g_pemg_fl50_full', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_fl50_full.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_g09_k3', 'run_dir': 'tailor_v7/runs/20261110T143752Z_p2r1_fn_farl_cliph_l12_g_peg_g09_k3', 'dev_repro_maxdiff': 1.2045105298591485e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_g09_k3.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_e_s2_s345', 'run_dir': 'tailor_v7/runs/20261031T125737Z_p2r1_fn_r100_clip_l12_e_s2_s345', 'dev_repro_maxdiff': 9.934107464415476e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_e_s2_s345.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_nope_k1', 'run_dir': 'tailor_v7/runs/20261111T174534Z_p2r1_fn_r100_clip_l12_g_peg_g09_nope_k1', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_nope_k1.zip'}
+WARNING voxblink2/pe_core_g14: 1 of 1943 sha1 missing, zero block
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_g09_k4', 'run_dir': 'tailor_v7/runs/20261110T145652Z_p2r1_fn_farl_cliph_l12_g_peg_g09_k4', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_g09_k4.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_nope_k3', 'run_dir': 'tailor_v7/runs/20261111T175103Z_p2r1_fn_r100_clip_l12_g_peg_g09_nope_k3', 'dev_repro_maxdiff': 1.2045105298591485e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_nope_k3.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_peg_s0_k1', 'run_dir': 'tailor_v7/runs/20261110T164538Z_p2r1_mlpfarl_l12_g_peg_s0_k1', 'dev_repro_maxdiff': 1.3907750445740774e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_peg_s0_k1.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_g09_nope_k4', 'run_dir': 'tailor_v7/runs/20261111T175249Z_p2r1_fn_r100_clip_l12_g_peg_g09_nope_k4', 'dev_repro_maxdiff': 1.339552303152372e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_g09_nope_k4.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_s8', 'run_dir': 'tailor_v8/runs/20261028T211227Z_p2r1_fn_r100_clip_l12_s8', 'dev_repro_maxdiff': 1.0927518206971243e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_s8.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_peg_s0_k2', 'run_dir': 'tailor_v7/runs/20261110T170308Z_p2r1_mlpfarl_l12_g_peg_s0_k2', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_peg_s0_k2.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_s8_full', 'run_dir': 'tailor_v8/runs/20261028T212237Z_p2r1_fn_r100_clip_l12_s8_full', 'dev_repro_maxdiff': 8.940696716308594e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_s8_full.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_g09_k1', 'run_dir': 'tailor_v7/runs/20261110T135646Z_p2r1_mlp_l12_g_peg_g09_k1', 'dev_repro_maxdiff': 1.3907750445740774e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_g09_k1.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_peg_s0_k3', 'run_dir': 'tailor_v7/runs/20261110T172045Z_p2r1_mlpfarl_l12_g_peg_s0_k3', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_peg_s0_k3.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_peg_s0_k4', 'run_dir': 'tailor_v7/runs/20261110T173605Z_p2r1_mlpfarl_l12_g_peg_s0_k4', 'dev_repro_maxdiff': 1.4901161193847656e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_peg_s0_k4.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1943 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1943 sha1 missing, zero block
+{'name': 'p2r1_mlp_l12_e_s2', 'run_dir': 'tailor_v6/runs/20261025T130833Z_p2r1_mlp_l12_e_s2', 'dev_repro_maxdiff': 1.589457194056676e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_e_s2.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_g09_k2', 'run_dir': 'tailor_v7/runs/20261110T141548Z_p2r1_mlp_l12_g_peg_g09_k2', 'dev_repro_maxdiff': 1.6142924626205701e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_g09_k2.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_mlp_l12_e_s2_full', 'run_dir': 'tailor_v6/runs/20261025T132006Z_p2r1_mlp_l12_e_s2_full', 'dev_repro_maxdiff': 1.5894571941954538e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_e_s2_full.zip'}
+{'name': 'p2r1_mlp_l12_g9', 'run_dir': 'tailor_v7/runs/20261028T191501Z_p2r1_mlp_l12_g9', 'dev_repro_maxdiff': 1.6887982684510305e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g9.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_pemg', 'run_dir': 'tailor_v7/runs/20261108T134646Z_p2r1_mlpfarl_l12_g_pemg', 'dev_repro_maxdiff': 1.9868214928830952e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_pemg.zip'}
+{'name': 'p2r1_mlp_l12_g9_full', 'run_dir': 'tailor_v7/runs/20261028T192257Z_p2r1_mlp_l12_g9_full', 'dev_repro_maxdiff': 1.7881393432617188e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g9_full.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_pemg_full', 'run_dir': 'tailor_v7/runs/20261108T134934Z_p2r1_mlpfarl_l12_g_pemg_full', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_pemg_full.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_g09_k3', 'run_dir': 'tailor_v7/runs/20261110T143452Z_p2r1_mlp_l12_g_peg_g09_k3', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_g09_k3.zip'}
+{'name': 'p2r1_mlp_l12_e_s2_s345', 'run_dir': 'tailor_v7/runs/20261031T130133Z_p2r1_mlp_l12_e_s2_s345', 'dev_repro_maxdiff': 1.5894571941954538e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_e_s2_s345.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_pemg_s345', 'run_dir': 'tailor_v7/runs/20261108T135215Z_p2r1_mlpfarl_l12_g_pemg_s345', 'dev_repro_maxdiff': 1.5894571936403423e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_pemg_s345.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_pemg_s345_full', 'run_dir': 'tailor_v7/runs/20261108T135453Z_p2r1_mlpfarl_l12_g_pemg_s345_full', 'dev_repro_maxdiff': 1.2914339703185007e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_pemg_s345_full.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_k1', 'run_dir': 'tailor_v7/runs/20261110T140617Z_p2r1_mlp_l12_g_pemg_k1', 'dev_repro_maxdiff': 1.9371509552001953e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_k1.zip'}
+{'name': 'p2r1_mlp_l12_e_s2_s345_full', 'run_dir': 'tailor_v7/runs/20261031T132650Z_p2r1_mlp_l12_e_s2_s345_full', 'dev_repro_maxdiff': 1.7881393432617188e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_e_s2_s345_full.zip'}
+{'name': 'p2r1_mlp_l12_s8', 'run_dir': 'tailor_v8/runs/20261028T211717Z_p2r1_mlp_l12_s8', 'dev_repro_maxdiff': 1.4156103134155273e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_s8.zip'}
+{'name': 'p2r1_mlp_l12_s8_full', 'run_dir': 'tailor_v8/runs/20261028T212746Z_p2r1_mlp_l12_s8_full', 'dev_repro_maxdiff': 1.2914339703185007e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_s8_full.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_g09_k4', 'run_dir': 'tailor_v7/runs/20261110T145353Z_p2r1_mlp_l12_g_peg_g09_k4', 'dev_repro_maxdiff': 1.5894571940219815e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_g09_k4.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_pemg_k3', 'run_dir': 'tailor_v7/runs/20261110T144734Z_p2r1_fn_farl_cliph_l12_g_pemg_k3', 'dev_repro_maxdiff': 1.552204291002668e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_pemg_k3.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_e_s2', 'run_dir': 'tailor_v6/runs/20261025T131108Z_p2r1_fn_farl_cliph_l12_e_s2', 'dev_repro_maxdiff': 1.4404455819794215e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_e_s2.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_farl_cliph_l12_e_s2_full', 'run_dir': 'tailor_v6/runs/20261025T133139Z_p2r1_fn_farl_cliph_l12_e_s2_full', 'dev_repro_maxdiff': 9.934107464415476e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_e_s2_full.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1943 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1943 sha1 missing, zero block
+{'name': 'p2r1_fn_farl_cliph_l12_g9', 'run_dir': 'tailor_v7/runs/20261028T191721Z_p2r1_fn_farl_cliph_l12_g9', 'dev_repro_maxdiff': 1.0927518206971243e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g9.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_e_s2_s345', 'run_dir': 'tailor_v7/runs/20261031T130355Z_p2r1_fn_farl_cliph_l12_e_s2_s345', 'dev_repro_maxdiff': 9.934107458864361e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_e_s2_s345.zip'}
+{'name': 'p2r1_mlp_l12_g_pe', 'run_dir': 'tailor_v7/runs/20261026T001153Z_p2r1_mlp_l12_g_pe', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pe.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_pemg_k1', 'run_dir': 'tailor_v7/runs/20261110T165410Z_p2r1_mlpfarl_l12_g_pemg_k1', 'dev_repro_maxdiff': 1.5894571941954538e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_pemg_k1.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_e_s2_s345_full', 'run_dir': 'tailor_v7/runs/20261031T132900Z_p2r1_fn_farl_cliph_l12_e_s2_s345_full', 'dev_repro_maxdiff': 8.940696716308594e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_e_s2_s345_full.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_s8', 'run_dir': 'tailor_v8/runs/20261028T212018Z_p2r1_fn_farl_cliph_l12_s8', 'dev_repro_maxdiff': 9.934107464415476e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_s8.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_s8_full', 'run_dir': 'tailor_v8/runs/20261028T213050Z_p2r1_fn_farl_cliph_l12_s8_full', 'dev_repro_maxdiff': 8.940696716308594e-08, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_s8_full.zip'}
+{'name': 'p2r1_mlp_l12_g_pe_full', 'run_dir': 'tailor_v7/runs/20261026T002505Z_p2r1_mlp_l12_g_pe_full', 'dev_repro_maxdiff': 1.4901161193847656e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pe_full.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_pemg_k2', 'run_dir': 'tailor_v7/runs/20261110T171228Z_p2r1_mlpfarl_l12_g_pemg_k2', 'dev_repro_maxdiff': 1.5397866566513319e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_pemg_k2.zip'}
+{'name': 'p2r1_mlp_l12_g9pe', 'run_dir': 'tailor_v7/runs/20261028T193138Z_p2r1_mlp_l12_g9pe', 'dev_repro_maxdiff': 1.2914339703185007e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g9pe.zip'}
+WARNING voxblink2/pe_core_g14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_mlp_l12_g9pe_full', 'run_dir': 'tailor_v7/runs/20261028T194150Z_p2r1_mlp_l12_g9pe_full', 'dev_repro_maxdiff': 1.3907750445740774e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g9pe_full.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_k2', 'run_dir': 'tailor_v7/runs/20261110T142515Z_p2r1_mlp_l12_g_pemg_k2', 'dev_repro_maxdiff': 1.5894571941954538e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_k2.zip'}
+{'name': 'p2r1_mlpfarl_l12_g_pemg_k4', 'run_dir': 'tailor_v7/runs/20261110T174356Z_p2r1_mlpfarl_l12_g_pemg_k4', 'dev_repro_maxdiff': 1.7881393432617188e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlpfarl_l12_g_pemg_k4.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_s0_al618', 'run_dir': 'tailor_v7/runs/20261108T142525Z_p2r1_mlp_l12_g_peg_s0_al618', 'dev_repro_maxdiff': 2.039596438407898e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s0_al618.zip'}
+{'name': 'p2r1_mlp_l12_s8pe', 'run_dir': 'tailor_v8/runs/20261028T213900Z_p2r1_mlp_l12_s8pe', 'dev_repro_maxdiff': 1.390775045129189e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_s8pe.zip'}
+WARNING voxblink2/pe_core_g14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_mlp_l12_g_peg_s0_al618_full', 'run_dir': 'tailor_v7/runs/20261108T142957Z_p2r1_mlp_l12_g_peg_s0_al618_full', 'dev_repro_maxdiff': 1.688798269006142e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s0_al618_full.zip'}
+{'name': 'p2r1_mlp_l12_s8pe_full', 'run_dir': 'tailor_v8/runs/20261028T215110Z_p2r1_mlp_l12_s8pe_full', 'dev_repro_maxdiff': 1.539786656512554e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_s8pe_full.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_al618', 'run_dir': 'tailor_v7/runs/20261108T143348Z_p2r1_fn_farl_cliph_l12_g_peg_s0_al618', 'dev_repro_maxdiff': 1.0927518206971243e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_al618.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_al618_full', 'run_dir': 'tailor_v7/runs/20261108T143626Z_p2r1_fn_farl_cliph_l12_g_peg_s0_al618_full', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_al618_full.zip'}
+WARNING voxblink2/pe_core_g14: 1 of 1943 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_g14: 1 of 1943 sha1 missing, zero block
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k1', 'run_dir': 'tailor_v7/runs/20261110T191922Z_p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k1', 'dev_repro_maxdiff': 1.6391277313232422e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k1.zip'}
+{'name': 'p2r1_mlp_l12_g_peg_s0_al618_k1', 'run_dir': 'tailor_v7/runs/20261110T191522Z_p2r1_mlp_l12_g_peg_s0_al618_k1', 'dev_repro_maxdiff': 1.5894571941954538e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s0_al618_k1.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_al618', 'run_dir': 'tailor_v7/runs/20261108T145254Z_p2r1_mlp_l12_g_pemg_al618', 'dev_repro_maxdiff': 1.8874804175172955e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_al618.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_k3', 'run_dir': 'tailor_v7/runs/20261110T144423Z_p2r1_mlp_l12_g_pemg_k3', 'dev_repro_maxdiff': 1.9185245037078857e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_k3.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k2', 'run_dir': 'tailor_v7/runs/20261110T194504Z_p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k2', 'dev_repro_maxdiff': 1.2914339703185007e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k2.zip'}
+{'name': 'p2r1_mlp_l12_g_pemg_al618_full', 'run_dir': 'tailor_v7/runs/20261108T145825Z_p2r1_mlp_l12_g_pemg_al618_full', 'dev_repro_maxdiff': 1.4901161193847656e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_pemg_al618_full.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k3', 'run_dir': 'tailor_v7/runs/20261110T201204Z_p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k3', 'dev_repro_maxdiff': 1.0927518206971243e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k3.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1943 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1943 sha1 missing, zero block
+{'name': 'p2r1_mlp_l12_g_peg_s0_al618_k2', 'run_dir': 'tailor_v7/runs/20261110T194113Z_p2r1_mlp_l12_g_peg_s0_al618_k2', 'dev_repro_maxdiff': 1.887480418072407e-07, 'eval_zip': 'subs/eval/all/run__p2r1_mlp_l12_g_peg_s0_al618_k2.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k4', 'run_dir': 'tailor_v7/runs/20261110T204051Z_p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k4', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_al618_k4.zip'}
+WARNING voxblink2/pe_core_g14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_emo6', 'run_dir': 'tailor_v7/runs/20261110T130840Z_p2r1_fn_farl_cliph_l12_g_peg_s0_emo6', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_emo6.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_peg_s0_emo6_full', 'run_dir': 'tailor_v7/runs/20261110T131105Z_p2r1_fn_farl_cliph_l12_g_peg_s0_emo6_full', 'dev_repro_maxdiff': 1.1920928955078125e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_peg_s0_emo6_full.zip'}
+WARNING voxblink2/pe_core_g14: 1 of 1943 sha1 missing, zero block
+Traceback (most recent call last):
+  File "/home/vscode/FLAG-SP-GC/tailor_v13/export_runs.py", line 175, in <module>
+    main()
+  File "/home/vscode/FLAG-SP-GC/tailor_v13/export_runs.py", line 165, in main
+    rows = [r for g in ex.map(group, jobs) for r in g]
+                       ^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/process.py", line 636, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.

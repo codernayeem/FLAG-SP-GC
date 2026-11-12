@@ -113,3 +113,6 @@ test/*.zip
 
 # user-supplied material of the old estimator (identity names): local only
 /ground_truth_v0/old/
+
+# temporary staging
+/dont_touch/

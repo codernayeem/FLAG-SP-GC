@@ -1,0 +1,29 @@
+{'name': 'sys__cand_fam12_peg_pemc_g09', 'dev_est': 16.8575}
+{'name': 'sys__cand_fam8_peg_g09', 'dev_est': 16.9175}
+{'name': 'sys__cand_v13_agengonly', 'dev_est': 16.9}
+{'name': 'sys__cand_v13_al618', 'dev_est': 16.767500000000002}
+{'name': 'sys__cand_v13_all', 'dev_est': 16.33}
+{'name': 'sys__cand_v13_emo6', 'dev_est': 16.6925}
+{'name': 'sys__cand_v13_mlpk', 'dev_est': 16.2875}
+{'name': 'sys__cand_v13_noage', 'dev_est': 17.1025}
+{'name': 'sys__cand_v13_p032half', 'dev_est': 15.985}
+{'name': 'sys__cand_v13_wide', 'dev_est': 16.435000000000002}
+{'name': 'sys__p016_fam6_l12_full', 'dev_est': 20.155}
+{'name': 'sys__p017_fam6_sa20_full', 'dev_est': 19.005}
+{'name': 'sys__p018_fam6_l85_full', 'dev_est': 18.0325}
+{'name': 'sys__p019_fam6_s1sp50_full', 'dev_est': 18.21}
+{'name': 'sys__p020_fam6_v4_5050_full', 'dev_est': 18.067500000000003}
+{'name': 'sys__p021_fam6_add100ft_full', 'dev_est': 17.877499999999998}
+{'name': 'sys__p024_fam6_d1_siglip_full_ageall', 'dev_est': 17.4975}
+{'name': 'sys__p025_fam8_pe_mix', 'dev_est': 17.0825}
+{'name': 'sys__p026_fam8_peg', 'dev_est': 17.055}
+{'name': 'sys__p027_fam12_g09_s6', 'dev_est': 16.9525}
+{'name': 'sys__p028_fam12_g09_s6_agecon', 'dev_est': 16.7025}
+{'name': 'sys__p029_fam12_pemg_s6', 'dev_est': 16.6025}
+{'name': 'sys__p030_fam8_pg_s6', 'dev_est': 16.415}
+{'name': 'sys__p031_fam8_pg_s6_flip', 'dev_est': 16.185000000000002}
+{'name': 'sys__p032_fam8_pg_s6_flip_conf', 'dev_est': 15.912499999999998}
+          n  zips
+kind             
+member  344   100
+system   25    20

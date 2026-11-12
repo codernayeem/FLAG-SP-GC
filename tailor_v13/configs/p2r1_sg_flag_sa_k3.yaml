@@ -1,0 +1,76 @@
+name: p2r1_sg_flag_sa_k3
+seed: 0
+seeds: 3
+split_seed: 0
+split_fold: 3
+face:
+  - facenet
+  - arcface_r100
+  - farl_b16
+  - clip_vith14
+  - pe_core_l14
+  - metaclip2_g14
+voice:
+  - wespeaker_r293
+  - ecapa_sb
+  - wespeaker_r34
+  - aud24_l12
+  - vb2_samr100ft
+  - aud24_l6
+  - aud24_l18
+  - audemo_l6
+model:
+  dim: 256
+  p_in: 0.7
+  hidden: 0
+  tau: 0.05
+  center: true
+  loss: nce
+  w_wg: 3.0
+train:
+  batch: 512
+  steps: 5000
+  lr: 0.001
+  wd: 0.0001
+  warmup: 250
+  aug: false
+  hard_batches: 0.65
+  hard_ids: 32
+  shares:
+    flag: 0.3
+    mavv1: 0.05
+    mavv3: 0
+    vox2dev: 0.25
+    vox2test: 0.05
+    voxblink2: 0.05
+    sa: 0.15
+    savb: 0.15
+  id_groups:
+    sa: tailor_data/work/idsets/vox2dev_southasia.txt
+    savb: tailor_data/work/idsets/vb2_southasia_s2.txt
+  late:
+    from: 0.80
+    shares:
+      flag: 0.50
+      mavv1: 0.0
+      mavv3: 0
+      vox2dev: 0.0
+      vox2test: 0.0
+      voxblink2: 0.0
+      sa: 0.25
+      savb: 0.25
+score:
+  degender: []
+  gender_agree:
+    w: 0.09
+    tracks:
+      - no_gender
+  age_agree:
+    w:
+      no_gender: 0.06
+      gender: 0.0
+rows_snapshot:
+  voxblink2:
+    voice: 32326
+    face: 32569
+

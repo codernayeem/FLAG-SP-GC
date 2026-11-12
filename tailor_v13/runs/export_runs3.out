@@ -1,0 +1,33 @@
+214 runs with dev est < 18; 195 to export
+WARNING voxblink2/pe_core_g14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_g14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_r100_clip_l12_g_peg_s345', 'run_dir': 'tailor_v7/runs/20261031T130541Z_p2r1_fn_r100_clip_l12_g_peg_s345', 'dev_repro_maxdiff': 1.9868214928830952e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_peg_s345.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_pemg', 'run_dir': 'tailor_v7/runs/20261102T164618Z_p2r1_fn_r100_clip_l12_g_pemg', 'dev_repro_maxdiff': 3.0795733133026637e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_pemg.zip'}
+{'name': 'p2r1_fn_farl_cliph_l12_g_pemg', 'run_dir': 'tailor_v7/runs/20261102T173025Z_p2r1_fn_farl_cliph_l12_g_pemg', 'dev_repro_maxdiff': 2.880891164236399e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_pemg.zip'}
+Traceback (most recent call last):
+  File "/home/vscode/FLAG-SP-GC/tailor_v13/export_runs.py", line 170, in <module>
+    main()
+  File "/home/vscode/FLAG-SP-GC/tailor_v13/export_runs.py", line 160, in main
+    rows = [r for g in ex.map(group, jobs) for r in g]
+                       ^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/process.py", line 636, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.

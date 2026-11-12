@@ -1,0 +1,95 @@
+214 runs with dev est < 18; 214 to export
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_r100_clip_l12_g_pe', 'run_dir': 'tailor_v7/runs/20261026T000344Z_p2r1_fn_r100_clip_l12_g_pe', 'dev_repro_maxdiff': 2.5828679403594457e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_pe.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_r100_fc7_clip_l12_e_s2', 'run_dir': 'tailor_v6/runs/20261025T130531Z_p2r1_fn_r100_fc7_clip_l12_e_s2', 'dev_repro_maxdiff': 2.1855036416718043e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_fc7_clip_l12_e_s2.zip'}
+{'name': 'p2r1_fn_r100_fc7_clip_l12_e_s2_full', 'run_dir': 'tailor_v6/runs/20261025T131459Z_p2r1_fn_r100_fc7_clip_l12_e_s2_full', 'dev_repro_maxdiff': 2.880891164236399e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_fc7_clip_l12_e_s2_full.zip'}
+{'name': 'p2r1_fn_r100_fc7_clip_l12_g_pe', 'run_dir': 'tailor_v7/runs/20261026T000557Z_p2r1_fn_r100_fc7_clip_l12_g_pe', 'dev_repro_maxdiff': 2.483526865826313e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_fc7_clip_l12_g_pe.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_r100_clip_l12_g_pe_full', 'run_dir': 'tailor_v7/runs/20261026T002008Z_p2r1_fn_r100_clip_l12_g_pe_full', 'dev_repro_maxdiff': 2.334515253610281e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_pe_full.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_farl_cliph_l12_g_pe_full', 'run_dir': 'tailor_v7/runs/20261026T002844Z_p2r1_fn_farl_cliph_l12_g_pe_full', 'dev_repro_maxdiff': 3.774960835867258e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_pe_full.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_pemc', 'run_dir': 'tailor_v7/runs/20261026T003103Z_p2r1_fn_r100_clip_l12_g_pemc', 'dev_repro_maxdiff': 2.632538477487234e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_pemc.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_r100_fc7_clip_l12_g_pe_full', 'run_dir': 'tailor_v7/runs/20261026T002200Z_p2r1_fn_r100_fc7_clip_l12_g_pe_full', 'dev_repro_maxdiff': 3.3279260000518285e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_fc7_clip_l12_g_pe_full.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+{'name': 'p2r1_fn_farl_cliph_l12_g_pemc', 'run_dir': 'tailor_v7/runs/20261026T010815Z_p2r1_fn_farl_cliph_l12_g_pemc', 'dev_repro_maxdiff': 2.731879552297922e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_farl_cliph_l12_g_pemc.zip'}
+{'name': 'p2r1_fn_r100_clip_l12_g_pemc_full', 'run_dir': 'tailor_v7/runs/20261026T011120Z_p2r1_fn_r100_clip_l12_g_pemc_full', 'dev_repro_maxdiff': 2.657373746328684e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_clip_l12_g_pemc_full.zip'}
+{'name': 'p2r1_fn_r100_fc7_clip_l12_g_pemc', 'run_dir': 'tailor_v7/runs/20261026T003417Z_p2r1_fn_r100_fc7_clip_l12_g_pemc', 'dev_repro_maxdiff': 1.9868214926055394e-07, 'eval_zip': 'subs/eval/all/run__p2r1_fn_r100_fc7_clip_l12_g_pemc.zip'}
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block
+WARNING voxblink2/metaclip2_vith14: 1 of 1986 sha1 missing, zero block
+Traceback (most recent call last):
+  File "/home/vscode/FLAG-SP-GC/tailor_v13/export_runs.py", line 106, in main
+    rows = list(ex.map(one, todo))
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/process.py", line 636, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 451, in result
+    self._condition.wait(timeout)
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 355, in wait
+    waiter.acquire()
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/vscode/FLAG-SP-GC/tailor_v13/export_runs.py", line 118, in <module>
+    main()
+  File "/home/vscode/FLAG-SP-GC/tailor_v13/export_runs.py", line 105, in main
+    with ProcessPoolExecutor(workers) as ex:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py", line 647, in __exit__
+    self.shutdown(wait=True)
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/concurrent/futures/process.py", line 865, in shutdown
+    self._executor_manager_thread.join()
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1149, in join
+    self._wait_for_tstate_lock()
+  File "/home/vscode/.local/share/uv/python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/threading.py", line 1169, in _wait_for_tstate_lock
+    if lock.acquire(block, timeout):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+WARNING voxblink2/pe_core_l14: 1 of 1986 sha1 missing, zero block

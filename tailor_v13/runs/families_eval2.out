@@ -1,0 +1,8 @@
+families ready: ['steps2k', 'nolate', 'noregion']
+{'family': 'steps2k', 'dev_era_decision': '4000 steps', 'bench_d': np.float64(0.274), 'bench_se': np.float64(0.077), 'bench_d_flag_heard_no_gender': np.float64(0.028), 'bench_d_mav_unheard_no_gender': np.float64(0.361), 'bench_d_flag_heard_gender': np.float64(0.097), 'bench_d_mav_unheard_gender': np.float64(0.611), 'dev_est_d': 0.035, 'dev_est_var': 17.152, 'dev_est_base': 17.117}
+{'family': 'nolate', 'dev_era_decision': 'two-phase late sampling ON', 'bench_d': np.float64(0.347), 'bench_se': np.float64(0.09), 'bench_d_flag_heard_no_gender': np.float64(-0.069), 'bench_d_mav_unheard_no_gender': np.float64(0.347), 'bench_d_flag_heard_gender': np.float64(-0.042), 'bench_d_mav_unheard_gender': np.float64(1.153), 'dev_est_d': 0.038, 'dev_est_var': 17.155, 'dev_est_base': 17.117}
+{'family': 'noregion', 'dev_era_decision': 'SA id groups + late phase ON (tailor_v3/v4 lever)', 'bench_d': np.float64(0.892), 'bench_se': np.float64(0.136), 'bench_d_flag_heard_no_gender': np.float64(0.069), 'bench_d_mav_unheard_no_gender': np.float64(0.833), 'bench_d_flag_heard_gender': np.float64(0.236), 'bench_d_mav_unheard_gender': np.float64(2.431), 'dev_est_d': 0.508, 'dev_est_var': 17.625, 'dev_est_base': 17.117}
+  family                                  dev_era_decision  dev_est_d  bench_d  bench_se
+ steps2k                                        4000 steps      0.035    0.274     0.077
+  nolate                        two-phase late sampling ON      0.038    0.347     0.090
+noregion SA id groups + late phase ON (tailor_v3/v4 lever)      0.508    0.892     0.136
