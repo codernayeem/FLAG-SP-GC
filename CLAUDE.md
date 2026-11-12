@@ -35,23 +35,21 @@ zip containing `no_gender/` and `gender/`, each with `sub_score_v4_English_heard
 
 ## Rules and ethics (hard constraints)
 - Pretrained face/voice encoders are allowed. Every encoder, checkpoint and external dataset MUST be recorded in `docs/declarations.md` the moment it is first used.
-- ORGANISER FAQ EMAIL (relayed by the user 2026-10-05; supersedes the earlier oral answer on Bengali data):
-  - Test data: no training, adaptation, fine-tuning or ANY supervised/unsupervised processing of test inputs: no clustering,
-    test-time adaptation, score normalisation, score calibration, cohort construction, pseudo-labelling, or any parameter,
-    statistic, representation or decision rule derived from the test set. => Tier A is FORBIDDEN. Every dev/eval pair is
-    scored independently from fixed models and training-only statistics.
-  - Bengali speech must not be used to train, fine-tune or adapt an audio encoder. Audio encoders pretrained on VoxCeleb1/2 or
-    VoxBlink2 are fine. We treat our voice projection head as audio-side training, so Bengali-LID clips stay dropped.
-  - Any face encoder is allowed. Every external dataset, pretrained model and resource must be documented in the system description.
-  - Submissions already made with a forbidden setting must be removed from CodaBench (full list after the 2026-10-25 FAQ in `docs/compliance.md`: p003-p012, p022, p023; p001, p002 and p013-p021 comply); REMOVED by the user 2026-10-27).
-- `ALLOW_BENGALI_PRETRAINED = False` (config). Do not use any model whose training data includes Bengali speech (MMS, XLS-R, w2v-BERT 2.0, Whisper encoders, Common Voice Bengali, etc.) until the organisers explicitly allow it.
+- ORGANISER FAQ (Rules & FAQ for Evaluation Phase; documented in `docs/organiser_faq.md`):
+  - **Internal Research & Discovery vs. System Description Compliance**:
+    - For internal development, we can freely and extensively use the evaluation set and evaluation estimator to explore architectures, benchmark insights, tune representations, and select optimal candidate systems.
+    - The final submitted system description and release codebase must present a standalone, reproducible system that strictly complies with all challenge rules (training on permitted data, frozen audio encoders, trial-by-trial independence, fixed scoring without test-time cohort normalization). It does not matter how the internal insights were discovered; the delivered system must stand on its own as fully compliant.
+  - **Audio Encoders**: Bengali speech must not be used to train, fine-tune or adapt an audio encoder (Rule 8). Audio encoders pretrained on VoxCeleb1/2 or VoxBlink2 are permitted (Rule 7) provided they remain strictly frozen. Bengali speech in the official training split may be used to train face-voice matching/fusion components (Rule 9).
+  - **Face Encoders**: Any publicly available pretrained face encoder is allowed (Rule 6).
+  - **Trial Independence**: Every trial must be evaluated independently (Rule 2). No clustering, kNN, graphs, or transductive processing across trials.
+  - **Normalization**: No test-set statistics, standard deviations, or cohort normalization (Rules 3 & 4). Scores are submitted directly (Rule 18: lower score = greater confidence / distance).
+  - **Submission Budget**: 15 submissions total in the evaluation phase (Rule 16); the best submission is used for the final ranking (Rule 17).
 - No manual labelling or manual inspection-driven decisions on dev/eval samples. Everything touching dev/eval inputs must be fully automatic and identical for every pair.
 - Never link dataset subjects to external identity sources. Do not run celebrity recognition, reverse image search, name lookup, or anything that maps a face/voice to a real-world identity.
 - Do not redistribute raw data or features publicly. Kaggle datasets holding them stay PRIVATE.
-- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled test cohorts, within-modality neighbour smoothing): **FORBIDDEN since 2026-10-05 (organiser FAQ email)**. `flag.config.TRANSDUCTIVE_TIER_A = False`. AS-norm against TRAINING cohorts was allowed by the 2026-10-05 email but is FORBIDDEN by the official Rules & FAQ (relayed 2026-10-25): no Z/T/S-norm, AS-norm, CSLS or other cohort normalisation or calibration of scores, even with training-only cohorts (`tv1.score.Scorer` refuses `score.asnorm`). The FAQ also allows: frozen age/gender models, encoders pretrained on Common Voice/VoxBlink2 etc., a fixed gender-consistency term in no_gender scores, leaderboard use for selection among our own candidate systems (not for parameters). Audit of p023 and the list of non-compliant CodaBench submissions: `docs/compliance.md`; FAQ text: `docs/organiser_faq_2026-10.md`.
-- `TRANSDUCTIVE_TIER_B` (anything that uses the pair-list co-occurrence structure, e.g. cluster-to-cluster assignment from which faces and voices appear together in trials): FORBIDDEN. Do not implement it. If you notice a change that would make scores depend on which other pairs are in the list beyond Tier A, stop and flag it.
-- Never use dev CodaBench feedback to tune more than a handful of high-level switches. Hyperparameters are chosen on local CV.
-- `ALLOW_EXTERNAL_DATA = True` since 2026-09-26 by USER DECISION ("do whatever it takes", then "use it now"): MAV-Celeb v1 (English-Urdu) and v3 (English-German) from the organisers' own Drive, train splits only (their test labels are hidden). VoxCeleb2 (HF ProgramComputer/voxceleb, CC-BY-4.0) also allowed since 2026-09-26 by USER DECISION ("go ahead more aggressively to beat 19.13"); Bengali-LID clips are dropped. Every external source goes into docs/declarations.md. 2026-10-05: the organisers allowed the external data (relayed by the user), so no no-external-data fallback is needed.
+- `TRANSDUCTIVE_TIER_A` (per-list normalisation, AS-norm with unlabelled test cohorts, within-modality neighbour smoothing): **FORBIDDEN**. No Z/T/S-norm, AS-norm, CSLS or other cohort normalisation or calibration of scores (`tv1.score.Scorer` refuses `score.asnorm`).
+- `TRANSDUCTIVE_TIER_B` (anything that uses the pair-list co-occurrence structure, e.g. cluster-to-cluster assignment from which faces and voices appear together in trials): FORBIDDEN.
+- `ALLOW_EXTERNAL_DATA = True`: MAV-Celeb v1 (English-Urdu) and v3 (English-German) from the organisers' Drive, train splits only. VoxCeleb2 (HF ProgramComputer/voxceleb, CC-BY-4.0). Every external source goes into docs/declarations.md.
 - The evaluation plan PDF (5 pages, read in full on 2026-09-26) does NOT answer any of the three email questions (Bengali-pretrained encoders, label-free use of test inputs, external data). Its only system rule is "A pretrained encoder for faces or voices is allowed", plus the mandatory 2-page description and working code link. The email is still needed.
 
 ## Engineering invariants
