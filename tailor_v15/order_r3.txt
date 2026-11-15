@@ -1,0 +1,1 @@
+S:mavv2_15_b1 S:mavv2_25 S:mavv2_08 S:mavv2_35 S:mavv2_15_noemo S:mavv2_15_noal M:half_f_mav2 S:mav12 S:mav2v3 S:mav2_lessvox S:mav2_p032face S:mav2_segpair S:mav2_intra05 S:mav2_nohard S:proxy05 S:xl05 S:res512 M:lateheavy M:mavv2_05 M:late_lessflag M:segpair M:h512 M:h2048 M:ph03 M:ph07 M:pin08 M:siglip M:steps3k M:steps8k M:peg

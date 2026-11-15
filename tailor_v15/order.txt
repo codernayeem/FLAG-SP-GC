@@ -1,0 +1,1 @@
+S:mav2_p032face_b1 S:mav2_intra05 S:mav2_nohard S:mav2_res1024 S:mav2_res512 S:mav2_flag30 S:mav2_steps8k S:mav2_dim512 S:mav2_pin05 S:mav2_siglip S:proxy05 S:xl05 S:res512 M:lateheavy M:mavv2_05 M:late_lessflag M:h512 M:h2048 M:ph03 M:ph07 M:pin08 M:siglip M:steps3k M:steps8k M:peg

@@ -1,0 +1,286 @@
+2026-11-13 03:31:42 freeze cand_c7_l2bag ng=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_mlp_sg_al618_late_mav2_k1,p2r1_mlp_sg_al618_late_mav2_k2,p2r1_mlp_sg_al618_late_mav2_k3,p2r1_mlp_sg_al618_late_mav2_k4,p2r1_mlp_sg_al618_late_mav2_full g=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_mlp_sg_al618_late_mav2_k1,p2r1_mlp_sg_al618_late_mav2_k2,p2r1_mlp_sg_al618_late_mav2_k3,p2r1_mlp_sg_al618_late_mav2_k4,p2r1_mlp_sg_al618_late_mav2_full
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c7_l2bag
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c7_l2bag.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-13 03:33:49 cand_c7_l2bag done
+2026-11-13 03:33:49 freeze cand_c7b_l2bag2 ng=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_sg_al618_b1_k1,p2r1_sg_al618_b1_k2,p2r1_sg_al618_b1_k3,p2r1_sg_al618_b1_k4,p2r1_mlp_sg_al618_late_mav2_k1,p2r1_mlp_sg_al618_late_mav2_k2,p2r1_mlp_sg_al618_late_mav2_k3,p2r1_mlp_sg_al618_late_mav2_k4,p2r1_mlp_sg_al618_late_mav2_full,p2r1_mlp_sg_al618_late_mav2_b1_k1,p2r1_mlp_sg_al618_late_mav2_b1_k2,p2r1_mlp_sg_al618_late_mav2_b1_k3,p2r1_mlp_sg_al618_late_mav2_b1_k4 g=p2r1_sg_al618_k1,p2r1_sg_al618_k2,p2r1_sg_al618_k3,p2r1_sg_al618_k4,p2r1_sg_al618_full,p2r1_sg_al618_b1_k1,p2r1_sg_al618_b1_k2,p2r1_sg_al618_b1_k3,p2r1_sg_al618_b1_k4,p2r1_mlp_sg_al618_late_mav2_k1,p2r1_mlp_sg_al618_late_mav2_k2,p2r1_mlp_sg_al618_late_mav2_k3,p2r1_mlp_sg_al618_late_mav2_k4,p2r1_mlp_sg_al618_late_mav2_full,p2r1_mlp_sg_al618_late_mav2_b1_k1,p2r1_mlp_sg_al618_late_mav2_b1_k2,p2r1_mlp_sg_al618_late_mav2_b1_k3,p2r1_mlp_sg_al618_late_mav2_b1_k4
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c7b_l2bag2
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c7b_l2bag2.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-13 03:36:53 cand_c7b_l2bag2 done
+2026-11-13 03:36:53 freeze15 ALLDONE
+2026-11-13 15:26:24 freeze cand_c8_sh ng=p2r1_sg_al618_mavv2_15_k1,p2r1_sg_al618_mavv2_15_k2,p2r1_sg_al618_mavv2_15_k3,p2r1_sg_al618_mavv2_15_k4,p2r1_sg_al618_mavv2_15_full,p2r1_sg_al618_late_mav2_k1,p2r1_sg_al618_late_mav2_k2,p2r1_sg_al618_late_mav2_k3,p2r1_sg_al618_late_mav2_k4 g=p2r1_sg_al618_mavv2_15_k1,p2r1_sg_al618_mavv2_15_k2,p2r1_sg_al618_mavv2_15_k3,p2r1_sg_al618_mavv2_15_k4,p2r1_sg_al618_mavv2_15_full,p2r1_sg_al618_late_mav2_k1,p2r1_sg_al618_late_mav2_k2,p2r1_sg_al618_late_mav2_k3,p2r1_sg_al618_late_mav2_k4
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c8_sh
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c8_sh.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-13 15:27:58 cand_c8_sh done
+2026-11-13 15:27:58 freeze15 ALLDONE
+2026-11-13 15:45:47 freeze cand_c8b_sh2 ng=p2r1_sg_al618_mavv2_15_k1,p2r1_sg_al618_mavv2_15_k2,p2r1_sg_al618_mavv2_15_k3,p2r1_sg_al618_mavv2_15_k4,p2r1_sg_al618_mavv2_15_full,p2r1_sg_al618_mavv2_15_b1_k1,p2r1_sg_al618_mavv2_15_b1_k2,p2r1_sg_al618_mavv2_15_b1_k3,p2r1_sg_al618_mavv2_15_b1_k4,p2r1_sg_al618_late_mav2_k1,p2r1_sg_al618_late_mav2_k2,p2r1_sg_al618_late_mav2_k3,p2r1_sg_al618_late_mav2_k4 g=p2r1_sg_al618_mavv2_15_k1,p2r1_sg_al618_mavv2_15_k2,p2r1_sg_al618_mavv2_15_k3,p2r1_sg_al618_mavv2_15_k4,p2r1_sg_al618_mavv2_15_full,p2r1_sg_al618_mavv2_15_b1_k1,p2r1_sg_al618_mavv2_15_b1_k2,p2r1_sg_al618_mavv2_15_b1_k3,p2r1_sg_al618_mavv2_15_b1_k4,p2r1_sg_al618_late_mav2_k1,p2r1_sg_al618_late_mav2_k2,p2r1_sg_al618_late_mav2_k3,p2r1_sg_al618_late_mav2_k4
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c8b_sh2
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c8b_sh2.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-13 15:47:47 cand_c8b_sh2 done
+2026-11-13 15:47:47 freeze15 ALLDONE
+2026-11-13 19:58:15 freeze cand_c9_shp ng=p2r1_sg_al618_mavv2_15_k1,p2r1_sg_al618_mavv2_15_k2,p2r1_sg_al618_mavv2_15_k3,p2r1_sg_al618_mavv2_15_k4,p2r1_sg_al618_mavv2_15_full,p2r1_sg_al618_mavv2_15_b1_k1,p2r1_sg_al618_mavv2_15_b1_k2,p2r1_sg_al618_mavv2_15_b1_k3,p2r1_sg_al618_mavv2_15_b1_k4,p2r1_sg_al618_late_mav2_k1,p2r1_sg_al618_late_mav2_k2,p2r1_sg_al618_late_mav2_k3,p2r1_sg_al618_late_mav2_k4,p2r1_sg_al618_mav2_p032face_k1,p2r1_sg_al618_mav2_p032face_k2,p2r1_sg_al618_mav2_p032face_k3,p2r1_sg_al618_mav2_p032face_k4,p2r1_sg_al618_mav2_p032face_full,p2r1_sg_al618_mav2_p032face_b1_k1,p2r1_sg_al618_mav2_p032face_b1_k2,p2r1_sg_al618_mav2_p032face_b1_k3,p2r1_sg_al618_mav2_p032face_b1_k4 g=p2r1_sg_al618_mavv2_15_k1,p2r1_sg_al618_mavv2_15_k2,p2r1_sg_al618_mavv2_15_k3,p2r1_sg_al618_mavv2_15_k4,p2r1_sg_al618_mavv2_15_full,p2r1_sg_al618_mavv2_15_b1_k1,p2r1_sg_al618_mavv2_15_b1_k2,p2r1_sg_al618_mavv2_15_b1_k3,p2r1_sg_al618_mavv2_15_b1_k4,p2r1_sg_al618_late_mav2_k1,p2r1_sg_al618_late_mav2_k2,p2r1_sg_al618_late_mav2_k3,p2r1_sg_al618_late_mav2_k4,p2r1_sg_al618_mav2_p032face_k1,p2r1_sg_al618_mav2_p032face_k2,p2r1_sg_al618_mav2_p032face_k3,p2r1_sg_al618_mav2_p032face_k4,p2r1_sg_al618_mav2_p032face_full,p2r1_sg_al618_mav2_p032face_b1_k1,p2r1_sg_al618_mav2_p032face_b1_k2,p2r1_sg_al618_mav2_p032face_b1_k3,p2r1_sg_al618_mav2_p032face_b1_k4
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c9_shp
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c9_shp.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+2026-11-13 20:01:32 cand_c9_shp done
+2026-11-13 20:01:32 freeze15 ALLDONE
+2026-11-15 13:18:17 freeze15s: members
+exists p2r1_sg_al618_mav2_snap_t2750_full_s2750
+WARNING voxblink2/pe_core_l14: 1 of 32569 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 32569 sha1 missing, zero block
+  rambank: face facenet+arcface_r100+farl_b16+clip_vith14+pe_core_l14+metaclip2_g14 (718200, 4864) in RAM (disk guard)
+built 20261115T071821Z_p2r1_sg_al618_mav2_snap_s6_t2750_full_s2750: 6 seeds
+built 20261115T071939Z_p2r1_sg_al618_mav2_snap_d128lr05_t2750_full_s2750: 6 seeds
+built 20261115T071952Z_p2r1_sg_al618_mav2_snap_sh35_t2750_full_s2750: 6 seeds
+built 20261115T072005Z_p2r1_sg_al618_mav2_snap_lr03_t2750_full_s2750: 6 seeds
+built 20261115T072017Z_p2r1_sg_al618_mav2_snap_d128_t2750_full_s2750: 6 seeds
+built 20261115T072030Z_p2r1_sg_al618_mav2_snap_sh35d128lr05_t2750_full_s2750: 6 seeds
+built 20261115T072043Z_p2r1_sg_al618_mav2_snap_sh35lr03_t2750_full_s2750: 6 seeds
+built 20261115T072057Z_p2r1_sg_al618_mav2_snap_d128lr03_t2750_full_s2750: 6 seeds
+built 20261115T072110Z_p2r1_sg_al618_mav2_snap_sh35d128lr03_t2750_full_s2750: 6 seeds
+WARNING voxblink2/pe_core_l14: 1 of 32569 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 32569 sha1 missing, zero block
+  rambank: face facenet+arcface_r100+farl_b16+clip_vith14+pe_core_l14+metaclip2_g14 (718200, 4864) in RAM (disk guard)
+built 20261115T072127Z_p2r1_sg_al618_mav2_snap_full_s2500: 6 seeds
+built 20261115T072247Z_p2r1_sg_al618_mav2_snap_s6_full_s2500: 6 seeds
+built 20261115T072302Z_p2r1_sg_al618_mav2_snap_d128lr05_full_s2500: 6 seeds
+built 20261115T072314Z_p2r1_sg_al618_mav2_snap_sh35_full_s2500: 6 seeds
+built 20261115T072327Z_p2r1_sg_al618_mav2_snap_lr03_full_s2500: 6 seeds
+built 20261115T072340Z_p2r1_sg_al618_mav2_snap_d128_full_s2500: 6 seeds
+built 20261115T072354Z_p2r1_sg_al618_mav2_snap_sh35d128lr05_full_s2500: 6 seeds
+built 20261115T072407Z_p2r1_sg_al618_mav2_snap_sh35lr03_full_s2500: 6 seeds
+built 20261115T072420Z_p2r1_sg_al618_mav2_snap_d128lr03_full_s2500: 6 seeds
+built 20261115T072434Z_p2r1_sg_al618_mav2_snap_sh35d128lr03_full_s2500: 6 seeds
+2026-11-15 13:25:08 freeze cand_c11_cv2750 p2r1_sg_al618_mav2_snap_t2750_full_s2750,p2r1_sg_al618_mav2_snap_s6_t2750_full_s2750,p2r1_sg_al618_mav2_snap_d128lr05_t2750_full_s2750,p2r1_sg_al618_mav2_snap_sh35_t2750_full_s2750,p2r1_sg_al618_mav2_snap_lr03_t2750_full_s2750,p2r1_sg_al618_mav2_snap_d128_t2750_full_s2750,p2r1_sg_al618_mav2_snap_sh35d128lr05_t2750_full_s2750,p2r1_sg_al618_mav2_snap_sh35lr03_t2750_full_s2750,p2r1_sg_al618_mav2_snap_d128lr03_t2750_full_s2750,p2r1_sg_al618_mav2_snap_sh35d128lr03_t2750_full_s2750
+WARNING voxblink2/pe_core_l14: 1 of 32569 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 32569 sha1 missing, zero block
+  rambank: face facenet+arcface_r100+farl_b16+clip_vith14+pe_core_l14+metaclip2_g14 (718200, 4864) in RAM (disk guard)
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c11_cv2750
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c11_cv2750.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+{
+ "p2r1_sg_al618_mav2_snap_t2750_full_s2750": 8.259767336760149e-08,
+ "p2r1_sg_al618_mav2_snap_s6_t2750_full_s2750": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_d128lr05_t2750_full_s2750": 2.650987984686992e-08,
+ "p2r1_sg_al618_mav2_snap_sh35_t2750_full_s2750": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_lr03_t2750_full_s2750": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_d128_t2750_full_s2750": 2.650987984686992e-08,
+ "p2r1_sg_al618_mav2_snap_sh35d128lr05_t2750_full_s2750": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_sh35lr03_t2750_full_s2750": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_d128lr03_t2750_full_s2750": 2.650987984686992e-08,
+ "p2r1_sg_al618_mav2_snap_sh35d128lr03_t2750_full_s2750": 2.6509879763603195e-08,
+ "zip_max_abs_diff": 0.0
+}
+2026-11-15 13:28:49 cand_c11_cv2750 eval estimator:
+==========================================================================
+Submission: cand_c11_cv2750.zip   polarity: distance   labels: ground_eval (eval set, analysis only)
+==========================================================================
+track       test      cond        pairs    pos        EER
+--------------------------------------------------------------------------
+no_gender   English   heard         392    198     14.95%
+no_gender   Bangla    unheard       802    398     11.88%
+gender      English   heard         416    207     16.43%
+gender      Bangla    unheard       716    355     22.71%
+--------------------------------------------------------------------------
+OVERALL: mean EER over 4 cells = 0.1649 (16.49%)   [estimator, not CodaBench]
+==========================================================================
+2026-11-15 13:28:51 cand_c11_cv2750 done
+2026-11-15 13:28:51 freeze cand_c11b_ev2500 p2r1_sg_al618_mav2_snap_full_s2500,p2r1_sg_al618_mav2_snap_s6_full_s2500,p2r1_sg_al618_mav2_snap_d128lr05_full_s2500,p2r1_sg_al618_mav2_snap_sh35_full_s2500,p2r1_sg_al618_mav2_snap_lr03_full_s2500,p2r1_sg_al618_mav2_snap_d128_full_s2500,p2r1_sg_al618_mav2_snap_sh35d128lr05_full_s2500,p2r1_sg_al618_mav2_snap_sh35lr03_full_s2500,p2r1_sg_al618_mav2_snap_d128lr03_full_s2500,p2r1_sg_al618_mav2_snap_sh35d128lr03_full_s2500
+WARNING voxblink2/pe_core_l14: 1 of 32569 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 32569 sha1 missing, zero block
+  rambank: face facenet+arcface_r100+farl_b16+clip_vith14+pe_core_l14+metaclip2_g14 (718200, 4864) in RAM (disk guard)
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c11b_ev2500
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c11b_ev2500.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+{
+ "p2r1_sg_al618_mav2_snap_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_s6_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_d128lr05_full_s2500": 2.650987984686992e-08,
+ "p2r1_sg_al618_mav2_snap_sh35_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_lr03_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_d128_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_sh35d128lr05_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_sh35lr03_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_d128lr03_full_s2500": 2.650987984686992e-08,
+ "p2r1_sg_al618_mav2_snap_sh35d128lr03_full_s2500": 2.650987979135877e-08,
+ "zip_max_abs_diff": 0.0
+}
+2026-11-15 13:32:31 cand_c11b_ev2500 eval estimator:
+==========================================================================
+Submission: cand_c11b_ev2500.zip   polarity: distance   labels: ground_eval (eval set, analysis only)
+==========================================================================
+track       test      cond        pairs    pos        EER
+--------------------------------------------------------------------------
+no_gender   English   heard         392    198     14.43%
+no_gender   Bangla    unheard       802    398     11.81%
+gender      English   heard         416    207     16.43%
+gender      Bangla    unheard       716    355     22.25%
+--------------------------------------------------------------------------
+OVERALL: mean EER over 4 cells = 0.1623 (16.23%)   [estimator, not CodaBench]
+==========================================================================
+2026-11-15 13:32:33 cand_c11b_ev2500 done
+2026-11-15 13:32:33 freeze15s ALLDONE
+2026-11-15 15:33:04 freeze15p: members
+built 20261115T093307Z_p2r1_sg_al618_mav2_snap_sh35_full_s1000: 6 seeds
+built 20261115T093325Z_p2r1_sg_al618_mav2_snap_sh35lr03_full_s1000: 6 seeds
+built 20261115T093340Z_p2r1_sg_al618_mav2_snap_sh35d128lr05_full_s1000: 6 seeds
+built 20261115T093354Z_p2r1_sg_al618_mav2_snap_sh35d128lr03_full_s1000: 6 seeds
+2026-11-15 15:34:28 freeze cand_c15a_pt ng=p2r1_sg_al618_mav2_snap_full_s2500,p2r1_sg_al618_mav2_snap_s6_full_s2500,p2r1_sg_al618_mav2_snap_d128lr05_full_s2500,p2r1_sg_al618_mav2_snap_sh35_full_s2500,p2r1_sg_al618_mav2_snap_lr03_full_s2500,p2r1_sg_al618_mav2_snap_d128_full_s2500,p2r1_sg_al618_mav2_snap_sh35d128lr05_full_s2500,p2r1_sg_al618_mav2_snap_sh35lr03_full_s2500,p2r1_sg_al618_mav2_snap_d128lr03_full_s2500,p2r1_sg_al618_mav2_snap_sh35d128lr03_full_s2500 g=p2r1_sg_al618_mav2_snap_sh35_full_s1000,p2r1_sg_al618_mav2_snap_sh35lr03_full_s1000,p2r1_sg_al618_mav2_snap_sh35d128lr05_full_s1000,p2r1_sg_al618_mav2_snap_sh35d128lr03_full_s1000
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c15a_pt
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c15a_pt.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+{
+ "p2r1_sg_al618_mav2_snap_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_s6_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_d128lr05_full_s2500": 2.650987984686992e-08,
+ "p2r1_sg_al618_mav2_snap_sh35_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_lr03_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_d128_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_sh35d128lr05_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_sh35lr03_full_s2500": 2.6509879763603195e-08,
+ "p2r1_sg_al618_mav2_snap_d128lr03_full_s2500": 2.650987984686992e-08,
+ "p2r1_sg_al618_mav2_snap_sh35d128lr03_full_s2500": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sh35_full_s1000": 2.650987984686992e-08,
+ "p2r1_sg_al618_mav2_snap_sh35lr03_full_s1000": 2.650987984686992e-08,
+ "p2r1_sg_al618_mav2_snap_sh35d128lr05_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sh35d128lr03_full_s1000": 2.6509879763603195e-08,
+ "zip_max_abs_diff": 0.0
+}
+2026-11-15 15:38:22 cand_c15a_pt eval estimator:
+==========================================================================
+Submission: cand_c15a_pt.zip   polarity: distance   labels: ground_eval (eval set, analysis only)
+==========================================================================
+track       test      cond        pairs    pos        EER
+--------------------------------------------------------------------------
+no_gender   English   heard         392    198     14.43%
+no_gender   Bangla    unheard       802    398     11.81%
+gender      English   heard         416    207     15.46%
+gender      Bangla    unheard       716    355     21.97%
+--------------------------------------------------------------------------
+OVERALL: mean EER over 4 cells = 0.1592 (15.92%)   [estimator, not CodaBench]
+==========================================================================
+2026-11-15 15:38:24 freeze15p ALLDONE
+2026-11-16 00:55:20 freeze15h: check
+gender    p2r1_sg_al618_mav2_snap_sel_sh35_s0_full step 1000: max|diff| 1.79e-07
+gender    p2r1_sg_al618_mav2_snap_sel_sh35lr03_s0_full step 1000: max|diff| 1.79e-07
+gender    p2r1_sg_al618_mav2_snap_sel_sh35_s6_full step 1750: max|diff| 0.00e+00
+gender    p2r1_sg_al618_mav2_snap_sel_sh35_s12_full step 1000: max|diff| 0.00e+00
+gender    p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s9_full step 750: max|diff| 0.00e+00
+gender    p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s4_full step 2000: max|diff| 1.19e-07
+gender    p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s3_full step 1000: max|diff| 1.79e-07
+gender    p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s1_full step 1000: max|diff| 2.09e-07
+gender    p2r1_sg_al618_mav2_snap_sel_sh35lr03_s12_full step 500: max|diff| 0.00e+00
+gender    p2r1_sg_al618_mav2_snap_sel_sh35_s5_full step 1500: max|diff| 2.38e-07
+gender    p2r1_sg_al618_mav2_snap_sel_sh35_s3_full step 1500: max|diff| 1.79e-07
+gender    p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s4_full step 2000: max|diff| 1.79e-07
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s0_full step 3250: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s29_full step 3250: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s39_full step 3500: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s5_full step 3750: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s3_full step 3000: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s37_full step 3250: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s24_full step 3000: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s41_full step 3250: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s28_full step 3250: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s7_full step 3500: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s34_full step 3750: max|diff| 0.00e+00
+no_gender p2r1_sg_al618_mav2_snap_sel_b256d96_s13_full step 4000: max|diff| 0.00e+00
+ALL REPRODUCED
+built 20261115T185525Z_p2r1_sg_al618_mav2_snap_sel_sh35_s0_full_s1000: 1 seeds
+built 20261115T185534Z_p2r1_sg_al618_mav2_snap_sel_sh35lr03_s0_full_s1000: 1 seeds
+built 20261115T185544Z_p2r1_sg_al618_mav2_snap_sel_sh35_s6_full_s1750: 1 seeds
+built 20261115T185553Z_p2r1_sg_al618_mav2_snap_sel_sh35_s12_full_s1000: 1 seeds
+built 20261115T185602Z_p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s9_full_s750: 1 seeds
+built 20261115T185611Z_p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s4_full_s2000: 1 seeds
+built 20261115T185621Z_p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s3_full_s1000: 1 seeds
+built 20261115T185630Z_p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s1_full_s1000: 1 seeds
+built 20261115T185639Z_p2r1_sg_al618_mav2_snap_sel_sh35lr03_s12_full_s500: 1 seeds
+built 20261115T185648Z_p2r1_sg_al618_mav2_snap_sel_sh35_s5_full_s1500: 1 seeds
+built 20261115T185657Z_p2r1_sg_al618_mav2_snap_sel_sh35_s3_full_s1500: 1 seeds
+built 20261115T185707Z_p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s4_full_s2000: 1 seeds
+built 20261115T185716Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s0_full_s3250: 1 seeds
+built 20261115T185725Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s29_full_s3250: 1 seeds
+built 20261115T185734Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s39_full_s3500: 1 seeds
+built 20261115T185743Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s5_full_s3750: 1 seeds
+built 20261115T185752Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s3_full_s3000: 1 seeds
+built 20261115T185802Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s37_full_s3250: 1 seeds
+built 20261115T185811Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s24_full_s3000: 1 seeds
+built 20261115T185820Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s41_full_s3250: 1 seeds
+built 20261115T185829Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s28_full_s3250: 1 seeds
+built 20261115T185838Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s7_full_s3500: 1 seeds
+built 20261115T185847Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s34_full_s3750: 1 seeds
+built 20261115T185857Z_p2r1_sg_al618_mav2_snap_sel_b256d96_s13_full_s4000: 1 seeds
+2026-11-16 00:59:22 freeze cand_c15b_sel12 ng=p2r1_sg_al618_mav2_snap_sel_b256d96_s0_full_s3250,p2r1_sg_al618_mav2_snap_sel_b256d96_s29_full_s3250,p2r1_sg_al618_mav2_snap_sel_b256d96_s39_full_s3500,p2r1_sg_al618_mav2_snap_sel_b256d96_s5_full_s3750,p2r1_sg_al618_mav2_snap_sel_b256d96_s3_full_s3000,p2r1_sg_al618_mav2_snap_sel_b256d96_s37_full_s3250,p2r1_sg_al618_mav2_snap_sel_b256d96_s24_full_s3000,p2r1_sg_al618_mav2_snap_sel_b256d96_s41_full_s3250,p2r1_sg_al618_mav2_snap_sel_b256d96_s28_full_s3250,p2r1_sg_al618_mav2_snap_sel_b256d96_s7_full_s3500,p2r1_sg_al618_mav2_snap_sel_b256d96_s34_full_s3750,p2r1_sg_al618_mav2_snap_sel_b256d96_s13_full_s4000 g=p2r1_sg_al618_mav2_snap_sel_sh35_s0_full_s1000,p2r1_sg_al618_mav2_snap_sel_sh35lr03_s0_full_s1000,p2r1_sg_al618_mav2_snap_sel_sh35_s6_full_s1750,p2r1_sg_al618_mav2_snap_sel_sh35_s12_full_s1000,p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s9_full_s750,p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s4_full_s2000,p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s3_full_s1000,p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s1_full_s1000,p2r1_sg_al618_mav2_snap_sel_sh35lr03_s12_full_s500,p2r1_sg_al618_mav2_snap_sel_sh35_s5_full_s1500,p2r1_sg_al618_mav2_snap_sel_sh35_s3_full_s1500,p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s4_full_s2000
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c15b_sel12
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c15b_sel12.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+{
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s0_full_s3250": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s29_full_s3250": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s39_full_s3500": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s5_full_s3750": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s3_full_s3000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s37_full_s3250": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s24_full_s3000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s41_full_s3250": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s28_full_s3250": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s7_full_s3500": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s34_full_s3750": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s13_full_s4000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35_s0_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35lr03_s0_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35_s6_full_s1750": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35_s12_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s9_full_s750": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s4_full_s2000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s3_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s1_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35lr03_s12_full_s500": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35_s5_full_s1500": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35_s3_full_s1500": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s4_full_s2000": 2.650987979135877e-08,
+ "zip_max_abs_diff": 0.0
+}
+2026-11-16 01:01:08 cand_c15b_sel12 eval estimator:
+==========================================================================
+Submission: cand_c15b_sel12.zip   polarity: distance   labels: ground_eval (eval set, analysis only)
+==========================================================================
+track       test      cond        pairs    pos        EER
+--------------------------------------------------------------------------
+no_gender   English   heard         392    198     13.92%
+no_gender   Bangla    unheard       802    398     11.14%
+gender      English   heard         416    207     14.49%
+gender      Bangla    unheard       716    355     21.33%
+--------------------------------------------------------------------------
+OVERALL: mean EER over 4 cells = 0.1522 (15.22%)   [estimator, not CodaBench]
+==========================================================================
+2026-11-16 01:01:10 freeze cand_c15c_sel8 ng=p2r1_sg_al618_mav2_snap_sel_b256d96_s0_full_s3250,p2r1_sg_al618_mav2_snap_sel_b256d96_s29_full_s3250,p2r1_sg_al618_mav2_snap_sel_b256d96_s39_full_s3500,p2r1_sg_al618_mav2_snap_sel_b256d96_s5_full_s3750,p2r1_sg_al618_mav2_snap_sel_b256d96_s3_full_s3000,p2r1_sg_al618_mav2_snap_sel_b256d96_s37_full_s3250,p2r1_sg_al618_mav2_snap_sel_b256d96_s24_full_s3000,p2r1_sg_al618_mav2_snap_sel_b256d96_s41_full_s3250 g=p2r1_sg_al618_mav2_snap_sel_sh35_s0_full_s1000,p2r1_sg_al618_mav2_snap_sel_sh35lr03_s0_full_s1000,p2r1_sg_al618_mav2_snap_sel_sh35_s6_full_s1750,p2r1_sg_al618_mav2_snap_sel_sh35_s12_full_s1000,p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s9_full_s750,p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s4_full_s2000,p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s3_full_s1000,p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s1_full_s1000
+/home/vscode/FLAG-SP-GC/tailor_data/systems/cand_c15c_sel8
+wrote /home/vscode/FLAG-SP-GC/subs/eval/v15/cand_c15c_sel8.zip (2326 pairs, {('gender', 'Bangla'): 716, ('gender', 'English'): 416, ('no_gender', 'Bangla'): 802, ('no_gender', 'English'): 392})
+{
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s0_full_s3250": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s29_full_s3250": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s39_full_s3500": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s5_full_s3750": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s3_full_s3000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s37_full_s3250": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s24_full_s3000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_b256d96_s41_full_s3250": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35_s0_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35lr03_s0_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35_s6_full_s1750": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35_s12_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s9_full_s750": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35d128lr05_s4_full_s2000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s3_full_s1000": 2.650987979135877e-08,
+ "p2r1_sg_al618_mav2_snap_sel_sh35d128lr03_s1_full_s1000": 2.650987979135877e-08,
+ "zip_max_abs_diff": 0.0
+}
+2026-11-16 01:02:31 cand_c15c_sel8 eval estimator:
+==========================================================================
+Submission: cand_c15c_sel8.zip   polarity: distance   labels: ground_eval (eval set, analysis only)
+==========================================================================
+track       test      cond        pairs    pos        EER
+--------------------------------------------------------------------------
+no_gender   English   heard         392    198     13.64%
+no_gender   Bangla    unheard       802    398     11.39%
+gender      English   heard         416    207     14.35%
+gender      Bangla    unheard       716    355     20.22%
+--------------------------------------------------------------------------
+OVERALL: mean EER over 4 cells = 0.1490 (14.90%)   [estimator, not CodaBench]
+==========================================================================
+2026-11-16 01:02:32 freeze15h ALLDONE

@@ -1,0 +1,1 @@
+S:mav2_lr05 S:mav2_lr03 S:mav2_wd1e3 S:mav2_wd1e2 S:mav2_steps2k S:mav2_steps3k S:mav2_dim128 S:mav2_pin08 S:mav2_rs0 S:mav2_rs2 S:mav2_rs4

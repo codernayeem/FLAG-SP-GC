@@ -1,0 +1,110 @@
+# tailor_v15 families (PLAN §6, pre-registered 2026-11-13). name<TAB>base<TAB>lane<TAB>sets (tv2.run --set, space separated)
+# base M = p2r1_mlp_sg_al618, S = p2r1_sg_al618 (fold-1 config of the existing family). Folds 1-4, 3 seeds.
+late_mav	M	A3	train.late.shares.flag=0.3 train.late.shares.mavv1=0.15 train.late.shares.sa=0.25 train.late.shares.savb=0.3
+late_mav2	M	A4	train.late.shares.flag=0.3 train.late.shares.mavv1=0.15 train.late.shares.sa=0.25 train.late.shares.savb=0.3 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15
+vspk	M	A7	voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,vb2_samr100ft]
+wg0	M	A14	model.w_wg=0.0
+wg1	M	A14	model.w_wg=1.0
+p032face	S	F1	face=[facenet,arcface_r100,clip_vitl14,pe_core_g14]
+noal618	S	F1	voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l12,vb2_samr100ft,audemo_l6]
+noemo	S	F1	voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l12,vb2_samr100ft,aud24_l6,aud24_l18]
+nohard	S	F1	train.hard_batches=0.0
+sa2x	M	E1	train.shares.sa=0.2 train.shares.savb=0.2
+lateheavy	M	E2	train.late.shares.flag=0.3 train.late.shares.sa=0.35 train.late.shares.savb=0.35
+mavv2_05	M	E3	train.shares.mavv2=0.05
+mavv2_10	M	E3	train.shares.mavv2=0.10
+nolate	M	A5	train.late.from=1.0
+late_lessflag	M	A6	train.late.shares.flag=0.25
+vnophon	M	A8	voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l12,vb2_samr100ft]
+h512	M	A13	model.hidden=512
+h2048	M	A13	model.hidden=2048
+ph03	M	A13	model.p_hidden=0.3
+ph07	M	A13	model.p_hidden=0.7
+pin08	M	A13	model.p_in=0.8
+siglip	M	A15	model.loss=siglip
+steps3k	M	A15	train.steps=3000
+steps8k	M	A15	train.steps=8000
+segpair	M	B1	train.same_video=0.5 train.pair_level=segment
+segpair	S	B1	train.same_video=0.5 train.pair_level=segment
+intra02	M	A10b	model.w_intra=0.2
+intra05	M	A10b	model.w_intra=0.5
+intra05	S	A10b	model.w_intra=0.5
+vspk_intra05	M	A10b	voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,vb2_samr100ft] model.w_intra=0.5
+half_f	M	A1	model.hidden_voice=0	v15
+half_v	M	A2	model.hidden_face=0	v15
+res1024	S	A12	model.adapter=1024
+res512	S	A12	model.adapter=512
+arc	M	A16	face=[facenet,arcface_r100,farl_b16,clip_vith14,pe_core_l14,metaclip2_g14]
+peg	M	A16	face=[facenet,farl_b16,clip_vith14,pe_core_g14,metaclip2_g14]
+proxy05	M	LIT	model.w_proxy=0.5 model.margin=0.0
+proxy05	S	LIT	model.w_proxy=0.5 model.margin=0.0
+xl05	M	A10	model.w_xl=0.5	v15
+xl10	M	A10	model.w_xl=1.0	v15
+ladv01	M	A11	model.ladv=0.1	v15
+ladv03	M	A11	model.ladv=0.3	v15
+xl05	S	A10	model.w_xl=0.5	v15
+sig2	M	F6	face=[facenet,farl_b16,clip_vith14,pe_core_l14,metaclip2_g14,siglip2_so400m]
+dfn	M	F6	face=[facenet,farl_b16,clip_vith14,pe_core_l14,metaclip2_g14,dfn5b_vith14]
+dino	M	F6	face=[facenet,farl_b16,clip_vith14,pe_core_l14,metaclip2_g14,dinov2_vitl14]
+ec2	M	F6	voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l12,vb2_samr100ft,aud24_l6,aud24_l18,audemo_l6,ecapa2]
+rdm2	M	F6	voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l12,vb2_samr100ft,aud24_l6,aud24_l18,audemo_l6,redimnet2_b6]
+late_mav2_b1	M	A4c	split_seed=1 train.late.shares.flag=0.3 train.late.shares.mavv1=0.15 train.late.shares.sa=0.25 train.late.shares.savb=0.3 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15
+mav2only	M	A4b	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15
+mavv2_15	S	A4b	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15
+late_mav2	S	A4b	train.late.shares.flag=0.2 train.late.shares.mavv1=0.15 train.late.shares.sa=0.25 train.late.shares.savb=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15
+# round 2 (15:12, pre-registered after screen: S:mavv2_15 alone 17.34 eval est)
+mavv2_15_b1	S	R2c	split_seed=1 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15
+mavv2_08	S	R2	train.shares.mavv2=0.08 train.late.shares.mavv2=0.08
+mavv2_25	S	R2	train.shares.mavv2=0.25 train.late.shares.mavv2=0.25
+mavv2_35	S	R2	train.shares.mavv2=0.35 train.late.shares.mavv2=0.35
+mavv2_15_noemo	S	R2	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l12,vb2_samr100ft,aud24_l6,aud24_l18]
+mavv2_15_noal	S	R2	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 voice=[wespeaker_r293,ecapa_sb,wespeaker_r34,aud24_l12,vb2_samr100ft,audemo_l6]
+half_f_mav2	M	R2	model.hidden_voice=0 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15	v15
+# round 3 (16:00, pre-registered before the share sweep is read): data and recipe levers on the S+Hindi base
+mav12	S	R3	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.shares.mavv1=0.15 train.late.shares.mavv1=0.15
+mav2v3	S	R3	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.shares.mavv3=0.05 train.late.shares.mavv3=0.05
+mav2_lessvox	S	R3	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.shares.vox2dev=0.25
+mav2_p032face	S	R3	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 face=[facenet,arcface_r100,clip_vitl14,pe_core_g14]
+mav2_segpair	S	R3	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.same_video=0.5 train.pair_level=segment
+mav2_intra05	S	R3	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.w_intra=0.5
+mav2_nohard	S	R3	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.hard_batches=0.0
+# round 4 (17:26, pre-registered before round 3 is read): head capacity on the S+Hindi base (S:res1024 alone -1.27 on S)
+mav2_res1024	S	R4	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.adapter=1024
+mav2_res512	S	R4	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.adapter=512
+mav2_flag30	S	R4	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.shares.flag=0.3
+# round 5 (18:06, pre-registered before round 3 is read past mav12): optimisation knobs on the S+Hindi base
+mav2_steps8k	S	R5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.steps=8000
+mav2_dim512	S	R5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.dim=512
+mav2_pin05	S	R5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.p_in=0.5
+mav2_siglip	S	R5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.loss=siglip
+# round 3b (19:25): confirmation of S:mav2_p032face in composition (2SH+P -0.43, SH15+P+V3 -0.48 vs SH15)
+mav2_p032face_b1	S	R3b	split_seed=1 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 face=[facenet,arcface_r100,clip_vitl14,pe_core_g14]
+lm2_ph07	M	R6	train.late.shares.flag=0.3 train.late.shares.mavv1=0.15 train.late.shares.sa=0.25 train.late.shares.savb=0.3 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.p_hidden=0.7
+lm2_h512	M	R6	train.late.shares.flag=0.3 train.late.shares.mavv1=0.15 train.late.shares.sa=0.25 train.late.shares.savb=0.3 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.hidden=512
+lm2_steps3k	M	R6	train.late.shares.flag=0.3 train.late.shares.mavv1=0.15 train.late.shares.sa=0.25 train.late.shares.savb=0.3 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.steps=3000
+lm2_reg3	M	R6	train.late.shares.flag=0.3 train.late.shares.mavv1=0.15 train.late.shares.sa=0.25 train.late.shares.savb=0.3 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.p_hidden=0.7 model.hidden=512 train.steps=3000
+mav2_monly	S	R7	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.drop=tailor_data/work/v15/drop_monly.parquet
+mav2_fonly	S	R7	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.drop=tailor_data/work/v15/drop_fonly.parquet
+mav2_rs0	S	F5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 face=[clip_vith14,pe_core_l14,metaclip2_g14] voice=[wespeaker_r293,ecapa_sb,aud24_l12,aud24_l6]
+mav2_rs1	S	F5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 face=[farl_b16,clip_vith14,pe_core_l14] voice=[ecapa_sb,wespeaker_r34,aud24_l18,audemo_l6]
+mav2_rs2	S	F5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 face=[facenet,farl_b16,clip_vith14] voice=[wespeaker_r293,wespeaker_r34,aud24_l6,aud24_l18]
+mav2_rs3	S	F5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 face=[facenet,farl_b16,clip_vith14] voice=[wespeaker_r293,ecapa_sb,aud24_l6,aud24_l18]
+mav2_rs4	S	F5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 face=[arcface_r100,clip_vith14,metaclip2_g14] voice=[ecapa_sb,aud24_l12,vb2_samr100ft,aud24_l6]
+mav2_rs5	S	F5	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 face=[facenet,arcface_r100,metaclip2_g14] voice=[wespeaker_r293,ecapa_sb,aud24_l18,audemo_l6]
+mav2_lr05	S	R9	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0005
+mav2_lr03	S	R9	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003
+mav2_wd1e3	S	R9	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.wd=0.001
+mav2_wd1e2	S	R9	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.wd=0.01
+mav2_steps2k	S	R9	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.steps=2000
+mav2_steps3k	S	R9	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.steps=3000
+mav2_dim128	S	R9	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.dim=128
+mav2_pin08	S	R9	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.p_in=0.8
+mav2_less3	S	R10	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.dim=128 model.p_in=0.8 train.lr=0.0005
+mav2_dim128_b1	S	R10	split_seed=1 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.dim=128
+mav2_less3_b1	S	R10	split_seed=1 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.dim=128 model.p_in=0.8 train.lr=0.0005
+mav2_snap	S	ES	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.snap_every=500	v15
+mav2_snap8k	S	ES	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.steps=8000 train.snap_every=1000	v15
+vs_base	S	VS	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.snap_every=250 train.snap_save=false	v15
+vs_sh35d128lr05	S	VS	train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 model.dim=128 train.lr=0.0005 train.snap_every=250 train.snap_save=false	v15
+vs_lr03	S	VS	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.snap_every=250 train.snap_save=false	v15
+vs_d128lr05	S	VS	train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 model.dim=128 train.lr=0.0005 train.snap_every=250 train.snap_save=false	v15
