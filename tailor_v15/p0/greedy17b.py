@@ -1,0 +1,45 @@
+"""11-17 greedy forward bag selection on the merged pool vs top-k (c17g cues: gender_agree .06, age ng .01) selection on the merged pool (both PCs; eval estimator, not CodaBench). Every cached head gets the c17e cue
+weights (age ng .02, age g 0, gender_agree .045; cache heads have .06 / 0 / .09, cues additive). sel17 rule: best step
+per (run, seed), top k per track. Compared with cand_c17e_all8_cue. Writes pool17g_pick_k{k}.csv."""
+import sys
+from pathlib import Path
+import numpy as np, pandas as pd
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent)]
+import read as R, selsplit as SL, harvest_sel as H, probe17 as P
+from tv1 import data as D, split as SP, attrs as A
+from tv2 import evallists as EL
+from tv2.system import snapshot
+
+
+def _calib():  # as the frozen systems: training rows of the members' snapshot (11-17 fix)
+    with snapshot({"voxblink2": {"voice": 32326, "face": 32569}}):
+        return A.age_calibration(SP.holdout_ids(0, None))
+
+
+e = R.ev(); ng = (e.track == "no_gender").to_numpy()
+p = EL.pairs("eval"); n = len(p); src = np.array(["lists_eval"] * n)
+pf, pv = D.p_male("face", src, p.face_sha1.to_numpy()), D.p_male("voice", src, p.voice_sha1.to_numpy())
+same = pf * pv + (1 - pf) * (1 - pv)
+agr = A.age_agreement(src, p.face_sha1.to_numpy(), src, p.voice_sha1.to_numpy(), _calib())
+add = np.where(ng, (0.06 - 0.09) * same + (0.01 - 0.06) * agr, 0.0)
+masks = [((e.track == t) & (e.lang == l)).to_numpy() for t, l in R.CELLS]
+y, y2 = e.y.to_numpy().astype(int), e.y2.to_numpy().astype(int)
+ev = SL.Ev(masks, y, y2)
+pk = pd.read_csv(HERE / "sel17_pick.csv")
+ld = lambda r, s, t: np.load(H.HEADS / r / f"seed{s}_step{t}.npy").astype(np.float64)
+bag = lambda d, tr: np.mean([ld(r.run, r.seed, r.step) for r in d[d.track == tr].itertuples()], 0)
+d8 = pk[pk["rank"] <= 8]
+ref = np.where(ng, bag(d8, "no_gender"), bag(d8, "gender")) + add
+m, X = P.load_all(250, 4000); X += add[None]
+print(f"pool: {len(m)} heads, {m.groupby(['run', 'seed']).ngroups} seeds, {m.run.nunique()} runs")
+
+def run(ev, ci, kmax=16):
+    return SL.greedy(ev, X, list(range(len(X))), ci, kmax)
+gp, npth = run(ev, [2, 3]), run(ev, [0, 1])
+rows = [{"cand": "cand_c17g_all8_cue2", **R.reading(ref, ref)}]
+for k in (4, 6, 8, 10, 12, 16):
+    rows.append({"cand": f"greedy k{k}", **R.reading(np.where(ng, X[npth[k-1]].mean(0), X[gp[k-1]].mean(0)), ref)})
+pd.set_option("display.width", 250); print(pd.DataFrame(rows).round(2).to_string(index=False), flush=True)
+for k in (8, 12):
+    m.iloc[gp[k-1]].assign(track="gender").pipe(lambda a: pd.concat([a, m.iloc[npth[k-1]].assign(track="no_gender")])).to_csv(HERE / f"greedy17b_pick_k{k}.csv", index=False)

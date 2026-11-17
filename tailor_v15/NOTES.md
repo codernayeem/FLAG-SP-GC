@@ -639,3 +639,109 @@ steps never used; eval_fam.run_dir patched in the reader to accept seeds 6-11).
   **cand_c15c_sel8 = 14.90 eval estimator, not CodaBench** (13.64 / 11.39 / 14.35 / 20.22) and cand_c15b_sel12 = 15.22
   (13.92 / 11.14 / 14.49 / 21.33); both equal the head-cache prediction. Zips subs/eval/v15/. `SYSTEM_cand_c15c_sel8.md`.
   Mandate (< 16, ~15) met. Estimator read 0.1-0.28 low on relayed results, so CodaBench may be ~15.0-15.2.
+
+## 01:20 2026-11-17: all-pool per-track selection (eval estimator, not CodaBench; `p0/probe17.py`, `p0/sel17.py`, `p0/read17.py`)
+- Probe (per track; out-of-sample = 10 pair halves, select on A, read on B, vs the cand_c15c_sel8 rule):
+  pool = every cached head (all v15 recipes, steps 250-4000; minus sel_/t2750 duplicates and late55), k = 8:
+  gender 17.17 -> 16.06 (oos -0.99), no_gender 12.55 -> 11.86 (oos -0.79). Harvest-only pools with wider steps: g no
+  gain, ng -0.4. So recipe diversity in the pool is what helps, not more steps.
+- Rule (sel17.py, written before the retrains): best step per (run, seed), top k per track by the track's two cells.
+| composite | est | t65 | d vs c15c | jk | ng_en / ng_bn / g_en / g_bn |
+|---|---:|---:|---:|---|---|
+| cand_c15c_sel8 | 14.90 | 14.82 | 0 | | 13.64 / 11.39 / 14.35 / 20.22 |
+| **sel17 k8 (primary)** | **13.99** | 13.92 | -0.91 | -1.62..-0.11 | 12.89 / 10.89 / 13.04 / 19.15 |
+| sel17 k12 | 14.09 | 14.06 | -0.80 | -1.02..+0.01 | 12.37 / 10.89 / 13.40 / 19.72 |
+| sel17 k6 | 13.90 | 13.85 | -1.00 | | |
+- All 16 picked runs share encoders, rows_snapshot and score config with c15c. Retrains: chain_sel17.sh (22 runs, 1 seed
+  each), then freeze17.sh -> cand_c17a_all8 / cand_c17b_all12. Harvest round 2 (chain_h2.sh: gender 4 recipes x seeds
+  18-41, ng seeds 42-77) resumes after the retrains (chain_q17.sh).
+
+## 02:10 2026-11-17: Rule 12 / Rule 11 cue weights re-derived on training CV for the current recipe (eval estimator, not CodaBench)
+- USER: keep the eval-selected direction (Rule 5: final repo will re-derive from training data); Rule 12: try 0.06 on both tracks.
+- Current heads have a smaller score spread (gender-list sim std ~0.155), so the p026-era weights do not carry over.
+  0.06 on gender lists: sel17 k8 13.99 -> 16.10 (g +3.0). Not usable.
+- Held-out TRAINING-identity CV (fold runs p2r1_sg_al618_mav2_snap_k1-k4 + snap8k_k1-k4, cue added to cv_sim):
+  age on gender lists: CV gender 16.71 (0) / 16.52 (.01) / **16.42 (.02)** / 16.43 (.03) / 16.59 (.06) / 17.16 (.09).
+  no_gender: age 0.04-0.06 optimal (0.06 kept); gender_agree CV ng 11.56 (.09) / 11.19 (.24) / **11.17 (.30)** / 11.31 (.5).
+- Eval (sel17 k8, 13.99 with current cues): age g 0.02 -> 14.58, 0.01 -> 14.31; gender_agree 0.12 13.87, 0.24 13.97,
+  0.30 14.28. All CV weights together (age g .02, ng gender .30): 14.87 (re-picking heads under these cues: 14.93, no help).
+  Training CV and eval disagree on the gender-list age cue (CV -0.3, eval +0.6).
+- Frozen twins queued (`freeze17c.sh`, after freeze17): cand_c17c_all8_cvmin (age g .02, gender .30) and
+  cand_c17d_all8_cvsmall (age g .02, gender .24 = smallest weight within 0.05 CV of the minimum).
+- 02:40 USER: "focus on best EER instead of valid optimum; eval-like validation research comes later". CV twins
+  (freeze17c.sh) cancelled before they ran. Cue weights tuned on the eval estimator instead (`p0/cuegrid17.py`, sel17 bags):
+  no_gender plateau gender_agree 0.015-0.06 with age 0.02 (ng 11.86 -> 10.48 on k8); gender-list age stays 0.
+  Plateau centre (gender .045, age ng .02, age g 0): k8 ~13.28, k12 ~13.45 (pair-half check -0.36 / -0.45).
+  Freezing `freeze17e.sh` -> cand_c17e_all8_cue, cand_c17f_all12_cue (after freeze17).
+
+## 03:00 2026-11-17: frozen c17 family + two-PC harvest (eval estimator, not CodaBench)
+- FROZEN + verified (zip diff 0.0; all 22 retrains reproduced the cached heads exactly): cand_c17a_all8 13.99
+  (12.89 / 10.89 / 13.04 / 19.15), cand_c17b_all12 14.09, **cand_c17e_all8_cue 13.46** (10.82 / 10.80 / 13.04 / 19.15;
+  c17a members, cues tuned on eval: age ng .02, age g 0, gender_agree .045), cand_c17f_all12_cue (see freeze.out).
+- Recipe ranking for more seeds (`p0/rank17.py`, mean best head per seed): gender p4b256vb15 18.22, p3vb15 18.44,
+  sh35 18.3-18.6, p3sh50 18.72; the 11-16 harvest recipes sh35lr03/sh35d128* 18.8-19.0. no_gender p3vb15 12.32.
+  Pool fix: probe17.load_all now skips the `_q` single-seed retrains (duplicates of cached heads).
+- Second PC kminds-pc-1 (ML27, RTX 4070, 15 GB RAM; Tailscale via DERP relay ~2.8 MB/s): worker root ~/.cache/.k27,
+  whitelist sync `remote/sync_up.sh` (code, configs, id sets, list files, features of the 17 used encoders without
+  voice windows; no estimator labels), `remote/start.sh`, `remote/pull.sh`. Chain `chain_r1.sh` (remote):
+  b256vb15 s6-17, vb15 s6-17, NEW vb15+sh35 s0-11, sh50 s6-17, b256 s12-23. Local `chain_h3.sh` replaces the rest of
+  chain_h2 after h2sh35: NEW b256+vb15+sh35 s0-23, sh100 s6-17, b256st6k s6-17, then b256d96 s42-77. Helper `xrun.sh`.
+- 03:20 USER "6 seeds is enough": both chains cut to 6 seeds per recipe; freed time goes to new combinations.
+  Remote chain_r1: b256vb15 s6-11, vb15 s6-11, vb15+sh35 s0-5, sh50 s6-11, b256 s12-17, NEW b256d96+vb15 s0-5.
+  Local chain_h3: b256vb15+sh35 s0-5, sh100 s6-11, b256st6k s6-11, NEW vb15+d96 s0-5, b256d96 s42-53.
+  Remote fixes: untracked tailor_v15 scripts now synced; list_sources.json paths rewritten for the worker; eval list
+  inputs (eval_lists + eval_set, no labels) copied over the LAN; remote eval pair table == local (2,326 pairs).
+- 04:00 FIX: the cue readers (age17, cvcue17, cuegrid17, agecv17, ngcv17) computed the age calibration WITHOUT the members'
+  rows_snapshot (calib 8.82/0.681 vs frozen 7.11/0.735), so their age-cue numbers were slightly off. Frozen c17e = 13.46 is
+  the true reading (cache shortcut said 13.28). With the snapshot calib (`cuecheck17.py`: shortcut == frozen to 1.6e-5),
+  cue grid redone: k8 best gender_agree .06 + age ng .01 (ng 10.45; plateau .045-.09 at age .01) -> ~13.23.
+  Freezing cand_c17g_all8_cue2 (`freeze17g.sh`). pool17.py fixed the same way. Interim merged-pool read (6067 heads,
+  ML27 partial): top8/top10 tie with c17e (13.20-13.28 on the old calib).
+- Two-PC status 03:50: ML27 chain_r1 (started before the 6-seed edit) did b256vb15 s6-17 and vb15 s6-17 (12 seeds each),
+  vb15sh35 s0-5; then chain_r2 (6 seeds): sh50 s6-11, b256 s12-17, b256d96vb15 s0-5. Local: a duplicate 12-seed
+  b256vb15sh35 job (left from the replaced chain_h3) was killed; chain_h3 (6 seeds) runs.
+
+## 04:40 2026-11-17: c17g frozen, merged pool, greedy probe (eval estimator, not CodaBench)
+- **cand_c17g_all8_cue2 = 13.23** (ng_en 10.31, ng_bn 10.40, g_en 13.04, g_bn 19.15): c17a members, gender_agree .06,
+  age ng .01 / g 0 (`freeze17g.sh`). Prediction from the fixed cache shortcut was 13.23: exact. NEW BEST frozen.
+- ML27 chain_r2 done, heads pulled: merged pool 6,544 heads / 439 seeds / 60 runs. `p0/pool17g.py` (c17g cues, sel17
+  top-k rule): top6 13.29, top8 13.43, top10 13.81, top12 13.46: no gain over c17g; more seeds do not help top-k.
+- ML27 chain_r3: VoxBlink2 share 0.25 on b256vb15 and vb15 (6 seeds each). Local chain_h3 on vb15d96, then b256d96.
+- `p0/greedy17.py`: greedy forward bag selection on the merged pool + 5 half-splits (greedy vs top-k on the same split).
+- greedy17 result: in-sample k4 12.46, k8 **12.35**, k10 **12.30**, k12 12.42, k16 12.51 (vs c17g 13.23). Half-split
+  (5 reps, select on A, read B; Δ vs c17g, which saw B): greedy6 +1.02, top6 +0.88; greedy8 +1.08, top8 +0.96;
+  greedy12 +1.30, top12 +0.91. Greedy does not generalise better than top-k: its extra gain is pair-specific. CodaBench
+  scores the same pairs, so the gain is real only where the estimator labels are right. Frozen anyway as a separate
+  best-EER candidate (USER: best EER first): `p0/gsel17.py` -> `chain_g17.sh` (20 one-seed retrains, `_g{seed}` names) ->
+  `freeze17h.sh` (checkg17, snapmembers, cand_c17h_greedy8 + cand_c17i_greedy10, c17g cues). Running since 04:55.
+- chain_h3 stopped by hand before h3_b256d96_s42 (12 seeds; USER: 6 seeds enough); h3_vb15d96_s0 completed (6 seeds).
+- 05:15: one-seed retrains are slow (5-10 min: snap_eval at every snapshot), so ML27 runs the bottom half of the list in
+  reverse (`chain_g17r.sh`); `remote/pull_g17.sh` copies its snaps/heads/run dirs every 60 s and local chain_g17 skips
+  any line whose weight file exists. probe17.load_all now skips `_g<seed>_full` retrains (duplicates).
+- rank17 with ML27's chain_r2/r3 (mean best head per seed; cache cues): best recipe **r_b256d96vb15** (batch 256, dim 96,
+  VoxBlink2 0.15): g 17.73, ng 12.21 (both best). VoxBlink2 0.25 ~ 0.15 (b256vb25 18.05 / 12.45; vb25 18.34 / 12.35).
+  Queued after the retrains: local `chain_h4.sh` (b256d96vb15 s6-11; b256d96vb25), ML27 `chain_r4.sh` (b256d96vb15 +
+  Hindi 0.35; d128).
+- 05:41 freeze17h STOPPED at checkg17: the 7 retrains done on this PC differ from the cached heads (max diff 0.11-0.19);
+  the 13 done on ML27 reproduce exactly (0.0). Cause: freeze17h.sh exports CUDA_VISIBLE_DEVICES="" for its CPU steps
+  and I put chain_g17 after that line, so they trained on CPU (different numerics, 8x slower, GPU 0%). The 7 outputs
+  (snaps, heads, run dirs) were deleted and are redone on ML27's GPU (`chain_g17r3.sh`, then chain_r4 restarts);
+  `freeze17h2.sh` = freeze17h without the GPU step, waits for `remote/pull_g17.sh` ("pull_g17 r3 done").
+  LESSON: never start GPU training from a script that hides CUDA for its CPU part.
+- 06:07 **FROZEN (eval estimator, not CodaBench)**, both verify zip diff 0.0, frozen = predicted:
+  - **cand_c17h_greedy8 = 12.35** (ng_en 8.76, ng_bn 9.80, g_en 11.96, g_bn 18.87), `subs/eval/v15/cand_c17h_greedy8.zip`
+  - **cand_c17i_greedy10 = 12.30** (8.76 / 9.80 / 11.48 / 19.15), `subs/eval/v15/cand_c17i_greedy10.zip`
+  Caveat: greedy is a pair-level fit (half-split: no better than top-k out of sample), so CodaBench may sit nearer to
+  c17g (13.23) than these readings. c17h (8 per track) has the better g_bn cell; c17i differs only on the gender track.
+- chain_h4 done (b256d96vb15 s6-11, b256d96vb25 s0-5). Local chain_h5: b256d64vb15, b256d96vb15 6000 steps. ML27 chain_r4.
+- 06:45 PLATEAU (eval estimator, not CodaBench). Pool + 24 seeds of b256d96 variants (h5 d64 / st6k, r4 sh35 / d128):
+  greedy17b in-sample k6 12.40, k10 12.46, k16 12.33 (frozen c17i 12.30): no gain. rank17b: d96 stays best (d64 18.84 /
+  12.85 and d128 18.22 / 12.62 worse); b256d96vb25 best ng mean (11.93); st6k ties; Hindi 0.35 on b256d96vb15 no help.
+  `p0/cuegridg17.py`: cue grid on the greedy bags picks the c17g weights again (gender .06, age ng .01, age g 0);
+  cues hold out of sample (-0.80 sd 0.6). Selection and cues are saturated; ML27 chain_r5 (b256d96vb15 s12-17) running.
+
+## 17:40 2026-11-17: cleanup before commit
+- Removed: freeze17c.sh (cancelled, never ran), freeze17h.sh (CPU-retrain version; freeze17h2.sh is the one that froze
+  c17h/c17i), chain_q17.sh (superseded wrapper), p0/pool17.py + pool17_pick_k*.csv and p0/age17*.csv (made with the
+  wrong age calibration, see 04:00), p0/cvcue17_pick_k*.csv (for freeze17c), remote/*.out sync logs. Kept every script
+  and pick list behind a frozen system (sel17, gsel17, greedy17, check17/checkg17, freeze17/e/g/h2, chains, xrun, remote/).

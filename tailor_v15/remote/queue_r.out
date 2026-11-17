@@ -1,0 +1,823 @@
+WARNING voxblink2/pe_core_l14: 1 of 32569 sha1 missing, zero block
+WARNING voxblink2/metaclip2_g14: 1 of 32569 sha1 missing, zero block
+WARNING voxblink2/vb2_samr100ft: 1 of 32326 sha1 missing, zero block
+WARNING voxblink2/aud24_l6: 1 of 32326 sha1 missing, zero block
+WARNING voxblink2/aud24_l18: 1 of 32326 sha1 missing, zero block
+WARNING voxblink2/audemo_l6: 1 of 32326 sha1 missing, zero block
+[p2r1_sg_al618_mav2_snap_smoke_vb15_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=4.601 (15s)
+  seed 0 step 2000/4000 loss=8.083 (28s)
+  seed 0 step 3000/4000 loss=4.099 (40s)
+  seed 0 step 4000/4000 loss=4.540 (53s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_smoke_vb15_s0_full
+[p2r1_sg_al618_mav2_snap_smoke_vb15_s0_full] CV 3.63 (flag_heard/gender=1.9 flag_heard/no_gender=1.5 mav_heard/gender=5.3 mav_heard/no_gender=4.3 mav_unheard/gender=6.0 mav_unheard/no_gender=5.1 vox_unheard/gender=5.4 vox_unheard/no_gender=4.4)  [5.0 min]  CV per seed [3.63]
+2026-11-17 02:41:10 p2r1_sg_al618_mav2_snap_smoke_vb15_s0_full rc=0
+[p2r1_sg_al618_mav2_snap_smoke_vb15_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=4.601 (13s)
+  seed 0 step 2000/4000 loss=8.083 (26s)
+  seed 0 step 3000/4000 loss=4.099 (38s)
+  seed 0 step 4000/4000 loss=4.540 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_smoke_vb15_s0_full
+[p2r1_sg_al618_mav2_snap_smoke_vb15_s0_full] CV 3.63 (flag_heard/gender=1.9 flag_heard/no_gender=1.5 mav_heard/gender=5.3 mav_heard/no_gender=4.3 mav_unheard/gender=6.0 mav_unheard/no_gender=5.1 vox_unheard/gender=5.4 vox_unheard/no_gender=4.4)  [2.2 min]  CV per seed [3.63]
+2026-11-17 02:44:56 p2r1_sg_al618_mav2_snap_smoke_vb15_s0_full rc=0
+2026-11-17 02:45:18 chain_r1 start
+[p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 6 step 1000/4000 loss=3.653 (12s)
+  seed 6 step 2000/4000 loss=3.371 (24s)
+  seed 6 step 3000/4000 loss=2.878 (36s)
+  seed 6 step 4000/4000 loss=3.078 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 7 step 1000/4000 loss=3.716 (12s)
+  seed 7 step 2000/4000 loss=7.338 (24s)
+  seed 7 step 3000/4000 loss=3.116 (36s)
+  seed 7 step 4000/4000 loss=3.267 (48s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 8 step 1000/4000 loss=9.315 (12s)
+  seed 8 step 2000/4000 loss=7.766 (24s)
+  seed 8 step 3000/4000 loss=3.154 (36s)
+  seed 8 step 4000/4000 loss=8.971 (48s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 9 step 1000/4000 loss=3.752 (12s)
+  seed 9 step 2000/4000 loss=7.570 (24s)
+  seed 9 step 3000/4000 loss=2.786 (36s)
+  seed 9 step 4000/4000 loss=3.125 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 10 step 1000/4000 loss=8.740 (12s)
+  seed 10 step 2000/4000 loss=3.359 (24s)
+  seed 10 step 3000/4000 loss=3.151 (35s)
+  seed 10 step 4000/4000 loss=7.568 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 11 step 1000/4000 loss=4.009 (12s)
+  seed 11 step 2000/4000 loss=8.076 (24s)
+  seed 11 step 3000/4000 loss=2.881 (36s)
+  seed 11 step 4000/4000 loss=2.911 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 12 step 1000/4000 loss=9.003 (12s)
+  seed 12 step 2000/4000 loss=3.158 (23s)
+  seed 12 step 3000/4000 loss=8.831 (35s)
+  seed 12 step 4000/4000 loss=3.092 (46s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 13 step 1000/4000 loss=3.505 (12s)
+  seed 13 step 2000/4000 loss=3.263 (23s)
+  seed 13 step 3000/4000 loss=3.059 (35s)
+  seed 13 step 4000/4000 loss=2.840 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 14 step 1000/4000 loss=3.426 (12s)
+  seed 14 step 2000/4000 loss=3.165 (23s)
+  seed 14 step 3000/4000 loss=3.021 (35s)
+  seed 14 step 4000/4000 loss=7.681 (46s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 15 step 1000/4000 loss=3.770 (12s)
+  seed 15 step 2000/4000 loss=7.628 (23s)
+  seed 15 step 3000/4000 loss=10.930 (35s)
+  seed 15 step 4000/4000 loss=7.004 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 16 step 1000/4000 loss=8.292 (12s)
+  seed 16 step 2000/4000 loss=7.668 (24s)
+  seed 16 step 3000/4000 loss=3.208 (36s)
+  seed 16 step 4000/4000 loss=3.082 (48s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+  seed 17 step 1000/4000 loss=3.542 (12s)
+  seed 17 step 2000/4000 loss=9.576 (23s)
+  seed 17 step 3000/4000 loss=2.989 (35s)
+  seed 17 step 4000/4000 loss=3.156 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full
+[p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full] CV 3.75 (flag_heard/gender=1.8 flag_heard/no_gender=1.3 mav_heard/gender=5.7 mav_heard/no_gender=4.7 mav_unheard/gender=6.5 mav_unheard/no_gender=5.4 vox_unheard/gender=4.9 vox_unheard/no_gender=4.4)  [24.0 min]  CV per seed [4.0, 3.82, 3.95, 3.83, 3.77, 3.75, 3.81, 3.88, 3.86, 4.12, 3.82, 3.9]
+2026-11-17 03:09:23 p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full rc=0
+[p2r1_sg_al618_mav2_snap_r_vb15_s6_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 6 step 1000/4000 loss=4.832 (13s)
+  seed 6 step 2000/4000 loss=4.242 (26s)
+  seed 6 step 3000/4000 loss=4.123 (38s)
+  seed 6 step 4000/4000 loss=4.638 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 7 step 1000/4000 loss=4.611 (13s)
+  seed 7 step 2000/4000 loss=7.545 (25s)
+  seed 7 step 3000/4000 loss=3.831 (38s)
+  seed 7 step 4000/4000 loss=4.520 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 8 step 1000/4000 loss=8.753 (13s)
+  seed 8 step 2000/4000 loss=10.550 (26s)
+  seed 8 step 3000/4000 loss=4.034 (38s)
+  seed 8 step 4000/4000 loss=8.618 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 9 step 1000/4000 loss=4.476 (13s)
+  seed 9 step 2000/4000 loss=8.613 (26s)
+  seed 9 step 3000/4000 loss=4.164 (39s)
+  seed 9 step 4000/4000 loss=4.512 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 10 step 1000/4000 loss=9.754 (13s)
+  seed 10 step 2000/4000 loss=4.398 (26s)
+  seed 10 step 3000/4000 loss=3.891 (39s)
+  seed 10 step 4000/4000 loss=8.000 (52s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 11 step 1000/4000 loss=4.569 (13s)
+  seed 11 step 2000/4000 loss=7.849 (26s)
+  seed 11 step 3000/4000 loss=4.100 (39s)
+  seed 11 step 4000/4000 loss=4.628 (52s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 12 step 1000/4000 loss=10.998 (13s)
+  seed 12 step 2000/4000 loss=4.329 (25s)
+  seed 12 step 3000/4000 loss=10.213 (38s)
+  seed 12 step 4000/4000 loss=4.469 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 13 step 1000/4000 loss=4.373 (13s)
+  seed 13 step 2000/4000 loss=4.237 (26s)
+  seed 13 step 3000/4000 loss=3.713 (39s)
+  seed 13 step 4000/4000 loss=4.485 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 14 step 1000/4000 loss=4.592 (13s)
+  seed 14 step 2000/4000 loss=4.142 (26s)
+  seed 14 step 3000/4000 loss=4.027 (38s)
+  seed 14 step 4000/4000 loss=9.555 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 15 step 1000/4000 loss=4.377 (13s)
+  seed 15 step 2000/4000 loss=10.112 (25s)
+  seed 15 step 3000/4000 loss=8.750 (38s)
+  seed 15 step 4000/4000 loss=8.493 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 16 step 1000/4000 loss=9.843 (13s)
+  seed 16 step 2000/4000 loss=10.015 (26s)
+  seed 16 step 3000/4000 loss=3.999 (39s)
+  seed 16 step 4000/4000 loss=4.435 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+  seed 17 step 1000/4000 loss=4.624 (13s)
+  seed 17 step 2000/4000 loss=8.381 (26s)
+  seed 17 step 3000/4000 loss=3.967 (38s)
+  seed 17 step 4000/4000 loss=4.604 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15_s6_full
+[p2r1_sg_al618_mav2_snap_r_vb15_s6_full] CV 3.53 (flag_heard/gender=1.8 flag_heard/no_gender=1.5 mav_heard/gender=5.3 mav_heard/no_gender=4.1 mav_unheard/gender=6.0 mav_unheard/no_gender=4.8 vox_unheard/gender=5.3 vox_unheard/no_gender=4.5)  [24.9 min]  CV per seed [3.58, 3.6, 3.72, 3.5, 3.65, 3.54, 3.7, 3.69, 3.68, 3.56, 3.41, 3.61]
+2026-11-17 03:34:20 p2r1_sg_al618_mav2_snap_r_vb15_s6_full rc=0
+[p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=4.597 (13s)
+  seed 0 step 2000/4000 loss=8.405 (26s)
+  seed 0 step 3000/4000 loss=3.778 (38s)
+  seed 0 step 4000/4000 loss=4.322 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_full
+  seed 1 step 1000/4000 loss=4.431 (13s)
+  seed 1 step 2000/4000 loss=4.022 (26s)
+  seed 1 step 3000/4000 loss=3.963 (38s)
+  seed 1 step 4000/4000 loss=4.578 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_full
+  seed 2 step 1000/4000 loss=4.413 (13s)
+  seed 2 step 2000/4000 loss=8.441 (25s)
+  seed 2 step 3000/4000 loss=3.810 (38s)
+  seed 2 step 4000/4000 loss=4.332 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_full
+  seed 3 step 1000/4000 loss=4.508 (13s)
+  seed 3 step 2000/4000 loss=7.760 (25s)
+  seed 3 step 3000/4000 loss=4.038 (38s)
+  seed 3 step 4000/4000 loss=4.283 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_full
+  seed 4 step 1000/4000 loss=4.404 (13s)
+  seed 4 step 2000/4000 loss=4.151 (26s)
+  seed 4 step 3000/4000 loss=3.775 (38s)
+  seed 4 step 4000/4000 loss=8.662 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_full
+  seed 5 step 1000/4000 loss=4.661 (13s)
+  seed 5 step 2000/4000 loss=3.986 (26s)
+  seed 5 step 3000/4000 loss=3.907 (38s)
+  seed 5 step 4000/4000 loss=8.138 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_full
+2026-11-17 03:47:07 chain_r2 start (chain_r1 stopped after vb15sh35 s0-5)
+[p2r1_sg_al618_mav2_snap_r_sh50_s6_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [6, 7, 8, 9, 10, 11]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 6 step 1000/4000 loss=4.317 (13s)
+  seed 6 step 2000/4000 loss=4.100 (25s)
+  seed 6 step 3000/4000 loss=3.805 (38s)
+  seed 6 step 4000/4000 loss=4.329 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_sh50_s6_full
+  seed 7 step 1000/4000 loss=4.341 (13s)
+  seed 7 step 2000/4000 loss=7.523 (26s)
+  seed 7 step 3000/4000 loss=3.727 (38s)
+  seed 7 step 4000/4000 loss=4.285 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_sh50_s6_full
+  seed 8 step 1000/4000 loss=8.278 (13s)
+  seed 8 step 2000/4000 loss=10.687 (25s)
+  seed 8 step 3000/4000 loss=3.891 (38s)
+  seed 8 step 4000/4000 loss=8.697 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_sh50_s6_full
+  seed 9 step 1000/4000 loss=4.270 (13s)
+  seed 9 step 2000/4000 loss=9.405 (26s)
+  seed 9 step 3000/4000 loss=3.847 (39s)
+  seed 9 step 4000/4000 loss=4.152 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_sh50_s6_full
+  seed 10 step 1000/4000 loss=8.734 (13s)
+  seed 10 step 2000/4000 loss=4.120 (25s)
+  seed 10 step 3000/4000 loss=3.777 (38s)
+  seed 10 step 4000/4000 loss=7.591 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_sh50_s6_full
+  seed 11 step 1000/4000 loss=4.401 (13s)
+  seed 11 step 2000/4000 loss=7.829 (26s)
+  seed 11 step 3000/4000 loss=4.093 (38s)
+  seed 11 step 4000/4000 loss=4.426 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_sh50_s6_full
+[p2r1_sg_al618_mav2_snap_r_sh50_s6_full] CV 3.02 (flag_heard/gender=1.9 flag_heard/no_gender=1.3 mav_heard/gender=4.1 mav_heard/no_gender=3.6 mav_unheard/gender=4.9 mav_unheard/no_gender=4.0 vox_unheard/gender=5.5 vox_unheard/no_gender=4.5)  [12.5 min]  CV per seed [3.11, 3.21, 3.04, 3.04, 3.12, 3.08]
+2026-11-17 03:59:39 p2r1_sg_al618_mav2_snap_r_sh50_s6_full rc=0
+[p2r1_sg_al618_mav2_snap_r_b256_s12_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [12, 13, 14, 15, 16, 17]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 12 step 1000/4000 loss=8.817 (12s)
+  seed 12 step 2000/4000 loss=3.196 (24s)
+  seed 12 step 3000/4000 loss=8.831 (35s)
+  seed 12 step 4000/4000 loss=3.103 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256_s12_full
+  seed 13 step 1000/4000 loss=3.541 (12s)
+  seed 13 step 2000/4000 loss=3.379 (24s)
+  seed 13 step 3000/4000 loss=2.936 (35s)
+  seed 13 step 4000/4000 loss=3.033 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256_s12_full
+  seed 14 step 1000/4000 loss=3.503 (12s)
+  seed 14 step 2000/4000 loss=3.091 (24s)
+  seed 14 step 3000/4000 loss=2.945 (36s)
+  seed 14 step 4000/4000 loss=8.081 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256_s12_full
+  seed 15 step 1000/4000 loss=3.790 (12s)
+  seed 15 step 2000/4000 loss=7.789 (23s)
+  seed 15 step 3000/4000 loss=11.007 (35s)
+  seed 15 step 4000/4000 loss=6.975 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256_s12_full
+  seed 16 step 1000/4000 loss=8.322 (12s)
+  seed 16 step 2000/4000 loss=7.585 (23s)
+  seed 16 step 3000/4000 loss=3.086 (35s)
+  seed 16 step 4000/4000 loss=3.506 (46s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256_s12_full
+  seed 17 step 1000/4000 loss=3.501 (12s)
+  seed 17 step 2000/4000 loss=9.501 (24s)
+  seed 17 step 3000/4000 loss=2.978 (36s)
+  seed 17 step 4000/4000 loss=3.275 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256_s12_full
+[p2r1_sg_al618_mav2_snap_r_b256_s12_full] CV 3.50 (flag_heard/gender=1.5 flag_heard/no_gender=1.3 mav_heard/gender=5.2 mav_heard/no_gender=4.3 mav_unheard/gender=6.0 mav_unheard/no_gender=5.2 vox_unheard/gender=5.1 vox_unheard/no_gender=4.3)  [12.1 min]  CV per seed [3.67, 3.52, 3.6, 3.7, 3.55, 3.53]
+2026-11-17 04:11:48 p2r1_sg_al618_mav2_snap_r_b256_s12_full rc=0
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2, 3, 4, 5]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=8.624 (13s)
+  seed 0 step 2000/4000 loss=8.819 (25s)
+  seed 0 step 3000/4000 loss=3.196 (37s)
+  seed 0 step 4000/4000 loss=3.180 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full
+  seed 1 step 1000/4000 loss=3.981 (13s)
+  seed 1 step 2000/4000 loss=9.412 (25s)
+  seed 1 step 3000/4000 loss=8.118 (38s)
+  seed 1 step 4000/4000 loss=3.100 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full
+  seed 2 step 1000/4000 loss=8.412 (13s)
+  seed 2 step 2000/4000 loss=3.193 (25s)
+  seed 2 step 3000/4000 loss=3.309 (37s)
+  seed 2 step 4000/4000 loss=3.372 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full
+  seed 3 step 1000/4000 loss=3.738 (13s)
+  seed 3 step 2000/4000 loss=3.259 (25s)
+  seed 3 step 3000/4000 loss=2.734 (38s)
+  seed 3 step 4000/4000 loss=7.806 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full
+  seed 4 step 1000/4000 loss=3.710 (13s)
+  seed 4 step 2000/4000 loss=8.495 (25s)
+  seed 4 step 3000/4000 loss=3.261 (38s)
+  seed 4 step 4000/4000 loss=3.192 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full
+  seed 5 step 1000/4000 loss=3.985 (13s)
+  seed 5 step 2000/4000 loss=3.404 (25s)
+  seed 5 step 3000/4000 loss=7.161 (37s)
+  seed 5 step 4000/4000 loss=2.900 (49s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full] CV 3.98 (flag_heard/gender=1.9 flag_heard/no_gender=1.7 mav_heard/gender=6.1 mav_heard/no_gender=4.8 mav_unheard/gender=6.9 mav_unheard/no_gender=5.5 vox_unheard/gender=5.2 vox_unheard/no_gender=4.5)  [12.4 min]  CV per seed [4.06, 4.06, 4.11, 4.24, 4.16, 4.18]
+2026-11-17 04:24:13 p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full rc=0
+2026-11-17 04:24:13 chain_r2 ALLDONE
+2026-11-17 04:26:47 start r_b256vb25_s0_full
+[p2r1_sg_al618_mav2_snap_r_b256vb25_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2, 3, 4, 5]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=4.018 (12s)
+  seed 0 step 2000/4000 loss=10.288 (24s)
+  seed 0 step 3000/4000 loss=3.140 (36s)
+  seed 0 step 4000/4000 loss=3.214 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb25_s0_full
+  seed 1 step 1000/4000 loss=3.703 (12s)
+  seed 1 step 2000/4000 loss=3.553 (24s)
+  seed 1 step 3000/4000 loss=3.288 (35s)
+  seed 1 step 4000/4000 loss=2.774 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb25_s0_full
+  seed 2 step 1000/4000 loss=3.502 (12s)
+  seed 2 step 2000/4000 loss=7.125 (24s)
+  seed 2 step 3000/4000 loss=3.130 (35s)
+  seed 2 step 4000/4000 loss=3.243 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb25_s0_full
+  seed 3 step 1000/4000 loss=3.706 (12s)
+  seed 3 step 2000/4000 loss=7.253 (23s)
+  seed 3 step 3000/4000 loss=2.623 (35s)
+  seed 3 step 4000/4000 loss=3.098 (46s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb25_s0_full
+  seed 4 step 1000/4000 loss=3.940 (12s)
+  seed 4 step 2000/4000 loss=3.226 (24s)
+  seed 4 step 3000/4000 loss=3.144 (36s)
+  seed 4 step 4000/4000 loss=7.595 (48s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb25_s0_full
+  seed 5 step 1000/4000 loss=3.755 (12s)
+  seed 5 step 2000/4000 loss=3.426 (24s)
+  seed 5 step 3000/4000 loss=3.099 (36s)
+  seed 5 step 4000/4000 loss=8.749 (48s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb25_s0_full
+[p2r1_sg_al618_mav2_snap_r_b256vb25_s0_full] CV 4.17 (flag_heard/gender=2.0 flag_heard/no_gender=1.7 mav_heard/gender=6.2 mav_heard/no_gender=5.0 mav_unheard/gender=7.3 mav_unheard/no_gender=5.7 vox_unheard/gender=5.3 vox_unheard/no_gender=4.6)  [12.1 min]  CV per seed [4.13, 4.25, 4.05, 4.22, 4.21, 4.17]
+2026-11-17 04:38:57 p2r1_sg_al618_mav2_snap_r_b256vb25_s0_full rc=0
+2026-11-17 04:38:57 r_b256vb25_s0_full rc=0
+2026-11-17 04:38:57 start r_vb25_s0_full
+[p2r1_sg_al618_mav2_snap_r_vb25_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2, 3, 4, 5]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=4.411 (13s)
+  seed 0 step 2000/4000 loss=7.923 (25s)
+  seed 0 step 3000/4000 loss=3.995 (38s)
+  seed 0 step 4000/4000 loss=4.688 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb25_s0_full
+  seed 1 step 1000/4000 loss=4.601 (13s)
+  seed 1 step 2000/4000 loss=4.114 (26s)
+  seed 1 step 3000/4000 loss=4.201 (38s)
+  seed 1 step 4000/4000 loss=4.685 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb25_s0_full
+  seed 2 step 1000/4000 loss=4.535 (13s)
+  seed 2 step 2000/4000 loss=8.611 (25s)
+  seed 2 step 3000/4000 loss=3.796 (38s)
+  seed 2 step 4000/4000 loss=4.625 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb25_s0_full
+  seed 3 step 1000/4000 loss=4.742 (13s)
+  seed 3 step 2000/4000 loss=8.020 (25s)
+  seed 3 step 3000/4000 loss=3.941 (38s)
+  seed 3 step 4000/4000 loss=4.714 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb25_s0_full
+  seed 4 step 1000/4000 loss=4.504 (13s)
+  seed 4 step 2000/4000 loss=4.135 (26s)
+  seed 4 step 3000/4000 loss=3.984 (38s)
+  seed 4 step 4000/4000 loss=8.814 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb25_s0_full
+  seed 5 step 1000/4000 loss=4.501 (13s)
+  seed 5 step 2000/4000 loss=3.930 (26s)
+  seed 5 step 3000/4000 loss=3.879 (38s)
+  seed 5 step 4000/4000 loss=8.091 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb25_s0_full
+[p2r1_sg_al618_mav2_snap_r_vb25_s0_full] CV 3.73 (flag_heard/gender=1.9 flag_heard/no_gender=1.5 mav_heard/gender=5.7 mav_heard/no_gender=4.3 mav_unheard/gender=6.4 mav_unheard/no_gender=5.0 vox_unheard/gender=5.3 vox_unheard/no_gender=4.6)  [12.5 min]  CV per seed [3.89, 3.81, 3.74, 3.79, 3.76, 3.72]
+2026-11-17 04:51:31 p2r1_sg_al618_mav2_snap_r_vb25_s0_full rc=0
+2026-11-17 04:51:31 r_vb25_s0_full rc=0
+2026-11-17 04:51:31 chain_r3 ALLDONE
+[p2r1_sg_al618_mav2_snap_p4b256st6k_g0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1500/6000 loss=3.320 (18s)
+  seed 0 step 3000/6000 loss=3.319 (35s)
+  seed 0 step 4500/6000 loss=2.708 (53s)
+  seed 0 step 6000/6000 loss=6.832 (71s)
+  snapshots: 2 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_p4b256st6k_g0_full
+  snap_eval: 3 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_p4b256st6k_g0_full
+[p2r1_sg_al618_mav2_snap_p4b256st6k_g0_full] CV 3.28 (flag_heard/gender=1.3 flag_heard/no_gender=1.2 mav_heard/gender=5.2 mav_heard/no_gender=4.2 mav_unheard/gender=5.7 mav_unheard/no_gender=5.0 vox_unheard/gender=4.9 vox_unheard/no_gender=4.3)  [2.2 min]  CV per seed [3.28]
+2026-11-17 05:13:41 p2r1_sg_al618_mav2_snap_p4b256st6k_g0_full rc=0
+[p2r1_sg_al618_mav2_snap_h3_vb15d96_s0_g2_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [2]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 2 step 1000/4000 loss=10.276 (13s)
+  seed 2 step 2000/4000 loss=4.419 (25s)
+  seed 2 step 3000/4000 loss=4.062 (38s)
+  seed 2 step 4000/4000 loss=4.698 (50s)
+  snapshots: 1 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_h3_vb15d96_s0_g2_full
+  snap_eval: 2 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_h3_vb15d96_s0_g2_full
+[p2r1_sg_al618_mav2_snap_h3_vb15d96_s0_g2_full] CV 3.72 (flag_heard/gender=2.4 flag_heard/no_gender=1.7 mav_heard/gender=5.5 mav_heard/no_gender=4.3 mav_unheard/gender=5.9 mav_unheard/no_gender=4.9 vox_unheard/gender=5.5 vox_unheard/no_gender=4.5)  [1.7 min]  CV per seed [3.72]
+2026-11-17 05:15:29 p2r1_sg_al618_mav2_snap_h3_vb15d96_s0_g2_full rc=0
+[p2r1_sg_al618_mav2_snap_h3_b256st6k_s6_g10_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [10]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 10 step 1500/6000 loss=7.385 (18s)
+  seed 10 step 3000/6000 loss=3.317 (35s)
+  seed 10 step 4500/6000 loss=8.629 (53s)
+  seed 10 step 6000/6000 loss=2.874 (70s)
+  snapshots: 2 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_h3_b256st6k_s6_g10_full
+  snap_eval: 3 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_h3_b256st6k_s6_g10_full
+[p2r1_sg_al618_mav2_snap_h3_b256st6k_s6_g10_full] CV 3.34 (flag_heard/gender=1.5 flag_heard/no_gender=1.1 mav_heard/gender=4.9 mav_heard/no_gender=4.0 mav_unheard/gender=5.9 mav_unheard/no_gender=4.9 vox_unheard/gender=5.0 vox_unheard/no_gender=4.1)  [2.2 min]  CV per seed [3.34]
+2026-11-17 05:17:42 p2r1_sg_al618_mav2_snap_h3_b256st6k_s6_g10_full rc=0
+[p2r1_sg_al618_mav2_snap_hb256d96_g9_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [9]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 9 step 1000/4000 loss=4.004 (13s)
+  seed 9 step 2000/4000 loss=3.622 (25s)
+  seed 9 step 3000/4000 loss=3.145 (38s)
+  seed 9 step 4000/4000 loss=3.104 (51s)
+  snapshots: 5 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_hb256d96_g9_full
+  snap_eval: 6 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_hb256d96_g9_full
+[p2r1_sg_al618_mav2_snap_hb256d96_g9_full] CV 3.69 (flag_heard/gender=1.7 flag_heard/no_gender=1.3 mav_heard/gender=5.2 mav_heard/no_gender=4.3 mav_unheard/gender=6.5 mav_unheard/no_gender=5.3 vox_unheard/gender=5.4 vox_unheard/no_gender=4.7)  [1.9 min]  CV per seed [3.69]
+2026-11-17 05:19:39 p2r1_sg_al618_mav2_snap_hb256d96_g9_full rc=0
+[p2r1_sg_al618_mav2_snap_p2d64_g4_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [4]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 4 step 1000/4000 loss=9.160 (13s)
+  seed 4 step 2000/4000 loss=4.546 (26s)
+  seed 4 step 3000/4000 loss=4.199 (38s)
+  seed 4 step 4000/4000 loss=9.033 (50s)
+  snapshots: 15 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_p2d64_g4_full
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_p2d64_g4_full
+[p2r1_sg_al618_mav2_snap_p2d64_g4_full] CV 4.04 (flag_heard/gender=2.3 flag_heard/no_gender=1.9 mav_heard/gender=5.9 mav_heard/no_gender=4.5 mav_unheard/gender=6.5 mav_unheard/no_gender=5.4 vox_unheard/gender=5.2 vox_unheard/no_gender=4.5)  [2.1 min]  CV per seed [4.04]
+2026-11-17 05:21:49 p2r1_sg_al618_mav2_snap_p2d64_g4_full rc=0
+[p2r1_sg_al618_mav2_snap_p3sh100_g2_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [2]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 2 step 1000/4000 loss=4.387 (13s)
+  seed 2 step 2000/4000 loss=8.292 (26s)
+  seed 2 step 3000/4000 loss=3.849 (38s)
+  seed 2 step 4000/4000 loss=4.289 (51s)
+  snapshots: 3 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_p3sh100_g2_full
+  snap_eval: 4 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_p3sh100_g2_full
+[p2r1_sg_al618_mav2_snap_p3sh100_g2_full] CV 2.92 (flag_heard/gender=2.0 flag_heard/no_gender=1.2 mav_heard/gender=3.9 mav_heard/no_gender=3.4 mav_unheard/gender=4.5 mav_unheard/no_gender=3.9 vox_unheard/gender=5.8 vox_unheard/no_gender=4.6)  [1.8 min]  CV per seed [2.92]
+2026-11-17 05:23:41 p2r1_sg_al618_mav2_snap_p3sh100_g2_full rc=0
+[p2r1_sg_al618_mav2_snap_h2sh35_g28_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [28]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 28 step 1000/4000 loss=4.292 (13s)
+  seed 28 step 2000/4000 loss=7.704 (26s)
+  seed 28 step 3000/4000 loss=7.404 (39s)
+  seed 28 step 4000/4000 loss=4.262 (51s)
+  snapshots: 1 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_h2sh35_g28_full
+  snap_eval: 2 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_h2sh35_g28_full
+[p2r1_sg_al618_mav2_snap_h2sh35_g28_full] CV 3.08 (flag_heard/gender=1.8 flag_heard/no_gender=1.2 mav_heard/gender=4.1 mav_heard/no_gender=3.6 mav_unheard/gender=5.1 mav_unheard/no_gender=4.3 vox_unheard/gender=5.8 vox_unheard/no_gender=4.5)  [1.8 min]  CV per seed [3.08]
+2026-11-17 05:25:34 p2r1_sg_al618_mav2_snap_h2sh35_g28_full rc=0
+[p2r1_sg_al618_mav2_snap_p2b256_g0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=3.764 (12s)
+  seed 0 step 2000/4000 loss=8.786 (24s)
+  seed 0 step 3000/4000 loss=3.264 (36s)
+  seed 0 step 4000/4000 loss=2.862 (48s)
+  snapshots: 5 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_p2b256_g0_full
+  snap_eval: 6 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_p2b256_g0_full
+[p2r1_sg_al618_mav2_snap_p2b256_g0_full] CV 3.47 (flag_heard/gender=1.7 flag_heard/no_gender=1.2 mav_heard/gender=5.3 mav_heard/no_gender=4.4 mav_unheard/gender=6.0 mav_unheard/no_gender=5.0 vox_unheard/gender=5.1 vox_unheard/no_gender=4.6)  [1.9 min]  CV per seed [3.47]
+2026-11-17 05:27:31 p2r1_sg_al618_mav2_snap_p2b256_g0_full rc=0
+2026-11-17 05:27:31 skip p2r1_sg_al618_mav2_snap_p2b256_g0_full
+[p2r1_sg_al618_mav2_snap_p3vb15_g0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=4.601 (13s)
+  seed 0 step 2000/4000 loss=8.083 (25s)
+  seed 0 step 3000/4000 loss=4.099 (38s)
+  seed 0 step 4000/4000 loss=4.540 (51s)
+  snapshots: 3 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_p3vb15_g0_full
+  snap_eval: 4 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_p3vb15_g0_full
+[p2r1_sg_al618_mav2_snap_p3vb15_g0_full] CV 3.63 (flag_heard/gender=1.9 flag_heard/no_gender=1.5 mav_heard/gender=5.3 mav_heard/no_gender=4.3 mav_unheard/gender=6.0 mav_unheard/no_gender=5.1 vox_unheard/gender=5.4 vox_unheard/no_gender=4.4)  [1.9 min]  CV per seed [3.63]
+2026-11-17 05:29:29 p2r1_sg_al618_mav2_snap_p3vb15_g0_full rc=0
+[p2r1_sg_al618_mav2_snap_hsh35d128lr05_g6_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [6]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 6 step 1000/4000 loss=4.712 (13s)
+  seed 6 step 2000/4000 loss=4.184 (25s)
+  seed 6 step 3000/4000 loss=4.031 (38s)
+  seed 6 step 4000/4000 loss=11.586 (50s)
+  snapshots: 7 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_hsh35d128lr05_g6_full
+  snap_eval: 8 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_hsh35d128lr05_g6_full
+[p2r1_sg_al618_mav2_snap_hsh35d128lr05_g6_full] CV 3.24 (flag_heard/gender=1.9 flag_heard/no_gender=1.4 mav_heard/gender=4.6 mav_heard/no_gender=3.5 mav_unheard/gender=5.3 mav_unheard/no_gender=4.3 vox_unheard/gender=5.9 vox_unheard/no_gender=4.7)  [1.9 min]  CV per seed [3.24]
+2026-11-17 05:31:27 p2r1_sg_al618_mav2_snap_hsh35d128lr05_g6_full rc=0
+2026-11-17 05:31:27 chain_g17r ALLDONE
+2026-11-17 05:32:09 start r_b256d96vb15sh35_s0_full
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2, 3, 4, 5]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=8.302 (13s)
+  seed 0 step 2000/4000 loss=8.934 (26s)
+  seed 0 step 3000/4000 loss=3.072 (39s)
+2026-11-17 05:33:52 chain_r4 paused for chain_g17r2
+[p2r1_sg_al618_mav2_snap_r_b256_s12_g12_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [12]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 12 step 1000/4000 loss=8.817 (12s)
+  seed 12 step 2000/4000 loss=3.196 (24s)
+  seed 12 step 3000/4000 loss=8.831 (35s)
+  seed 12 step 4000/4000 loss=3.103 (47s)
+  snapshots: 3 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_r_b256_s12_g12_full
+  snap_eval: 4 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256_s12_g12_full
+[p2r1_sg_al618_mav2_snap_r_b256_s12_g12_full] CV 3.67 (flag_heard/gender=1.9 flag_heard/no_gender=1.5 mav_heard/gender=5.3 mav_heard/no_gender=4.3 mav_unheard/gender=6.0 mav_unheard/no_gender=5.2 vox_unheard/gender=4.9 vox_unheard/no_gender=4.5)  [1.8 min]  CV per seed [3.67]
+2026-11-17 05:35:42 p2r1_sg_al618_mav2_snap_r_b256_s12_g12_full rc=0
+[p2r1_sg_al618_mav2_snap_r_b256vb15_s6_g14_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [14]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 14 step 1000/4000 loss=3.426 (12s)
+  seed 14 step 2000/4000 loss=3.165 (24s)
+  seed 14 step 3000/4000 loss=3.021 (36s)
+  seed 14 step 4000/4000 loss=7.681 (48s)
+  snapshots: 3 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_g14_full
+  snap_eval: 4 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256vb15_s6_g14_full
+[p2r1_sg_al618_mav2_snap_r_b256vb15_s6_g14_full] CV 3.86 (flag_heard/gender=1.7 flag_heard/no_gender=1.4 mav_heard/gender=5.6 mav_heard/no_gender=4.5 mav_unheard/gender=7.0 mav_unheard/no_gender=5.4 vox_unheard/gender=5.1 vox_unheard/no_gender=4.3)  [1.8 min]  CV per seed [3.86]
+2026-11-17 05:37:35 p2r1_sg_al618_mav2_snap_r_b256vb15_s6_g14_full rc=0
+2026-11-17 05:37:35 chain_g17r2 ALLDONE
+2026-11-17 05:37:35 start r_b256d96vb15sh35_s0_full
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2, 3, 4, 5]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=8.302 (12s)
+  seed 0 step 2000/4000 loss=8.934 (24s)
+  seed 0 step 3000/4000 loss=3.072 (37s)
+  seed 0 step 4000/4000 loss=3.047 (49s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full
+  seed 1 step 1000/4000 loss=3.783 (13s)
+  seed 1 step 2000/4000 loss=8.082 (26s)
+  seed 1 step 3000/4000 loss=6.897 (39s)
+  seed 1 step 4000/4000 loss=2.860 (52s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full
+2026-11-17 05:42:33 chain_r4 paused for chain_g17r3 (local CPU retrains redone on GPU)
+[p2r1_sg_al618_mav2_snap_sh35_g0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=4.555 (13s)
+  seed 0 step 2000/4000 loss=8.259 (26s)
+  seed 0 step 3000/4000 loss=3.791 (38s)
+  seed 0 step 4000/4000 loss=4.321 (51s)
+  snapshots: 3 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_sh35_g0_full
+  snap_eval: 4 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_sh35_g0_full
+[p2r1_sg_al618_mav2_snap_sh35_g0_full] CV 3.15 (flag_heard/gender=2.0 flag_heard/no_gender=1.2 mav_heard/gender=4.2 mav_heard/no_gender=3.5 mav_unheard/gender=4.9 mav_unheard/no_gender=4.5 vox_unheard/gender=5.6 vox_unheard/no_gender=4.4)  [1.8 min]  CV per seed [3.15]
+2026-11-17 05:44:28 p2r1_sg_al618_mav2_snap_sh35_g0_full rc=0
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_g0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=8.624 (13s)
+  seed 0 step 2000/4000 loss=8.819 (25s)
+  seed 0 step 3000/4000 loss=3.196 (38s)
+  seed 0 step 4000/4000 loss=3.180 (50s)
+  snapshots: 2 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_g0_full
+  snap_eval: 3 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_g0_full
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_g0_full] CV 4.06 (flag_heard/gender=2.3 flag_heard/no_gender=1.9 mav_heard/gender=6.1 mav_heard/no_gender=5.0 mav_unheard/gender=6.7 mav_unheard/no_gender=5.4 vox_unheard/gender=5.2 vox_unheard/no_gender=4.7)  [1.8 min]  CV per seed [4.06]
+2026-11-17 05:46:22 p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_g0_full rc=0
+[p2r1_sg_al618_mav2_snap_p2tau03_g1_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [1]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 1 step 1000/4000 loss=4.473 (13s)
+  seed 1 step 2000/4000 loss=4.021 (25s)
+  seed 1 step 3000/4000 loss=3.831 (38s)
+  seed 1 step 4000/4000 loss=3.852 (51s)
+  snapshots: 7 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_p2tau03_g1_full
+  snap_eval: 8 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_p2tau03_g1_full
+[p2r1_sg_al618_mav2_snap_p2tau03_g1_full] CV 3.26 (flag_heard/gender=1.4 flag_heard/no_gender=1.3 mav_heard/gender=4.6 mav_heard/no_gender=4.2 mav_unheard/gender=5.3 mav_unheard/no_gender=5.0 vox_unheard/gender=4.0 vox_unheard/no_gender=4.5)  [1.9 min]  CV per seed [3.26]
+2026-11-17 05:48:19 p2r1_sg_al618_mav2_snap_p2tau03_g1_full rc=0
+[p2r1_sg_al618_mav2_snap_p3sh50_g2_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [2]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 2 step 1000/4000 loss=4.548 (13s)
+  seed 2 step 2000/4000 loss=8.345 (26s)
+  seed 2 step 3000/4000 loss=3.793 (39s)
+  seed 2 step 4000/4000 loss=4.626 (52s)
+  snapshots: 1 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_p3sh50_g2_full
+  snap_eval: 2 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_p3sh50_g2_full
+[p2r1_sg_al618_mav2_snap_p3sh50_g2_full] CV 3.07 (flag_heard/gender=1.9 flag_heard/no_gender=1.2 mav_heard/gender=4.2 mav_heard/no_gender=3.4 mav_unheard/gender=5.0 mav_unheard/no_gender=4.2 vox_unheard/gender=5.5 vox_unheard/no_gender=4.6)  [1.8 min]  CV per seed [3.07]
+2026-11-17 05:50:12 p2r1_sg_al618_mav2_snap_p3sh50_g2_full rc=0
+[p2r1_sg_al618_mav2_snap_h2sh35_g41_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [41]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 41 step 1000/4000 loss=9.515 (13s)
+  seed 41 step 2000/4000 loss=3.914 (26s)
+  seed 41 step 3000/4000 loss=3.786 (39s)
+  seed 41 step 4000/4000 loss=4.284 (52s)
+  snapshots: 5 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_h2sh35_g41_full
+  snap_eval: 6 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_h2sh35_g41_full
+[p2r1_sg_al618_mav2_snap_h2sh35_g41_full] CV 3.02 (flag_heard/gender=1.8 flag_heard/no_gender=1.4 mav_heard/gender=4.1 mav_heard/no_gender=3.5 mav_unheard/gender=4.8 mav_unheard/no_gender=4.2 vox_unheard/gender=5.7 vox_unheard/no_gender=4.6)  [2.1 min]  CV per seed [3.02]
+2026-11-17 05:52:24 p2r1_sg_al618_mav2_snap_h2sh35_g41_full rc=0
+[p2r1_sg_al618_mav2_snap_sh35lr03_g0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=4.654 (13s)
+  seed 0 step 2000/4000 loss=8.353 (26s)
+  seed 0 step 3000/4000 loss=3.869 (39s)
+  seed 0 step 4000/4000 loss=4.431 (52s)
+  snapshots: 3 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_sh35lr03_g0_full
+  snap_eval: 4 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_sh35lr03_g0_full
+[p2r1_sg_al618_mav2_snap_sh35lr03_g0_full] CV 3.38 (flag_heard/gender=2.1 flag_heard/no_gender=1.5 mav_heard/gender=4.7 mav_heard/no_gender=3.7 mav_unheard/gender=5.4 mav_unheard/no_gender=4.4 vox_unheard/gender=5.7 vox_unheard/no_gender=4.4)  [1.8 min]  CV per seed [3.38]
+2026-11-17 05:54:18 p2r1_sg_al618_mav2_snap_sh35lr03_g0_full rc=0
+[p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_g0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=4.597 (13s)
+  seed 0 step 2000/4000 loss=8.405 (26s)
+  seed 0 step 3000/4000 loss=3.778 (38s)
+  seed 0 step 4000/4000 loss=4.322 (51s)
+  snapshots: 3 written to /home/vscode/.cache/.k27/tailor_data/work/v15/snaps/p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_g0_full
+  snap_eval: 4 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_g0_full
+[p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_g0_full] CV 3.44 (flag_heard/gender=2.0 flag_heard/no_gender=1.5 mav_heard/gender=4.6 mav_heard/no_gender=3.7 mav_unheard/gender=5.5 mav_unheard/no_gender=4.7 vox_unheard/gender=5.7 vox_unheard/no_gender=4.7)  [1.8 min]  CV per seed [3.44]
+2026-11-17 05:56:10 p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_g0_full rc=0
+2026-11-17 05:56:10 chain_g17r3 ALLDONE
+2026-11-17 05:56:10 start r_b256d96vb15sh35_s0_full
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2, 3, 4, 5]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=8.302 (13s)
+  seed 0 step 2000/4000 loss=8.934 (26s)
+  seed 0 step 3000/4000 loss=3.072 (38s)
+  seed 0 step 4000/4000 loss=3.047 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full
+  seed 1 step 1000/4000 loss=3.783 (13s)
+  seed 1 step 2000/4000 loss=8.082 (26s)
+  seed 1 step 3000/4000 loss=6.897 (39s)
+  seed 1 step 4000/4000 loss=2.860 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full
+  seed 2 step 1000/4000 loss=8.435 (7s)
+  seed 2 step 2000/4000 loss=3.168 (14s)
+  seed 2 step 3000/4000 loss=3.154 (21s)
+  seed 2 step 4000/4000 loss=2.831 (28s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full
+  seed 3 step 1000/4000 loss=3.905 (7s)
+  seed 3 step 2000/4000 loss=3.063 (18s)
+  seed 3 step 3000/4000 loss=2.448 (30s)
+  seed 3 step 4000/4000 loss=7.966 (43s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full
+  seed 4 step 1000/4000 loss=3.651 (13s)
+  seed 4 step 2000/4000 loss=8.515 (25s)
+  seed 4 step 3000/4000 loss=3.187 (37s)
+  seed 4 step 4000/4000 loss=3.029 (49s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full
+  seed 5 step 1000/4000 loss=3.699 (12s)
+  seed 5 step 2000/4000 loss=3.297 (25s)
+  seed 5 step 3000/4000 loss=7.189 (37s)
+  seed 5 step 4000/4000 loss=2.802 (49s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full] CV 3.70 (flag_heard/gender=2.1 flag_heard/no_gender=1.8 mav_heard/gender=5.0 mav_heard/no_gender=3.9 mav_unheard/gender=6.2 mav_unheard/no_gender=4.7 vox_unheard/gender=5.5 vox_unheard/no_gender=4.7)  [10.7 min]  CV per seed [3.71, 3.69, 3.84, 3.83, 3.79, 3.8]
+2026-11-17 06:06:54 p2r1_sg_al618_mav2_snap_r_b256d96vb15sh35_s0_full rc=0
+2026-11-17 06:06:54 r_b256d96vb15sh35_s0_full rc=0
+2026-11-17 06:06:54 start r_b256d128vb15_s0_full
+[p2r1_sg_al618_mav2_snap_r_b256d128vb15_s0_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [0, 1, 2, 3, 4, 5]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 0 step 1000/4000 loss=8.592 (13s)
+  seed 0 step 2000/4000 loss=3.465 (24s)
+  seed 0 step 3000/4000 loss=8.219 (36s)
+  seed 0 step 4000/4000 loss=7.826 (48s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d128vb15_s0_full
+  seed 1 step 1000/4000 loss=4.066 (12s)
+  seed 1 step 2000/4000 loss=3.313 (24s)
+  seed 1 step 3000/4000 loss=8.123 (36s)
+  seed 1 step 4000/4000 loss=2.978 (48s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d128vb15_s0_full
+  seed 2 step 1000/4000 loss=3.482 (12s)
+  seed 2 step 2000/4000 loss=7.228 (24s)
+  seed 2 step 3000/4000 loss=8.091 (36s)
+  seed 2 step 4000/4000 loss=3.239 (48s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d128vb15_s0_full
+  seed 3 step 1000/4000 loss=9.128 (12s)
+  seed 3 step 2000/4000 loss=3.397 (24s)
+  seed 3 step 3000/4000 loss=2.757 (35s)
+  seed 3 step 4000/4000 loss=3.289 (47s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d128vb15_s0_full
+  seed 4 step 1000/4000 loss=3.719 (12s)
+  seed 4 step 2000/4000 loss=8.560 (24s)
+  seed 4 step 3000/4000 loss=3.114 (36s)
+  seed 4 step 4000/4000 loss=3.038 (48s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d128vb15_s0_full
+  seed 5 step 1000/4000 loss=3.994 (12s)
+  seed 5 step 2000/4000 loss=9.505 (24s)
+  seed 5 step 3000/4000 loss=7.151 (36s)
+  seed 5 step 4000/4000 loss=8.848 (49s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d128vb15_s0_full
+[p2r1_sg_al618_mav2_snap_r_b256d128vb15_s0_full] CV 3.99 (flag_heard/gender=1.9 flag_heard/no_gender=1.7 mav_heard/gender=5.9 mav_heard/no_gender=4.7 mav_unheard/gender=6.9 mav_unheard/no_gender=5.5 vox_unheard/gender=5.2 vox_unheard/no_gender=4.5)  [12.2 min]  CV per seed [4.03, 4.03, 3.9, 4.12, 3.94, 4.0]
+2026-11-17 06:19:11 p2r1_sg_al618_mav2_snap_r_b256d128vb15_s0_full rc=0
+2026-11-17 06:19:11 r_b256d128vb15_s0_full rc=0
+2026-11-17 06:19:11 chain_r4 ALLDONE
+2026-11-17 06:33:16 start r_b256d96vb15_s12_full
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15_s12_full] face ('facenet', 'arcface_r100', 'farl_b16', 'clip_vith14', 'pe_core_l14', 'metaclip2_g14') (718200, 4864), voice ('wespeaker_r293', 'ecapa_sb', 'wespeaker_r34', 'aud24_l12', 'vb2_samr100ft', 'aud24_l6', 'aud24_l18', 'audemo_l6') (628487, 5056), seeds [12, 13, 14, 15, 16, 17]
+/home/vscode/.cache/.k27/tailor_v1/tv1/train.py:34: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  self.x = torch.from_numpy(np.ascontiguousarray(x)) if self.host else to_gpu(x)
+/home/vscode/.cache/.k27/tailor_v2/tv2/train.py:574: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  log(f"  seed {seed} step {step + 1}/{steps} loss={float(loss):.3f} ({time.time() - t0:.0f}s)")
+  seed 12 step 1000/4000 loss=3.769 (12s)
+  seed 12 step 2000/4000 loss=7.673 (25s)
+  seed 12 step 3000/4000 loss=3.302 (38s)
+  seed 12 step 4000/4000 loss=3.181 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s12_full
+  seed 13 step 1000/4000 loss=9.463 (13s)
+  seed 13 step 2000/4000 loss=8.096 (26s)
+  seed 13 step 3000/4000 loss=3.091 (38s)
+  seed 13 step 4000/4000 loss=2.918 (51s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s12_full
+  seed 14 step 1000/4000 loss=3.594 (13s)
+  seed 14 step 2000/4000 loss=8.391 (25s)
+  seed 14 step 3000/4000 loss=7.323 (38s)
+  seed 14 step 4000/4000 loss=7.830 (50s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s12_full
+  seed 15 step 1000/4000 loss=8.962 (13s)
+  seed 15 step 2000/4000 loss=7.625 (25s)
+  seed 15 step 3000/4000 loss=3.145 (37s)
+  seed 15 step 4000/4000 loss=7.211 (49s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s12_full
+  seed 16 step 1000/4000 loss=3.997 (12s)
+  seed 16 step 2000/4000 loss=3.477 (25s)
+  seed 16 step 3000/4000 loss=3.446 (37s)
+  seed 16 step 4000/4000 loss=8.073 (49s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s12_full
+  seed 17 step 1000/4000 loss=3.831 (12s)
+  seed 17 step 2000/4000 loss=3.078 (24s)
+  seed 17 step 3000/4000 loss=3.152 (37s)
+  seed 17 step 4000/4000 loss=3.174 (49s)
+  snap_eval: 16 heads -> /home/vscode/.cache/.k27/tailor_data/work/v15/heads/p2r1_sg_al618_mav2_snap_r_b256d96vb15_s12_full
+[p2r1_sg_al618_mav2_snap_r_b256d96vb15_s12_full] CV 3.93 (flag_heard/gender=1.9 flag_heard/no_gender=1.4 mav_heard/gender=6.0 mav_heard/no_gender=4.8 mav_unheard/gender=6.9 mav_unheard/no_gender=5.5 vox_unheard/gender=5.3 vox_unheard/no_gender=4.6)  [12.4 min]  CV per seed [3.94, 4.1, 4.1, 4.23, 3.98, 3.99]
+2026-11-17 06:45:44 p2r1_sg_al618_mav2_snap_r_b256d96vb15_s12_full rc=0
+2026-11-17 06:45:44 r_b256d96vb15_s12_full rc=0
+2026-11-17 06:45:44 chain_r5 ALLDONE

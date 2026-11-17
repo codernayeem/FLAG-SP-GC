@@ -1,0 +1,17 @@
+run,seed,step,track
+p2r1_sg_al618_mav2_snap_sh35_full,0,1000,gender
+p2r1_sg_al618_mav2_snap_r_b256d96vb15_s0_full,0,1500,gender
+p2r1_sg_al618_mav2_snap_p2tau03_full,1,500,gender
+p2r1_sg_al618_mav2_snap_p3sh50_full,2,2000,gender
+p2r1_sg_al618_mav2_snap_h2sh35_full,41,750,gender
+p2r1_sg_al618_mav2_snap_sh35lr03_full,0,1000,gender
+p2r1_sg_al618_mav2_snap_r_vb15sh35_s0_full,0,1000,gender
+p2r1_sg_al618_mav2_snap_r_b256vb15_s6_full,14,1000,gender
+p2r1_sg_al618_mav2_snap_p3vb15_full,0,1000,no_gender
+p2r1_sg_al618_mav2_snap_p2b256_full,0,750,no_gender
+p2r1_sg_al618_mav2_snap_h2sh35_full,28,2250,no_gender
+p2r1_sg_al618_mav2_snap_p3sh100_full,2,1000,no_gender
+p2r1_sg_al618_mav2_snap_p2d64_full,4,250,no_gender
+p2r1_sg_al618_mav2_snap_hb256d96_full,9,750,no_gender
+p2r1_sg_al618_mav2_snap_p2b256_full,0,3750,no_gender
+p2r1_sg_al618_mav2_snap_h3_b256st6k_s6_full,10,2750,no_gender
