@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 HERE = Path(__file__).resolve().parent; REPO = HERE.parent.parent
 HEADS, SNAPS = REPO / "tailor_data/work/v15/heads", REPO / "tailor_data/work/v15/snaps"
 bad = 0
-for r in pd.read_csv(HERE / "gsel17_pick.csv").itertuples():
+for r in pd.read_csv(HERE / (sys.argv[1] if len(sys.argv) > 1 else "gsel17_pick.csv")).itertuples():
     a, b = HEADS / r.run / f"seed{r.seed}_step{r.step}.npy", HEADS / r.sel_run / f"seed{r.seed}_step{r.step}.npy"
     w = SNAPS / r.sel_run / f"seed{r.seed}_step{r.step}.pt"
     if not b.exists() or not w.exists():

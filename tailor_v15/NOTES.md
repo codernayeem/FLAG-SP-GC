@@ -745,3 +745,78 @@ steps never used; eval_fam.run_dir patched in the reader to accept seeds 6-11).
   c17h/c17i), chain_q17.sh (superseded wrapper), p0/pool17.py + pool17_pick_k*.csv and p0/age17*.csv (made with the
   wrong age calibration, see 04:00), p0/cvcue17_pick_k*.csv (for freeze17c), remote/*.out sync logs. Kept every script
   and pick list behind a frozen system (sel17, gsel17, greedy17, check17/checkg17, freeze17/e/g/h2, chains, xrun, remote/).
+
+## 17:40-18:30 2026-11-17: PLAN_V started (USER: eval-like validation set / CV; steps and cues matter, members do not)
+- Committed d0e2686 (cleanup + all 11-17 work). Plan: `PLAN_V.md`.
+- Hook `patches_val.py` (+ `runv.py`, `xrunv.sh`, fold runner `xrunvf.sh`): per snapshot, dev sims (V1) and for
+  fold runs V0 CV trial sims + every val/trials/*.parquet (V2); rerun eval heads go to val/heads (not the pool).
+  Smoke: rerun eval heads == cache (0.0); dev final == the run's dev_sim (3e-8).
+- Truth (`p0/valgrid.py eval`, recipe bags seeds 0-5, eval estimator, not CodaBench): eval-best step per recipe and
+  track ranges 750-3750 (5250 for st6k); eval-best cues gender_agree .03-.09, age ng 0-.04, age g 0-.01.
+- Stakes (`p0/valregret.py`, mean over 11 recipes): final step + current cues regret 1.01 (worst 2.19); one fixed
+  step 1500 0.68; eval-best step + current cues 0.14; final step + eval-best cues 0.85. STEPS DOMINATE; cue choice
+  is worth ~0.14 once the step is right.
+- V2 eval-like trials (`p0/v2trials.py` -> val/trials/v2.parquet): 10 ids per list, 20 lists x 200 pairs per cell,
+  same-video positives (not FLAG), same-sex negatives on gender lists; cells flag/mav/vox heard, mav/vox/vb2 unheard.
+  Smoke per-list EERs eval-like (flag heard g 20.1 / ng 13.0 at step 500).
+- Running: V1 dev reruns `chain_v1.sh` (local 5 recipes) + `chain_v1r.sh` (ML27 7); then fold reruns `chain_v2.sh` /
+  `chain_v2r.sh` (same 12 recipes, held-out ids, all signals).
+- 19:40 V1 RESULT (12 recipes, eval estimator, not CodaBench; `p0/valgrid.py dev`, `p0/valregret.py dev`): dev lists
+  with ground-v0 pseudo-labels are NOT a usable selector. Step on dev 0.84 regret (fixed step 1500: 0.67; final 1.02;
+  floor 0.14). Dev cues at the eval-best step 0.75 (current cues 0.14): dev wants gender_agree .15 on every recipe and
+  age g .02, eval .03-.09 / 0 (same direction as training CV: gender .30, age g .02). NEGATIVE.
+- Fold reruns (chain_v2 / chain_v2r) running: V0 and V2 next.
+- 19:55 USER RULE: the eval-like validation set is built WITHOUT looking at the dev set (no dev labels, pseudo-labels
+  or list statistics); candidates are chosen by their regret on the eval estimator; dev estimator numbers only reported.
+  So V1 (dev as selector) is out, and V2 was rebuilt (its 0.8 voice ratio came from dev): `p0/v2trials.py NAME K SAMEVID`,
+  unique voices / pairs 0.62 from the FLAG training pairs, variants v2k05, v2k10, v2k20, v2kall (one list of all ids per
+  domain), v2k10av (any-video positives). Fold chains stopped, partial vf_* outputs deleted on both PCs, restarted 19:55.
+- 22:20 PARTIAL fold results (7 of 12 recipes; truth = fold models' own eval heads, `p0/valfold.py`,
+  `TRUTH=feval p0/valregret.py ...`; eval estimator, not CodaBench). Step regret (current cues): fixed step 1000 or
+  2500 0.78; V0 cv 0.97; fdev 1.19; v2k05 1.08, v2k10 1.13, v2k20 1.05, v2kall 1.02, v2k10av 0.98: NO signal beats a
+  fixed step. Cue regret at the eval-best step: current fixed cues 0.19; V0 cv 0.88; fdev 0.45; v2k05 0.33,
+  **v2k10 0.23**, v2k20 0.30, v2kall 0.57, v2k10av 0.27: eval-like small lists fix most of the cue bias (the big
+  one-list CV pushed the cue weights up). Ceiling check running: `p0/valhalf.py` (pick on half of the eval identities,
+  read on the other half).
+- 23:00 CEILING + STEP DIAGNOSIS (eval estimator, not CodaBench):
+  - `p0/valhalf.py` (pick on half of the eval identities, read the other half; 3 splits x 2): step regret 1.45
+    (g 1.65, ng 1.25), cues picked on the half 0.73 vs current fixed cues 0.43. Even eval cannot predict its own other
+    half: at ~5-11 identities the best step is mostly identity noise; no validation set can target it.
+  - `p0/valwin.py` (cached full models): step-window bags 0.64-0.66 regret, single fixed 1500 0.53 / 2500 0.59 (hindsight).
+  - Pooled-step rule (one step per track, argmin of the recipe-mean validation curve): every training signal picks late
+    steps (cv 2750, v2k10 3250/2750, v2kall 3500/2750); fold eval truth prefers 750 (flat 750-2500, +0.5 by 4000).
+  - `p0/valgroups.py v2k10`: external held-out groups (mav, vox, vb2) improve to 3250-4000 (training domain); the FLAG
+    held-out group is flat after 1000 and rises after 3500 like eval (argmin 2250). => the late-step bias of training
+    validation comes from the external domains; a FLAG-weighted set is the candidate step selector.
+  - Fold eval truth itself is noisy: fixed-step regret 2000 = 1.14 but 2250 = 0.51.
+- 23:30 SYSTEM-LEVEL READING of the validation rule (eval estimator, not CodaBench; `p0/valsys.py`, `p0/valmem.py`):
+  - V2 (v2k10) pooled cue choice = gender_agree .06, age ng .01 (or 0), age g 0 (or .01): the current eval-tuned cues
+    are recovered from TRAINING data. Cues solved.
+  - 10-recipe bag (60 heads/track, full-data models): defaults 16.40, v2k10 per-recipe steps 16.11, pooled 16.24,
+    FLAG group 16.29, window 16.31; eval-picked steps 15.35.
+  - Declared members with validation steps + V2 cues: c17i 12.30 -> 15.91 (V2 pooled 2750/3000), 15.99 (FLAG 2250),
+    15.76 (window 1000-3000), 16.20 (final); c17h 12.35 -> 15.95-16.52; c17g 13.23 -> 15.36 / **15.17** / 15.26 / 16.09.
+    => the 12.30 is almost all eval-picked (seed, step) snapshots; a training-chosen step gives ~15.2-15.8 (previous
+    compliant cand_c11b_ev2500 eval est 16.23, CodaBench 16.51).
+
+## 11-17 23:45 validation-chosen steps + eval-picked members (USER: "find a better eval & dev like candidate ... fast")
+- Recipe-bag eval curves (6 seeds) are flat from step 750 on (+-0.4): the eval-best step of a bag is identity noise.
+  The large step effect is at the MEMBER level: greedy member selection (eval estimator, not CodaBench) restricted to
+  ONE step per track (`p0/stepfix.py`, all pool runs/seeds at that step, current cues): best k per track
+  T1000 12.45, T1500 12.67, T750 12.90, T2000 13.44, T3000 13.56, final 14.04; unrestricted (any step) 12.14.
+  Early heads vary more between seeds, so member choice gains more there.
+- Training-data validation (V2 fold reruns, `p0/valse.py`) with standard early stopping (check every 500 steps,
+  stop when the next 500-1000 steps gain < min_delta 0.2 EER on the V2 track score) picks no_gender 1000 /
+  gender 1500 for v2k05, v2k10, v2k10av and v2k20 alike (v2k10 also at min_delta 0.1). Plain argmin picks
+  2750-4000 (late, the 13.5-14.0 region). V2 cues at these steps tie the current cues (<= 0.07).
+- System (`p0/stepfix_pick.py`): no_gender 6 members @1000, gender 4 members @1500, current cues:
+  **12.58** (t65 12.53; ng_en 9.09, ng_bn 10.15, g_en 13.04, g_bn 18.03), eval estimator, not CodaBench; vs frozen
+  c17i 12.30 (eval-picked steps). Freezing as `cand_c17v_valstep` (`chain_sf17r.sh` on ML27, `freeze_sf17.sh`).
+- 11-17 23:55 recheck with all 12 fold recipes (chain_v2 done on ML27): early stopping min_delta 0.2, patience 500-750
+  still picks gender 1500 / no_gender 1000 for v2k05, v2k10, v2k10av, v2k20 (v2k10: every patience). Old rules on the
+  12-recipe bag (valsys): defaults 16.34, v2k10/recipe 15.97, pooled 16.23, FLAG 16.17, window 16.14, oracle 15.20.
+- 11-18 00:06 FROZEN `cand_c17v_valstep` (tailor_data/systems/, read-only): 10 one-seed retrains on ML27 reproduce the
+  cached heads exactly (max diff 0), verify zip_max_abs_diff 0.0. Eval estimator (not CodaBench) **12.58**
+  (9.09 / 10.15 / 13.04 / 18.03), zip `subs/eval/v15/cand_c17v_valstep.zip`. Dev estimator ground-v0 (reporting
+  only, not a selector) 18.09 (14.06 / 14.08 / 22.67 / 21.54); c17i 17.29 for comparison. Eval-picked members do
+  not carry over to dev (p032 dev est 15.91): the member pick is fitted to eval pairs.

@@ -1,0 +1,11 @@
+0 A->B {'step_regret': 1.02, 'cue_regret': 0.489, 'current_cue_regret': 0.228}
+0 B->A {'step_regret': 1.239, 'cue_regret': 0.912, 'current_cue_regret': 0.542}
+1 A->B {'step_regret': 1.774, 'cue_regret': 0.571, 'current_cue_regret': 0.475}
+1 B->A {'step_regret': 1.644, 'cue_regret': 0.941, 'current_cue_regret': 0.295}
+2 A->B {'step_regret': 1.582, 'cue_regret': 0.613, 'current_cue_regret': 0.495}
+2 B->A {'step_regret': 1.428, 'cue_regret': 0.87, 'current_cue_regret': 0.535}
+           step_regret  cue_regret  current_cue_regret
+track                                                 
+gender           1.645       0.483               0.234
+no_gender        1.251       0.982               0.623
+overall {'step_regret': 1.448, 'cue_regret': 0.733, 'current_cue_regret': 0.428}

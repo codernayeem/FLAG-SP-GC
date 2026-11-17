@@ -1,0 +1,37 @@
+full: 8 steps
+p1nolate: 16 steps
+p3vb15: 16 steps
+p4b256vb15: 16 steps
+sh35: 8 steps
+p2b256: 16 steps
+p3sh100: 16 steps
+p2d64: 16 steps
+p4b256st6k: 24 steps
+p2tau03: 16 steps
+r_b256d96vb15_s0: 16 steps
+lr03: 8 steps
+          recipe     track  step   wg   wa    eer
+            full    gender  2500  NaN 0.00 19.513
+            full no_gender  1500 0.06 0.00 12.299
+            lr03    gender  2500  NaN 0.00 19.362
+            lr03 no_gender  2000 0.06 0.00 12.397
+        p1nolate    gender  1250  NaN 0.01 19.501
+        p1nolate no_gender  1500 0.06 0.00 12.299
+          p2b256    gender  3750  NaN 0.00 18.950
+          p2b256 no_gender   750 0.06 0.04 11.709
+           p2d64    gender   750  NaN 0.00 19.244
+           p2d64 no_gender   750 0.09 0.02 12.664
+         p2tau03    gender  1500  NaN 0.01 19.063
+         p2tau03 no_gender   750 0.03 0.01 11.668
+         p3sh100    gender  1000  NaN 0.00 19.241
+         p3sh100 no_gender  1000 0.03 0.01 11.865
+          p3vb15    gender  3000  NaN 0.00 18.824
+          p3vb15 no_gender  3000 0.06 0.01 11.147
+      p4b256st6k    gender  5250  NaN 0.00 19.155
+      p4b256st6k no_gender   750 0.06 0.04 11.709
+      p4b256vb15    gender  1500  NaN 0.01 18.517
+      p4b256vb15 no_gender  1500 0.03 0.01 11.394
+r_b256d96vb15_s0    gender  1500  NaN 0.00 17.496
+r_b256d96vb15_s0 no_gender  1500 0.06 0.01 10.909
+            sh35    gender  1000  NaN 0.00 18.485
+            sh35 no_gender  2500 0.09 0.00 12.276
