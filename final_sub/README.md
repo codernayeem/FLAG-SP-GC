@@ -24,6 +24,7 @@ fvmatch/system.py          checkpoint I/O, scoring of a list
 fvmatch/submit.py          list registration, extraction and the submission zip
 scripts/                   the whole pipeline as shell steps
 results/validation_report.csv   validation EER per group (fvmatch.validate)
+submission/dev_submission.zip   the development lists scored by this system (fvmatch.submit)
 submission/eval_submission.zip  the evaluation lists scored by this system (fvmatch.submit)
 paper/                     system description (LaTeX source and PDF)
 ```
