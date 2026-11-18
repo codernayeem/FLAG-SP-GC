@@ -1,0 +1,14 @@
+data/
+__pycache__/
+*.pyc
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz
+.pytest_cache/
+
+# release files (the repository root ignores these types)
+!checkpoints/model.pt
+!resources/voxblink2_rows.parquet
+!submission/eval_submission.zip

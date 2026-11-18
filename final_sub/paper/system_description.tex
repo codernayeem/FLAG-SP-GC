@@ -1,0 +1,195 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+
+\begin{document}
+
+\title{Frozen Face and Voice Encoders with Linear Two-Tower Fusion\\for the FLAG 2027 Face-Voice Association Challenge}
+
+\author{\IEEEauthorblockN{Team name}
+\IEEEauthorblockA{Affiliation\\ e-mail}}
+
+\maketitle
+
+\begin{abstract}
+Our system describes a face and a voice with several frozen pretrained encoders, maps the concatenated embeddings
+into a shared space with two linear towers trained by a supervised contrastive loss, and scores a trial by the
+cosine of the two embeddings plus fixed gender and age agreement terms. The same model is used for all four lists.
+\end{abstract}
+
+\section{Overview}
+A trial is one face image and one voice recording; the system outputs a match score. Fig.~\ref{fig:method} shows
+the pipeline: frozen encoders (Section~\ref{sec:enc}), two linear towers, the only trained part
+(Section~\ref{sec:model}), and a fixed scoring rule (Section~\ref{sec:score}).
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=2.5pt},
+  frozen/.style={box, fill=gray!12, minimum width=30mm},
+  train/.style={box, fill=blue!10, draw=blue!60!black, minimum width=27mm},
+  arr/.style={-{Stealth[length=1.8mm]}}]
+\node[box, minimum width=10mm] (fimg) {face\\image};
+\node[frozen, right=5mm of fimg] (fenc) {6 face encoders: FaceNet, ArcFace,\\FaRL, OpenCLIP, PE-Core, MetaCLIP 2};
+\node[box, right=5mm of fenc] (fcat) {L2, concat\\4,864-d};
+\node[train, right=5mm of fcat] (ftow) {face tower: center, L2,\\dropout, linear 256, L2};
+\node[box, minimum width=10mm, below=10mm of fimg] (vwav) {voice\\clip};
+\node[frozen] (venc) at (fenc |- vwav) {8 voice embeddings: WeSpeaker $\times$3,\\ECAPA, wav2vec2 layers $\times$4};
+\node[box] (vcat) at (fcat |- vwav) {L2, concat\\5,056-d};
+\node[train] (vtow) at (ftow |- vwav) {voice tower: center, L2,\\dropout, linear 256, L2};
+\node[box] (cos) at ($(ftow.east)!0.5!(vtow.east)+(10mm,0)$) {cosine};
+\node[box, right=6mm of cos] (sum) {$+$};
+\node[box, right=6mm of sum] (score) {score};
+\node[frozen, minimum width=24mm, above=9mm of sum] (attr) {age, P(male): MiVOLO v2\\(face), wav2vec2 (voice)};
+\draw[arr] (fimg) -- (fenc); \draw[arr] (fenc) -- (fcat); \draw[arr] (fcat) -- (ftow);
+\draw[arr] (vwav) -- (venc); \draw[arr] (venc) -- (vcat); \draw[arr] (vcat) -- (vtow);
+\draw[arr] (ftow.east) -| (cos.north); \draw[arr] (vtow.east) -| (cos.south);
+\draw[arr] (cos) -- (sum);
+\draw[arr] (attr) -- node[right, align=left] {$w_g p_{\mathrm{same}} - w_a\Delta_{\mathrm{age}}$} (sum);
+\draw[arr] (sum) -- (score);
+\draw[dashed, blue!60!black, {Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (ftow.south) -- node[left, blue!60!black] {training: contrastive loss} (vtow.north);
+\end{tikzpicture}
+\caption{Method. Grey: frozen pretrained models; blue: trained.}
+\label{fig:method}
+\end{figure*}
+
+\section{Training data}\label{sec:data}
+We train on the FLAG training set and on public data: MAV-Celeb~\cite{nawaz2021mavceleb} v1--v3, VoxCeleb1
+test~\cite{nagrani2017voxceleb}, VoxCeleb2 dev and test~\cite{chung2018voxceleb2}, and non-English segments of
+VoxBlink2~\cite{lin2024voxblink2} (Table~\ref{tab:data}). VoxCeleb faces are the middle video frame; VoxCeleb1 test
+and VoxBlink2 faces are loose crops around the annotated face box. Of VoxCeleb2 dev we keep all non-English clips
+and a fixed 10\% of the English ones.
+
+No Bengali speech is used: a language identifier (VoxLingua107 ECAPA~\cite{valk2021voxlingua107}) runs on every
+external clip, and a clip identified as Bengali is removed together with its face; Bengali VoxBlink2 speakers and
+MAV-Celeb folders are skipped by their labels. The gender of external identities is predicted automatically (mean
+P(male) of their faces and voices from the attribute models of Table~\ref{tab:enc}).
+
+\begin{table}[t]
+\caption{Training data (unique files after filtering).}
+\label{tab:data}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Source & Ids & Faces & \multicolumn{2}{c}{Voices} \\
+ & & & English & other \\
+\midrule
+FLAG train & 70 & 6,041 & 4,029 & 0 \\
+MAV-Celeb v1--v3 & 198 & 128,964 & 19,667 & 21,396 \\
+VoxCeleb1/2 test sets & 158 & 39,853 & 36,950 & 2,901 \\
+VoxCeleb2 dev & 5,988 & 492,650 & 66,529 & 426,117 \\
+VoxBlink2 (subset) & 9,019 & 32,569 & 0 & 32,326 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Frozen encoders}\label{sec:enc}
+All encoders (Table~\ref{tab:enc}) are public pretrained models used without any update. Faces: FaceNet takes the
+image at 160$\times$160, ArcFace the 112$\times$112 crop aligned by SCRFD~\cite{guo2021scrfd}, and the image-text
+models the image at 224$\times$224. Voices: the speaker encoders embed VAD-trimmed~\cite{silero} speech (3\,s windows
+for clips over 6\,s, averaged); the wav2vec2 models give the time average of the listed layers. Each embedding is
+L2-normalised and the embeddings of a modality are concatenated with weight $1/\sqrt{k}$ ($k$ encoders).
+
+\begin{table}[t]
+\caption{Frozen pretrained models (dimension) and their training data.}
+\label{tab:enc}
+\centering
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{p{0.56\columnwidth}p{0.40\columnwidth}}
+\toprule
+Model & Training data \\
+\midrule
+\multicolumn{2}{l}{\emph{Face}} \\
+FaceNet~\cite{schroff2015facenet} (512) & VGGFace2 \\
+ArcFace R100~\cite{deng2019arcface} (512) & Glint360K \\
+FaRL B/16~\cite{zheng2022farl} (512) & LAION-Face 20M \\
+OpenCLIP H/14~\cite{cherti2023openclip} (1024) & LAION-2B \\
+PE-Core L/14~\cite{bolya2025perception} (1024) & web image-text \\
+MetaCLIP 2 bigG/14~\cite{chuang2025metaclip2} (1280) & web image-text \\
+\midrule
+\multicolumn{2}{l}{\emph{Voice}} \\
+WeSpeaker ResNet-293/34~\cite{wang2023wespeaker} (2$\times$256) & VoxCeleb2 dev \\
+ECAPA-TDNN~\cite{desplanques2020ecapa} (192) & VoxCeleb1+2 \\
+WeSpeaker SimAM-ResNet-100 (256) & VoxBlink2, VoxCeleb2 \\
+wav2vec2 age/gender~\cite{burkhardt2023agegender}, layers 6, 12, 18 ($3\times1024$) & aGender, Common Voice, TIMIT, VoxCeleb2 \\
+wav2vec2 emotion~\cite{wagner2023emotion}, layer 6 (1024) & MSP-Podcast \\
+\midrule
+\multicolumn{2}{l}{\emph{Attributes (scoring)}} \\
+MiVOLO v2~\cite{kuprashevich2023mivolo}: face age, P(male) & not itemised \\
+wav2vec2-6 age/gender~\cite{burkhardt2023agegender}: voice age, P(male) & aGender, Common Voice, TIMIT, VoxCeleb2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Model and training}\label{sec:model}
+\textbf{Towers.} Per encoder block, the training mean is subtracted and the block is L2-normalised again; then
+dropout ($p=0.7$), one linear layer to 256 dimensions and L2 normalisation.
+
+\textbf{Batches.} A batch has 512 distinct identities, each with one face and one voice drawn at random from its
+rows. Identities are drawn with fixed shares per group: FLAG 13\%, MAV-Celeb v1 3\%, MAV-Celeb v2 23\%, VoxCeleb2
+test 3\%, VoxCeleb2 dev 27\%, VoxBlink2 17\%, and two groups of identities with mostly South Asian speech, found
+from language labels (VoxCeleb2 dev 7\%, VoxBlink2 7\%). 35\% of the batches are instead one anchor identity and its
+63 nearest same-gender identities (centroid similarity), each repeated 8 times; the other training identities enter
+through these batches.
+
+\textbf{Loss.} The symmetric multi-positive supervised contrastive loss~\cite{khosla2020supcon} between face and
+voice embeddings,
+\begin{equation}
+\mathcal{L} = -\frac{1}{B}\sum_i \frac{1}{|P(i)|}\sum_{j\in P(i)} \log
+\frac{\exp(f_i^\top v_j/\tau)}{\sum_{l\in N(i)}\exp(f_i^\top v_l/\tau)},
+\end{equation}
+with positives $P(i)$ (same identity), $\tau=0.05$, averaged over both directions, plus the same loss with $N(i)$
+restricted to same-gender identities (weight 1), for the gender track.
+
+\textbf{Optimisation.} AdamW~\cite{loshchilov2019adamw}, learning rate $10^{-3}$, weight decay $10^{-4}$, 200
+warm-up steps, cosine schedule over 4,000 steps, 1,000 updates, seed 0, all training identities.
+
+\section{Scoring}\label{sec:score}
+\begin{align}
+s(x,a) = {} & \cos\!\big(F(x), V(a)\big) + w_g\, p_{\mathrm{same}} \nonumber\\
+ & - w_a\,|\alpha_f - (a_0 + b\,\alpha_v)|\,/\,10,
+\end{align}
+with towers $F$, $V$; $p_{\mathrm{same}} = p_f p_v + (1-p_f)(1-p_v)$ from the predicted P(male) of face and voice;
+predicted ages $\alpha_f$, $\alpha_v$; and $(a_0,b)$ a linear voice-to-face age map fitted on training identities.
+$w_g=0.06$, $w_a=0.01$ on no\_gender lists; $w_g=w_a=0$ on gender lists. The submitted value is $-s$.
+
+\section{Validation}\label{sec:val}
+We hold out 502 training identities (gender-stratified, from every dataset), train the same recipe on the rest, and
+score lists built from the held-out data: 20 lists of 200 pairs (10 identities, half positive; same-gender
+negatives on the gender track) per dataset, speech condition and track (Table~\ref{tab:val}).
+
+\begin{table}[t]
+\caption{Validation EER (\%) on held-out training identities.}
+\label{tab:val}
+\centering
+\begin{tabular}{llrr}
+\toprule
+Data & Speech & no\_gender & gender \\
+\midrule
+FLAG train & English & 13.2 & 19.8 \\
+MAV-Celeb & English & 8.8 & 14.1 \\
+MAV-Celeb & Urdu, Hindi, German & 11.0 & 16.8 \\
+VoxCeleb2 dev & English & 6.4 & 11.1 \\
+VoxCeleb2 dev & other & 5.3 & 7.9 \\
+VoxBlink2 & non-English & 9.3 & 12.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Compliance}
+Pretrained encoders are public and frozen; only the two towers are trained. No Bengali speech is used. Every trial
+is scored independently from its own face and voice with fixed weights: no normalisation, no cohort and no
+statistics of test lists. The only list information used is the track; nothing depends on the language.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
