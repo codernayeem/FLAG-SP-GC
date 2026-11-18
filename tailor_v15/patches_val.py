@@ -6,6 +6,8 @@ and, for fold runs (holdout identities), the per-trial similarity of the held-ou
     tailor_data/work/v15/val/<run name>/cv_seed<s>_step<t>.npy      (order = tv1.split.build_trials(held, split_seed))
 Eval heads go to val/heads/<run name>/ (not the pool); a rerun of a cached recipe must match the cache
 exactly (determinism check). Scoring happens after the seed's training ends, so the training stream is unchanged (heads stay bit-identical)."""
+import os
+
 import numpy as np
 import pandas as pd
 import torch
@@ -23,7 +25,10 @@ def _trial_files(fbank, vbank, held, log):
     from tv1 import split as SP
 
     out = []
+    only = os.environ.get("VAL_TRIALS")  # 11-18: e.g. "v2k10" (speed: score only these trial files)
     for f in sorted((VAL_ROOT / "trials").glob("*.parquet")):
+        if only and f.stem not in only.split(","):
+            continue
         t = pd.read_parquet(f)
         fk = pd.Series(np.arange(len(fbank.rows)), index=pd.MultiIndex.from_arrays([fbank.rows.source, fbank.rows.sha1]))
         vk = pd.Series(np.arange(len(vbank.rows)), index=pd.MultiIndex.from_arrays([vbank.rows.source, vbank.rows.sha1]))
@@ -61,9 +66,10 @@ def _snap_val(cfg, model, id_index, fbank, vbank, seed, log):
         model.eval()
         with torch.no_grad():
             sc = S.Scorer(cfg.get("score", {}), model, fbank, vbank, pd.Index(id_index), held_s)
-            dev = sc.dev(pairs, pd.Index(fu), project(model.face, dfx), pd.Index(vu), project(model.voice, dvx))
-            np.save(out / f"dev_seed{seed}_step{t}.npy", dev.to_numpy(np.float32))
-            if fold:
+            if not os.environ.get("VAL_NODEV"):  # 11-18: speed switch for fold-only family runs
+                dev = sc.dev(pairs, pd.Index(fu), project(model.face, dfx), pd.Index(vu), project(model.voice, dvx))
+                np.save(out / f"dev_seed{seed}_step{t}.npy", dev.to_numpy(np.float32))
+            if fold and not os.environ.get("VAL_NOCV"):
                 fi, vi = np.unique(trials.face), np.unique(trials.voice)
                 ff = np.zeros((len(fbank.x), model.face.out_dim), np.float32)
                 vv = np.zeros((len(vbank.x), model.voice.out_dim), np.float32)
@@ -71,6 +77,7 @@ def _snap_val(cfg, model, id_index, fbank, vbank, seed, log):
                 vv[vi] = project(model.voice, vbank.x[vi])
                 cv = sc.cv(ff[trials.face], vv[trials.voice], trials)
                 np.save(out / f"cv_seed{seed}_step{t}.npy", np.asarray(cv, np.float32))
+            if fold:
                 for name, tr in extra:  # eval-like trial files (p0/v2trials.py), same scorer
                     ff = np.zeros((len(fbank.x), model.face.out_dim), np.float32)
                     vv = np.zeros((len(vbank.x), model.voice.out_dim), np.float32)

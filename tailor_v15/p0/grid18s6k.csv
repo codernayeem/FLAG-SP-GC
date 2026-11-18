@@ -1,0 +1,97 @@
+name,key,exists,sets
+x18s6k_b256d96vb05m15,4359552b92,,train.batch=256 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b256d96vb05m15lr03,344c175905,,train.batch=256 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b256d96vb05m15nl,12e7f077d4,,train.batch=256 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb05m15nllr03,e33a7d65eb,,train.batch=256 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb05m35,92ddee44dc,,train.batch=256 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b256d96vb05m35lr03,67462d380f,,train.batch=256 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b256d96vb05m35nl,9bdf85424c,,train.batch=256 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb05m35nllr03,6772739f07,,train.batch=256 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb15m15,82b1de1c11,,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b256d96vb15m15lr03,849cd0f229,,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b256d96vb15m15nl,b54b43fb65,h5_b256d96vb15st6k_s0,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb15m15nllr03,fe271ecb8a,,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb15m35,98286c0cca,,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b256d96vb15m35lr03,d3e7770bcb,,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b256d96vb15m35nl,af358ffaf3,,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb15m35nllr03,9a4f2b81a7,,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb25m15,e3faecb927,,train.batch=256 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b256d96vb25m15lr03,c439fec483,,train.batch=256 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b256d96vb25m15nl,abae7d377c,,train.batch=256 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb25m15nllr03,eead89e907,,train.batch=256 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb25m35,426509f4b8,,train.batch=256 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b256d96vb25m35lr03,1d15107076,,train.batch=256 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b256d96vb25m35nl,6dc6e7710d,,train.batch=256 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d96vb25m35nllr03,9250f2f37a,,train.batch=256 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb05m15,37f4e4d8d8,,train.batch=256 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b256d256vb05m15lr03,3428f8267c,,train.batch=256 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b256d256vb05m15nl,df1eeab7f6,p4b256st6k,train.batch=256 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb05m15nllr03,9f53f21be0,,train.batch=256 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb05m35,16408580b1,,train.batch=256 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b256d256vb05m35lr03,df9fd43f09,,train.batch=256 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b256d256vb05m35nl,51f8c1fe8e,,train.batch=256 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb05m35nllr03,d505dbd435,,train.batch=256 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb15m15,7e8360eecd,,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b256d256vb15m15lr03,9c95ebfdfb,,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b256d256vb15m15nl,9069e8aec7,,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb15m15nllr03,d6f5dc89a9,,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb15m35,1aac19bc58,,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b256d256vb15m35lr03,493fdc03fb,,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b256d256vb15m35nl,7a3f5ec2c6,,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb15m35nllr03,bc2ba5228a,,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb25m15,fe56719c40,,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b256d256vb25m15lr03,140b267681,,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b256d256vb25m15nl,74e0445a7e,,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb25m15nllr03,d337334e1f,,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb25m35,283beac88d,,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b256d256vb25m35lr03,a0043dc371,,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b256d256vb25m35nl,0579c87c33,,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b256d256vb25m35nllr03,4bc2118375,,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb05m15,baf8c6fda5,,train.batch=512 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b512d96vb05m15lr03,70e430cab6,,train.batch=512 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b512d96vb05m15nl,18dd79bddf,,train.batch=512 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb05m15nllr03,95b86d40bb,,train.batch=512 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb05m35,8ef1093568,,train.batch=512 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b512d96vb05m35lr03,fce7db549b,,train.batch=512 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b512d96vb05m35nl,c13e8c44f3,,train.batch=512 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb05m35nllr03,eb138841e0,,train.batch=512 model.dim=96 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb15m15,2e3684671a,,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b512d96vb15m15lr03,e2fd6c0c39,,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b512d96vb15m15nl,7c9a88b488,,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb15m15nllr03,92fc4fe349,,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb15m35,e036b83267,,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b512d96vb15m35lr03,aef6e37801,,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b512d96vb15m35nl,14e2e9649c,,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb15m35nllr03,ddcedf286a,,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb25m15,73e755edb2,,train.batch=512 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b512d96vb25m15lr03,ba81dddaf0,,train.batch=512 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b512d96vb25m15nl,ce234d7fec,,train.batch=512 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb25m15nllr03,f187619160,,train.batch=512 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb25m35,f3d0471ed5,,train.batch=512 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b512d96vb25m35lr03,38f1aeb3dd,,train.batch=512 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b512d96vb25m35nl,9df2181ca9,,train.batch=512 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d96vb25m35nllr03,1109c118bc,,train.batch=512 model.dim=96 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb05m15,1749b31c63,,train.batch=512 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b512d256vb05m15lr03,ff0d4a377a,,train.batch=512 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b512d256vb05m15nl,28d37492a7,,train.batch=512 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb05m15nllr03,856be2fb35,,train.batch=512 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb05m35,ae7d62929c,,train.batch=512 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b512d256vb05m35lr03,dd8194fadb,,train.batch=512 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b512d256vb05m35nl,ad0a1f3f37,,train.batch=512 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb05m35nllr03,c51d6ec952,,train.batch=512 model.dim=256 train.shares.voxblink2=0.05 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb15m15,5566db54c3,,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b512d256vb15m15lr03,0be46d0a1d,,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b512d256vb15m15nl,77405c2213,,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb15m15nllr03,0c50d4aa72,,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb15m35,9510dc8fb2,,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b512d256vb15m35lr03,5fb070ba18,,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b512d256vb15m35nl,127db3ca27,,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb15m35nllr03,356dcd8534,,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb25m15,5f8c25416a,,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.steps=6000
+x18s6k_b512d256vb25m15lr03,15cf7b8bf5,,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.steps=6000
+x18s6k_b512d256vb25m15nl,25e52542ea,,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb25m15nllr03,8aab250b51,,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb25m35,c312286733,,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.steps=6000
+x18s6k_b512d256vb25m35lr03,18f91b937c,,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.steps=6000
+x18s6k_b512d256vb25m35nl,3a72903b48,,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001 train.late.from=1.0 train.steps=6000
+x18s6k_b512d256vb25m35nllr03,0643ce8852,,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003 train.late.from=1.0 train.steps=6000

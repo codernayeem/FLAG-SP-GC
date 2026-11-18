@@ -1,0 +1,25 @@
+name,key,exists,sets,track,fold
+x18_b256d256vb25m15,c4208a468c,x18_b256d256vb25m15,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001,no_gender,vfx18_b256d256vb25m15
+x18_b256d256vb25m15lr03,0ce4b0896d,x18_b256d256vb25m15lr03,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003,no_gender,vfx18_b256d256vb25m15lr03
+x18_b256d256vb25m35,154da4ec6e,x18_b256d256vb25m35,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001,no_gender,vfx18_b256d256vb25m35
+x18_b256d256vb25m35lr03,fe42091b11,x18_b256d256vb25m35lr03,train.batch=256 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003,no_gender,vfx18_b256d256vb25m35lr03
+x18_b512d256vb25m15,99db04da3f,r_vb25_s0,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001,no_gender,vfx18_b512d256vb25m15
+x18_b512d256vb25m15lr03,3ee34139db,x18_b512d256vb25m15lr03,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003,no_gender,vfx18_b512d256vb25m15lr03
+x18_b512d256vb25m35,ae6005ce71,x18_b512d256vb25m35,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001,no_gender,vfx18_b512d256vb25m35
+x18_b512d256vb25m35lr03,8b7356070e,x18_b512d256vb25m35lr03,train.batch=512 model.dim=256 train.shares.voxblink2=0.25 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003,no_gender,vfx18_b512d256vb25m35lr03
+x18_b256d96vb15m15,a1849e22a6,x18_b256d96vb15m15,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001,gender,vfx18_b256d96vb15m15
+x18_b256d96vb15m15lr03,e8c467d7d1,x18_b256d96vb15m15lr03,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003,gender,vfx18_b256d96vb15m15lr03
+x18_b256d96vb15m35,a941445f9e,x18_b256d96vb15m35,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001,gender,vfx18_b256d96vb15m35
+x18_b256d96vb15m35lr03,60c09cffcf,x18_b256d96vb15m35lr03,train.batch=256 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003,gender,vfx18_b256d96vb15m35lr03
+x18_b256d256vb15m15,3d418ff816,x18_b256d256vb15m15,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001,gender,vfx18_b256d256vb15m15
+x18_b256d256vb15m15lr03,1e597c22f6,x18_b256d256vb15m15lr03,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003,gender,vfx18_b256d256vb15m15lr03
+x18_b256d256vb15m35,1928a2190b,x18_b256d256vb15m35,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001,gender,vfx18_b256d256vb15m35
+x18_b256d256vb15m35lr03,4788acdf88,x18_b256d256vb15m35lr03,train.batch=256 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003,gender,vfx18_b256d256vb15m35lr03
+x18_b512d96vb15m15,1452b5d7e6,h3_vb15d96_s0,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001,gender,vfx18_b512d96vb15m15
+x18_b512d96vb15m15lr03,61992f662f,x18_b512d96vb15m15lr03,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003,gender,vfx18_b512d96vb15m15lr03
+x18_b512d96vb15m35,feccbb3d2c,x18_b512d96vb15m35,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001,gender,vfx18_b512d96vb15m35
+x18_b512d96vb15m35lr03,1ed4a1ccd6,x18_b512d96vb15m35lr03,train.batch=512 model.dim=96 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003,gender,vfx18_b512d96vb15m35lr03
+x18_b512d256vb15m15,ba655545c3,p3vb15,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.001,gender,vfx18_b512d256vb15m15
+x18_b512d256vb15m15lr03,77b82d4720,x18_b512d256vb15m15lr03,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.15 train.late.shares.mavv2=0.15 train.lr=0.0003,gender,vfx18_b512d256vb15m15lr03
+x18_b512d256vb15m35,e12843550f,r_vb15sh35_s0,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.001,gender,vfx18_b512d256vb15m35
+x18_b512d256vb15m35lr03,ff96040e4e,x18_b512d256vb15m35lr03,train.batch=512 model.dim=256 train.shares.voxblink2=0.15 train.shares.mavv2=0.35 train.late.shares.mavv2=0.35 train.lr=0.0003,gender,vfx18_b512d256vb15m35lr03

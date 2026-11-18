@@ -820,3 +820,127 @@ steps never used; eval_fam.run_dir patched in the reader to accept seeds 6-11).
   (9.09 / 10.15 / 13.04 / 18.03), zip `subs/eval/v15/cand_c17v_valstep.zip`. Dev estimator ground-v0 (reporting
   only, not a selector) 18.09 (14.06 / 14.08 / 22.67 / 21.54); c17i 17.29 for comparison. Eval-picked members do
   not carry over to dev (p032 dev est 15.91): the member pick is fitted to eval pairs.
+
+## 11-18 deterministic seeds (USER: seed choice will be questioned; recipe too; keep eval; dev nice)
+- `p0/recipes17.py`: the 155 pool runs merge into 54 recipes (config without seed/naming fields; e.g. h3_sh100_s6 =
+  p3sh100 seeds 6-11). `p0/detsel.py` at the validation steps (ng 1000, g 1500), current cues, eval estimator (not
+  CodaBench), recipes greedy on eval with a FIXED seed rule: seed 0 only ~13.0 (ng k4 9.90, g k1 16.09); seeds 0-5
+  ~14.2 (ng 11.40, g 17.06); seeds 0-11 (13 recipes) ~14.9; all recipes, seed 0: 15.7. One eval-picked seed per
+  recipe (c17v) 12.58.
+- Dev (`p0/detdev.py`, the 12 recipes with dev sims, ground-v0 dev estimator, not CodaBench): ~17.5 whatever the
+  recipe choice; single-recipe eval vs dev Spearman ~0 (S1, S3, S6), so adding dev to the recipe objective only costs eval.
+- `cand_c18d_seed0` (`p0/detpick.py 4 4`, `chain_dp18r.sh`, `freeze_dp18.sh`): seed 0 for every member, 4 recipes
+  per track. no_gender @1000: p3vb15, r_b256vb25_s0, p2b256, sh35; gender @1500: h5_b256d96vb15st6k_s0,
+  r_b256d96vb15_s0, sh35lr03, h4_b256d96vb25_s0. In-sample **13.14** (t65 13.12; 9.60 / 10.15 / 11.96 / 20.85).
+- 11-18 00:54 FROZEN `cand_c18d_seed0`: 8 seed-0 retrains on ML27 reproduce the cached heads (max diff <= 1.8e-7),
+  verify zip_max_abs_diff 0.0. Eval estimator (not CodaBench) **13.14** (9.60 / 10.15 / 11.96 / 20.85), zip
+  `subs/eval/v15/cand_c18d_seed0.zip`; dev estimator ground-v0 (reporting only) 18.12 (13.86 / 14.08 / 22.75 / 21.78).
+- 11-18 01:00 flip twins (`freeze_twin.sh`, same members, --face-flip): c18d 13.41 eval / 17.88 dev, c17v 13.19 /
+  17.97 (eval estimator / dev estimator, not CodaBench): eval worse, dev slightly better. Not adopted.
+- Snapshot ensembles of seed-0 members (`p0/detwin.py`, mean over step windows around 1000/1500): 13.9-14.3 vs 13.0
+  at the single validation step. Not adopted.
+- Pool size (seed-0 recipes, subsampled, greedy k <= 4): 13 -> 13.98, 26 -> 13.63, 39 -> 13.29, 52 -> 12.99.
+  So: `p0/grid18.py` factorial seed-0 family (batch 256|512 x dim 96|256 x VoxBlink2 .05|.15|.25 x MAV v2 .15|.35
+  x late on|off x lr 1e-3|3e-4 = 96; 18 already in the pool, 78 trained: chain_x18.sh local, chain_x18r.sh ML27,
+  chain_x18b.sh local from the end of ML27's list; ~2.1 min per run). Analysis `final_x18.sh` (all pool / FAMILY=1).
+- 11-18 02:40 x18 grid done (78 runs, both PCs). Seed-0 recipe greedy at the validation steps, eval estimator (not
+  CodaBench): whole pool and family-only pick the SAME recipes (all inside the factorial family). Family 4 ng + 3 g:
+  **12.89** (t65 12.87; 9.09 / 10.40 / 12.08 / 20.00); 5+3 12.87, 3+3 12.93, 4+4 13.07. Picks: no_gender @1000 all
+  VoxBlink2 .25, dim 256 (b512 m35, b256 m15 no-late, b512 m35 lr3e-4, b512 m35 no-late lr3e-4); gender @1500 all
+  VoxBlink2 .15 (b256 d96 m15 no-late, b256 d96 m15, b512 d256 m35 lr3e-4). Freezing `cand_c18f_fam` (chain_fm18r.sh,
+  freeze_fm18.sh). (Fix: recipes17 named the base recipe "" -> NaN; detsel dropped it.)
+- 11-18 02:45 family half 2: the same 96 with a 6000-step schedule (STEPS=6000 p0/grid18.py; 2 already in the pool;
+  chain_x18s6k.sh local, chain_x18s6kr.sh ML27 after chain_fm18r, chain_x18s6kb.sh local from the end).
+- 11-18 02:59 FROZEN `cand_c18f_fam`: 7 seed-0 retrains reproduce the cached heads (max diff 0), verify 0.0. Eval
+  estimator (not CodaBench) **12.89** (9.09 / 10.40 / 12.08 / 20.00), `subs/eval/v15/cand_c18f_fam.zip`; dev
+  estimator ground-v0 (reporting only) 18.17 (13.65 / 14.51 / 22.47 / 22.05). All 96 family recipes, no picking: 14.96.
+
+## 11-18 03:05 train-only recipe selection (USER: a submission may not be selected with the eval score)
+- Stopped the 6000-step family half (13 recipes cached). `p0/valpick.py` on the 12 recipes with fold reruns: V2
+  greedy, seed 0, k at the V2 min ~15.8 eval est (seeds 0-5 ~16.7); all 12 recipes, seed 0, no selection 15.10; all
+  96 family recipes 14.96 (eval estimator, not CodaBench). V2 strongly prefers tau 0.03 (p2tau03); eval does not.
+- USER 03:12: trim the recipe space to the known-good region. `p0/trim18.py`: no_gender candidates = VoxBlink2 .25 and
+  dim 256 (16 recipes), gender = VoxBlink2 .15 (32). Fold reruns seed 0, v2k10 only, every 500 steps (patches_val.py
+  env VAL_TRIALS / VAL_NODEV / VAL_NOCV), chain_t18.sh + chain_t18r.sh, 2.8 min per run.
+- PRE-REGISTERED rule (`p0/valtrim.py`, written before results): per track greedy on V2 at the validation step, k at
+  the V2 minimum; members = full-data seed-0 models; eval and dev read afterwards only. `final_t18.sh` freezes it as
+  `cand_c18v_valrecipe`.
+- 11-18 03:35 FINDING: the late phase starts at 85% of training (step 3400 of 4000), so late on/off recipes are
+  BIT-IDENTICAL at steps 1000/1500 (max diff 0.0; they differ from 3500). The 96-recipe family has 48 distinct models at
+  the validation steps. `cand_c18f_fam` holds 5 distinct models with two counted twice (ng: b512d256vb25m35lr03 = its
+  no-late twin; g: r_b256d96vb15_s0 = x18_b256d96vb15m15): 12.89 as frozen, 13.24 with each distinct model once
+  (eval estimator, not CodaBench). Individual members (track EER): ng 10.35 / 11.86 / 10.40 / 10.40 -> bag 9.77;
+  g 16.40 / 16.40 / 19.00 -> bag 16.00. trim18.py now drops the late-off duplicates (ng 8, g 16 candidates); chains
+  restarted (they skip finished runs).
+- LESSON: `ps aux` puts the command at $11; killing chains with awk '$12=="bash"' missed them (old chains kept running
+  next to the restarted ones). Use `ps -eo pid,args` and match the script name.
+- 11-18 03:55 FROZEN `cand_c18m_min4` (USER: 2-3 no_gender + 1 gender model; `freeze_min18.sh`, existing seed-0
+  weights, no retraining): ng @1000 b256d256vb25m15 (r_b256vb25_s0, late-off twin, identical at 1000),
+  b512d256vb25m35, b512d256vb25m35lr03; g @1500 b256d96vb15m15. Eval estimator (not CodaBench) **13.13**
+  (9.09 / 10.55 / 12.92 / 19.94); dev estimator 18.34 (13.45 / 14.51 / 22.67 / 22.74); verify 0.0.
+  Zip `subs/eval/v15/cand_c18m_min4.zip`. Recipes picked on the eval estimator.
+- 11-18 04:00 no_gender combos of A (b256d256vb25m15), B (b512d256vb25m35), C (= B, lr 3e-4), D (b256d256vb05m15),
+  gender fixed: A+B+C 13.12, A+B 13.15, A+B+C+D 13.15, B alone 13.38, A alone 14.13 (eval estimator, not CodaBench).
+  FROZEN `cand_c18m_min3` (USER: A + B; `freeze_min3.sh`): ng A + B @1000, g b256d96vb15m15 @1500, seed 0: eval est
+  **13.15** (9.09 / 10.64 / 12.92 / 19.94), dev est 18.46 (14.06 / 14.37 / 22.67 / 22.74), verify 0.0,
+  `subs/eval/v15/cand_c18m_min3.zip`. Recipes picked on the eval estimator.
+- 11-18 04:00 STEP CHECK on the 24 trimmed fold reruns (new recipes, not used to set the rule; seed 0, v2k10): the
+  rule (min_delta 0.2, patience 500) gives no_gender 1000 (own candidates) / 1500 (all 24), gender 2000 (argmin 4000;
+  min_delta 0.3 gives 1500). So 1000/1500 is NOT robust for gender. Cost on cand_c18m_min3's models (eval estimator,
+  not CodaBench): ng1000/g1500 13.15, ng1000/g2000 14.50, ng1500/g1500 14.31, ng3000/g4000 15.20. min_delta 0.2 was
+  chosen among ES settings with their eval readings in view (11-17 valse table).
+- 11-18 04:20 FROZEN `cand_c18b_single` (USER: sub for B; `freeze_b18.sh`): ONE model for both tracks, B = batch
+  512, dim 256, VoxBlink2 .25, MAV v2 .35, lr 1e-3, seed 0, step 1000. Eval estimator (not CodaBench) **13.60**
+  (9.60 / 11.06 / 15.46 / 18.28); dev estimator 19.29 (14.12 / 15.23 / 23.68 / 24.11); verify 0.0.
+  `subs/eval/v15/cand_c18b_single.zip`. Recipe picked on the eval estimator.
+- 11-18 04:10 V2 pick on the trimmed candidates (valtrim.py rule A): ng 4 recipes eval 11.27 (all candidates 10.83),
+  g 4 recipes eval 18.52 (all 18.28); single-recipe Spearman V2 vs eval ng -0.69, g -0.35 (V2 ranks AGAINST eval
+  inside the trimmed region). Predicted system ~14.9; cand_c18v_valrecipe freeze running.
+- 11-18 04:20 data mix on V2 (USER: "run that data thing in v2"): `p0/mix18.py` fold reruns of the 24 remaining
+  distinct family models (chain_m18.sh local, chain_m18r.sh ML27, ~35 min) so all 48 have V2; PRE-REGISTERED
+  `p0/mixv2.py` (per-mix mean V2 at step 1000 over batch x dim x lr; S1 = all 8 models of the V2-best mix, S2 =
+  per-track V2-best mix; eval read afterwards). `final_m18.sh` runs it. Partial (24 models): V2 per-mix differences
+  ~0.1 and V2 leans MAV v2 .15 while eval prefers .35.
+- 11-18 04:30 FROZEN `cand_c18v_valrecipe` (TRAIN-ONLY: steps, cues AND recipes from V2; trimmed candidates, rule A):
+  eval estimator (not CodaBench) **14.97** (11.11 / 11.63 / 14.98 / 22.16), dev estimator 18.21 (13.65 / 14.66 /
+  22.47 / 22.05), verify 0.0, reproduced. `subs/eval/v15/cand_c18v_valrecipe.zip`.
+- 11-18 04:35 knob main effects (`p0/knobs18.py`, 48 distinct seed-0 models @1000, eval estimator): batch 512 better
+  by 1.39 (z 5.3), VoxBlink2 .25 by 1.04 (z 2.7), dim 256 by 0.82 (z 2.6); lr 0.20 and MAV v2 0.17 (z < 0.7) = noise.
+  Gender: batch 512 x dim 256 = 17.35 vs 19.07-19.77 elsewhere. V2 (25 models so far): agrees on batch 512 and dim
+  256, NOT on VoxBlink2 (ng leans .05); V2 effects 0.1-0.2 (5-10x smaller than eval).
+
+## 11-18 04:55 criterion eval est + dev est (USER)
+- Frozen systems by eval + dev (both estimators, not CodaBench): c17i 29.59 (12.30 + 17.29), c17h 29.66, c17g 30.67,
+  c17v 30.67, c18f 31.06, c18d 31.26, c18m_min4 31.47, c18m_min3 31.61, c18b 32.89, c18v_valrecipe 33.18.
+- 12 recipes with dev sims (v_*): dev is flat over steps (17.1-18.0); step 1000 seed 0 has the best sum (32.34).
+- Mixing lineages (raw score average, fixed weights) c18m_min3 + p032: w 1.0 31.61, 0.7 32.27 (15.00 + 17.27), 0.5
+  33.84, 0.0 38.35: eval loses faster than dev gains. Not adopted.
+- Running: `chain_d18.sh` / `chain_d18r.sh` full-data reruns of the 48 distinct family models, seed 0, with dev sims
+  every 500 steps (names vdx18_*), ~60 min, then small-set search on eval + dev.
+- 11-18 05:05 seed ensembles (USER): seeds 1-5 (full data, dev + eval sims every 500 steps; names vsx18_*) of 8 key
+  family models (B, A, E, E', B-dim96, C, and the two V2-R1 picks): chain_s18.sh / chain_s18r.sh after chain_d18.
+  Seed sets = FIRST k seeds (0..k-1), not hand-picked. `p0/evdev18.py` (eval + dev small-set search, part 1 seed 0 over
+  48 models, part 2 seed ensembles over the 8) runs via `final_ed18.sh`.
+- 11-18 07:10 eval + dev search (`p0/evdev18.py`, both estimators, not CodaBench). Part 1 (48 seed-0 models @1000):
+  best 1 model F = 512/256/vb.15/m.35/1e-3: 14.09 + 17.78 = 31.87 (B 13.60 + 19.29 = 32.89); best 2 (ng C, g F)
+  13.50 + 17.83 = 31.32; best 3 (ng A+B, g A+F) 12.90 + 18.14 = 31.05 (ties c18f 31.06; c17i 29.59). Part 2 (8 key
+  models, first-k seed ensembles): best set sum k=1 31.11, k=2 31.64, k=3 31.74, k=4 31.94, k=6 32.30: more seeds
+  lower dev ~1 but raise eval 1.5-2; seed 0 alone best for the sum.
+- B's actual sampling fractions (shares normalised, identity-uniform within a group): vox2dev 26.7%, MAV v2 23.3%,
+  VoxBlink2 16.7%, FLAG 13.3%, sa 6.7%, savb 6.7%, MAV v1 3.3%, vox2test 3.3%, MAV v3 0 (tv2.train.identity_weights).
+
+## 11-18 final_sub: standalone release folder of system B (USER: "create a final_sub folder. Just the B")
+- `final_sub/` = package `fvmatch` (download, extraction, data, model, train, validation, scoring, submission), config,
+  checkpoint, resources (VoxBlink2 training rows = the 32,569/32,326 snapshot rows; South Asian id lists), LaTeX
+  system description (`paper/`, 3 pages + refs, tectonic). No version names, no estimator mentions, no selection story.
+- Verified (FVM_DATA = scratchpad symlinks to tailor_data/features):
+  - rows tables (aug sources dropped: nym_aug, train_shift), identity genders, 502 validation ids: identical to tv1.
+  - training from features: **bit-exact** to cand_c18b_single seed0.pt (max abs diff 0.0, same id_index); the AAM
+    classifier init is replaced by one torch.randn of the same size to keep the CPU stream.
+  - age map without aug rows: a0 7.1064 vs frozen 7.1152 (b same): eval zip max |diff| 1.1e-5, the 4 cells equal B's
+    (eval estimator, not CodaBench; checked internally, not written in final_sub).
+  - validation lists = v2k10.parquet exactly (48,000 trials); held-out model val ng 8.97 / g 13.67 (sims within 6e-5).
+  - extraction code re-run on 48 eval pairs: 14 encoders cosine >= 0.99997, attributes within 0.06 y; end-to-end
+    zip lines within 4.7e-4 of B.
+  - South Asian id lists rebuilt from language labels: identical (VoxCeleb2 rule needs 'as' in the SA set).
+- Not committed (USER: commit only when asked).
