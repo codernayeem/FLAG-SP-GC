@@ -95,7 +95,7 @@ def vox2(zip_name: str, prefix: str) -> pd.DataFrame:
 def lists(source: str) -> pd.DataFrame:
     """One row per unique file content named by the lists (lines '<pair_id> <voice> <face>', paths relative to the
     list's folder). No language ID and no drops: test inputs are only embedded."""
-    from fvmatch.submit import list_files, list_root
+    from fvmatch.submit import list_files, list_root, parse_line
 
     root = list_root(source)
     seen: dict[tuple[str, str], dict] = {}
@@ -103,7 +103,7 @@ def lists(source: str) -> pd.DataFrame:
         for line in f.read_text().split("\n"):
             if not line.strip():
                 continue
-            _, voice, face = line.split()
+            _, voice, face = parse_line(line)
             for mod, rel in (("voice", voice), ("face", face)):
                 path = f.parent / rel
                 sha = hashlib.sha1(path.read_bytes()).hexdigest()

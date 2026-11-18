@@ -52,6 +52,18 @@ def list_files(root: Path) -> list[tuple[str, str, Path]]:
     return [(f.parent.name, f.stem, f) for f in sorted(root.glob("*/*.txt"))]
 
 
+def parse_line(line: str) -> tuple[str, str, str]:
+    """'<pair_id> <voice> <face>' -> (pair_id, voice, face). The distributed evaluation list gender/English_valid.txt
+    writes each face path with a space for the last slash ('English_valid/faces 00000.jpg'); a line with four fields
+    is read as that path (the two last fields joined by '/')."""
+    f = line.split()
+    if len(f) == 4:
+        f = [f[0], f[1], f"{f[2]}/{f[3]}"]
+    if len(f) != 3:
+        raise ValueError(f"cannot read list line: {line!r}")
+    return f[0], f[1], f[2]
+
+
 def register(name: str, root: str) -> None:
     rootp = Path(root).resolve()
     found = list_files(rootp)
@@ -75,7 +87,7 @@ def pairs(name: str) -> pd.DataFrame:
     rows = []
     for track, lst, f in list_files(list_root(source_of(name))):
         for i, line in enumerate(x for x in f.read_text().split("\n") if x.strip()):
-            pid, voice, face = line.split()
+            pid, voice, face = parse_line(line)
             rows.append((pid, track, lst.split("_")[0], i, sha(str(f.parent / face)), sha(str(f.parent / voice))))
     df = pd.DataFrame(rows, columns=["pair_id", "track", "lang", "row_in_list", "face_sha1", "voice_sha1"])
     if df.duplicated(["track", "lang", "pair_id"]).any():

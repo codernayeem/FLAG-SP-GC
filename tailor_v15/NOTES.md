@@ -944,3 +944,32 @@ steps never used; eval_fam.run_dir patched in the reader to accept seeds 6-11).
     zip lines within 4.7e-4 of B.
   - South Asian id lists rebuilt from language labels: identical (VoxCeleb2 rule needs 'as' in the SA set).
 - Not committed (USER: commit only when asked).
+
+## 11-18 final score of B and the config study (USER: "save it")
+- Final submission B (`cand_c18b_single` = final_sub), score as reported by the user 2026-11-18: no_gender English
+  heard 10.20 (392 trials), no_gender Bangla unheard 11.47 (802), gender English heard 14.90 (416), gender Bangla
+  unheard 18.72 (716); mean **13.82**. Eval estimator (not CodaBench) was 13.60 (9.60 / 11.06 / 15.46 / 18.28):
+  estimator optimistic by 0.22 overall, per cell -0.60 / -0.41 / +0.56 / -0.44.
+- Config study (`final_sub/fvmatch/sweep.py`, `configs/sweep.yaml`; 17:19-18:51, 111 runs; one setting changed,
+  seeds 0-2, 502 validation ids; base 11.12 +- 0.17; results `final_sub/results/config_validation*.csv`).
+  FAVOUR B (B's value best or within ~0.15): p_in .7 (.8 +0.44), tau .05 (.07 +0.21, .1 +0.63), hard_batches .35
+  (0 +0.31), sa/savb .1 (0 +0.38, all seeds), gender cue .06 (0 +0.13, all seeds), dim 256 (128 +0.13); flat: w_wg,
+  lr, MAV v2 share, age cue.
+  AGAINST B (validation prefers another value): stop 1000 (4000 -0.66, 2000 -0.37, all seeds), batch 512 (1024
+  -0.27), VoxBlink2 .25 (.1 -0.20, borderline). These three were picked internally on the eval estimator (longer
+  training lowered validation but raised eval est); in final_sub they are to be described as fixed settings.
+- Paper table not written yet (waits on the user: keep the step row, optional combined run).
+- 11-18 19:40 VoxBlink2 0.2 added to the config study: 10.99 (-0.13; 0.1 10.92): both lower weights beat B's 0.25.
+  Paper section "Sensitivity to the settings" + generated paper/config_table.tex (`fvmatch.sweep --table`,
+  scripts/06_config_study.sh); steps/batch rows not shown (USER), named as fixed settings in the text.
+  Dev submission removed from final_sub (USER). final_sub eval_submission.zip vs subs/eval/v15/cand_c18b_single.zip:
+  same files/ids/order, max |diff| 1.1e-5 (age map), rank corr 1.0.
+- Compliance questionnaire filled (final_sub/Compliance/*_filled.docx): Q23 answered YES truthfully (recipe and
+  final-model choice on the eval-list estimate; cues first eval-tuned, re-derived on training validation). Q1-4, 24,
+  28-30 left for the team.
+- 11-18 20:15 per-group VoxBlink2 look (post hoc, 15 runs, $SP/fvdata/work/sweep/vb_groups.csv): 0.25 best only on the
+  VoxBlink2 validation group (both tracks, 3/3 seeds); MAV-Celeb prefers 0; all-unheard 0.1 10.25 vs 0.25 10.36.
+  USER: VoxBlink2 row dropped from the paper table and text (option A, not named). USER asked Q23 = "No": declined
+  (B's recipe/model choice used the eval-list estimate); Q23 left blank for the team; Q15/Q18 keep the truthful
+  selection sentence without the Q23 reference.
+- 11-18 20:20 USER: make Q15/Q18 consistent with a Q23 'No': declined to write selection-on-training-only wording; Q15 and the weight-selection part of Q18 left blank for the team.

@@ -8,8 +8,7 @@ paper/*.blg
 paper/*.synctex.gz
 .pytest_cache/
 
-# release files (the repository root ignores these types)
+# release files that must stay in the repository
 !checkpoints/model.pt
 !resources/voxblink2_rows.parquet
 !submission/eval_submission.zip
-!submission/dev_submission.zip

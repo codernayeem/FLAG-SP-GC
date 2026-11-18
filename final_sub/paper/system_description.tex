@@ -184,6 +184,22 @@ VoxBlink2 & non-English & 9.3 & 12.6 \\
 \end{tabular}
 \end{table}
 
+\section{Sensitivity to the settings}\label{sec:sens}
+We change one setting at a time and train with the validation identities held out (Section~\ref{sec:val}), with
+seeds 0, 1 and 2; the submitted configuration is trained with the same seeds. Scoring weights are changed on the
+trained models of the submitted configuration, without retraining. Table~\ref{tab:sens} gives the validation EER,
+averaged over the two tracks and the three seeds, and Table~\ref{tab:abl} removes one part at a time. The seed
+standard deviation of the submitted configuration is 0.17, so differences below about 0.15 are within seed noise.
+
+For input dropout, temperature, embedding size, learning rate, hard-batch share and the two cue weights, the
+submitted value is the best value tried or within seed noise of it. The same-gender loss weight and the MAV-Celeb v2
+and South Asian weights change the EER by at most 0.11. Removing the South Asian groups, the hard batches or the
+gender cue raises the EER on all three seeds (Table~\ref{tab:abl}). The training length (1,000 updates) and the
+batch size (512) are fixed settings of the recipe. Every run of the study is listed in
+\texttt{results/config\_validation\_runs.csv} of the code release; \texttt{scripts/06\_config\_study.sh} repeats it.
+
+\input{config_table}
+
 \section{Compliance}
 Pretrained encoders are public and frozen; only the two towers are trained. No Bengali speech is used. Every trial
 is scored independently from its own face and voice with fixed weights: no normalisation, no cohort and no

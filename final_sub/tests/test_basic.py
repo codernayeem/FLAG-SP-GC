@@ -48,3 +48,47 @@ def test_model_shapes():
     f, v = m.face(torch.randn(4, 1536)), m.voice(torch.randn(4, 448))
     assert f.shape == (4, 256) and v.shape == (4, 256)
     assert torch.allclose(f.norm(dim=1), torch.ones(4), atol=1e-5)
+
+
+def test_sweep_variants_change_one_setting():
+    import yaml
+
+    from fvmatch import sweep as SW
+    from fvmatch.train import load_config
+
+    cfg, sweep = load_config(), yaml.safe_load(open(SW.SWEEP))
+    for part in ("train", "score"):
+        for name, value in SW.variants(sweep, part):
+            c = SW.variant_config(cfg, name, value)
+            for k in name.split("+"):
+                assert SW.setting(c, k) == value
+            assert SW.setting(cfg, name.split("+")[0]) != value  # the system's own value is the base run
+    with pytest.raises(KeyError):
+        SW.variant_config(cfg, "train.no_such_key", 1)
+
+
+def test_table_shows_only_swept_values():
+    import yaml
+
+    from fvmatch import sweep as SW
+    from fvmatch.train import load_config
+
+    cfg, sweep = load_config(), yaml.safe_load(open(SW.SWEEP))
+    swept = set(SW.variants(sweep, "train")) | set(SW.variants(sweep, "score"))
+    for v in sweep["table"]["rows"]:
+        name = "+".join(v["keys"])
+        assert len(v["values"]) == 2 and SW.setting(cfg, v["keys"][0]) not in v["values"]
+        assert all((name, x) in swept for x in v["values"])
+    for v in sweep["table"]["removed"]:
+        assert ("+".join(v["keys"]), v["value"]) in swept
+
+
+def test_list_line_parsing():
+    from fvmatch.submit import parse_line
+
+    assert parse_line("ab12 English_valid/voices/00000.wav English_valid/faces/00000.jpg") == (
+        "ab12", "English_valid/voices/00000.wav", "English_valid/faces/00000.jpg")
+    assert parse_line("ab12 English_valid/voices/00000.wav English_valid/faces 00000.jpg")[2] == \
+        "English_valid/faces/00000.jpg"
+    with pytest.raises(ValueError):
+        parse_line("ab12 only_two")

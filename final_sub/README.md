@@ -24,9 +24,10 @@ fvmatch/system.py          checkpoint I/O, scoring of a list
 fvmatch/submit.py          list registration, extraction and the submission zip
 scripts/                   the whole pipeline as shell steps
 results/validation_report.csv   validation EER per group (fvmatch.validate)
-submission/dev_submission.zip   the development lists scored by this system (fvmatch.submit)
+results/config_validation.csv   validation EER when one setting is changed, 3 seeds (fvmatch.sweep --summary)
+results/config_validation_runs.csv  every run of that study (fvmatch.sweep)
 submission/eval_submission.zip  the evaluation lists scored by this system (fvmatch.submit)
-paper/                     system description (LaTeX source and PDF)
+paper/                     system description (LaTeX source and PDF; config_table.tex is written by fvmatch.sweep)
 ```
 
 ## Setup
@@ -52,10 +53,52 @@ the Hugging Face Hub, GitHub releases or pip, pinned to a revision.
 | 2 features | `scripts/02_extract.sh` | Every training source, every encoder, on the GPU; resumable. Bengali speech is dropped from external data by language ID. |
 | 3 train | `python -m fvmatch.train --out checkpoints/model.pt` | Builds the embedding banks and trains the two towers. |
 | 4 validate | `python -m fvmatch.validate` | Retrains with the validation identities left out, then scores the validation lists. |
-| 5 submit | `scripts/05_submit.sh NAME LIST_ROOT out.zip` | Registers a list folder, embeds its files, scores every trial and writes the zip. |
+| 5 submit | `scripts/05_submit.sh NAME LIST_ROOT out.zip` | Inference: registers a list folder, embeds its files, scores every trial and writes the zip (see Inference below). |
+| 6 settings (optional) | `scripts/06_config_study.sh` | Changes one setting at a time (`configs/sweep.yaml`), retrains with the validation identities left out for seeds 0, 1, 2 and writes `results/config_validation*.csv` and the paper tables (`paper/config_table.tex`). About 2 hours on one GPU. |
 
-Steps 3 to 5 need only the extracted features. Step 5 needs only `checkpoints/model.pt` and the features of the
+Steps 3 to 6 need only the extracted features. Step 5 needs only `checkpoints/model.pt` and the features of the
 listed files.
+
+## Inference: scoring trial lists with the shipped checkpoint
+
+Inference needs the setup above, one GPU and `checkpoints/model.pt`. It does not need any training data,
+training features or retraining. The pretrained encoders are downloaded on first use; only the VoxBlink2 ONNX file
+is placed by hand (see Setup).
+
+**Input.** A folder with one list per track and language, as in the challenge download:
+
+```
+ROOT/no_gender/English_valid.txt   ROOT/no_gender/Bangla_valid.txt
+ROOT/gender/English_valid.txt      ROOT/gender/Bangla_valid.txt
+```
+
+Each line is `<pair_id> <voice> <face>`, with paths relative to the list's folder. The track is the folder name and
+the language is the part of the file name before `_`. The challenge evaluation folder (`evaluation_phase/`) can be
+used as it is. Its `gender/English_valid.txt` writes each face path with a space for the last slash; the reader
+handles this.
+
+**Run.**
+
+```bash
+scripts/05_submit.sh eval /path/to/evaluation_phase submission/eval_submission.zip
+```
+
+This runs three commands, which can also be run one by one:
+
+| command | what it does |
+|---|---|
+| `python -m fvmatch.submit register eval ROOT` | Records the list folder under the name `eval` and prints the number of pairs per list. |
+| `python -m fvmatch.submit extract eval` | Embeds every listed face and voice with the frozen encoders and attribute models (GPU). Each file is embedded on its own; a file listed several times is embedded once (by content). Features go to `$FVM_DATA/features/lists_eval/`. Resumable. |
+| `python -m fvmatch.submit score eval --out out.zip [--ckpt checkpoints/model.pt]` | Scores every pair on its own with the fixed model and weights and writes the zip. |
+
+**Output.** A zip with `no_gender/` and `gender/`, each holding `sub_score_v4_English_heard.txt` and
+`sub_score_v4_Bangla_unheard.txt`. Each file has one line `<pair_id> <score>` per pair, in list order. The score is
+the negated similarity: lower means more likely the same person, which is how the challenge scorer reads it.
+
+**Check.** `python -m fvmatch.system stats --ckpt checkpoints/model.pt` prints the stored configuration.
+`submission/eval_submission.zip` is the output of these steps on the evaluation lists. Scoring the stored features
+again gives identical scores. Features extracted again from the media gave scores within about 5e-4 in our
+check, because GPU kernels are not bit-exact.
 
 ## Determinism
 
