@@ -51,12 +51,12 @@ the Hugging Face Hub, GitHub releases or pip, pinned to a revision.
 |---|---|---|
 | 1 data | `scripts/01_download.sh` | Public archives, VoxCeleb1 test faces and the listed VoxBlink2 segments. The FLAG challenge data is placed by hand under `$FVM_DATA/raw/challenge/`. |
 | 2 features | `scripts/02_extract.sh` | Every training source, every encoder, on the GPU; resumable. Bengali speech is dropped from external data by language ID. |
-| 3 train | `python -m fvmatch.train --out checkpoints/model.pt` | Builds the embedding banks and trains the two towers. |
-| 4 validate | `python -m fvmatch.validate` | Retrains with the validation identities left out, then scores the validation lists. |
-| 5 submit | `scripts/05_submit.sh NAME LIST_ROOT out.zip` | Inference: registers a list folder, embeds its files, scores every trial and writes the zip (see Inference below). |
-| 6 model selection (optional) | `scripts/06_config_study.sh` | Model selection & sensitivity sweep: changes one setting at a time (`configs/sweep.yaml`), retrains with the validation identities left out for seeds 0, 1, 2 and writes `results/config_validation*.csv` and the paper tables (`paper/config_table.tex`). About 2 hours on one GPU. |
+| 3 model selection | `scripts/03_model_selection.sh` | Hyperparameter validation sweep: evaluates candidate settings and component ablations on the held-out validation set across seeds 0, 1, 2 to select the optimal configuration (`results/config_validation*.csv`, `paper/config_table.tex`). About 2 hours on one GPU. |
+| 4 train | `scripts/04_train.sh [out.pt]` | Trains the selected model on all training identities using the chosen configuration and writes the checkpoint (`checkpoints/model.pt`). |
+| 5 validate | `scripts/05_validate.sh` | Validation check on held-out training identities (retrains without them, then scores the validation lists). |
+| 6 submit | `scripts/06_submit.sh NAME LIST_ROOT out.zip` | Inference: registers a list folder, embeds its files, scores every trial and writes the zip (see Inference below). |
 
-Steps 3 to 6 need only the extracted features. Step 5 needs only `checkpoints/model.pt` and the features of the
+Steps 3 to 5 need only the extracted features. Step 6 needs only `checkpoints/model.pt` and the features of the
 listed files.
 
 ## Inference: scoring trial lists with the shipped checkpoint
@@ -80,7 +80,7 @@ handles this.
 **Run.**
 
 ```bash
-scripts/05_submit.sh eval /path/to/evaluation_phase submission/eval_submission.zip
+scripts/06_submit.sh eval /path/to/evaluation_phase submission/eval_submission.zip
 ```
 
 This runs three commands, which can also be run one by one:

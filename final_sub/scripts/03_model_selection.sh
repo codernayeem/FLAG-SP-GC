@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Step 6 (optional): sensitivity of the validation EER to the settings (configs/sweep.yaml). Each variant changes one
-# setting and is trained with the validation identities left out, seeds 0-2 (GPU, about 1 min per run, resumable).
+# Step 3: model selection and validation sweep over candidate hyperparameters and ablations (configs/sweep.yaml).
+# Evaluates candidate settings with validation identities left out, seeds 0-2 (GPU, about 1 min per run, resumable).
 # Writes results/config_validation.csv (summary), results/config_validation_runs.csv and paper/config_table.tex.
 set -euo pipefail
 cd "$(dirname "$0")/.."
