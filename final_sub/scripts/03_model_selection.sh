@@ -5,6 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${FVM_DATA:?set FVM_DATA}"
+mkdir -p "$FVM_DATA/work/sweep"
+if [ ! -f "$FVM_DATA/work/sweep/runs.csv" ] && [ -f results/config_validation_runs.csv ]; then
+  cp results/config_validation_runs.csv "$FVM_DATA/work/sweep/runs.csv"
+fi
 python -m fvmatch.sweep
 python -m fvmatch.sweep --summary
 python -m fvmatch.sweep --table

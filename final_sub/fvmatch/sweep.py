@@ -79,9 +79,12 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     runs_p = out / "runs.csv"
     if a.summary:
-        return summarize(read_runs(runs_p), yaml.safe_load(open(a.sweep)))
+        runs_path = runs_p if runs_p.exists() else paths.REPO / "results" / "config_validation_runs.csv"
+        return summarize(read_runs(runs_path), yaml.safe_load(open(a.sweep)))
     if a.table:
-        tex = latex(pd.read_csv(out / "summary.csv"), read_runs(runs_p), yaml.safe_load(open(a.sweep)))
+        summary_path = out / "summary.csv" if (out / "summary.csv").exists() else paths.REPO / "results" / "config_validation.csv"
+        runs_path = runs_p if runs_p.exists() else paths.REPO / "results" / "config_validation_runs.csv"
+        tex = latex(pd.read_csv(summary_path), read_runs(runs_path), yaml.safe_load(open(a.sweep)))
         TABLE.write_text(tex)
         return print(tex + f"wrote {TABLE}")
 
@@ -189,8 +192,8 @@ def latex(s: pd.DataFrame, r: pd.DataFrame, sweep: dict) -> str:
         removed.append(r"%s & %.2f & %+.2f & %d of %d \\" % (v["label"], x.mean(), d.mean(), (d > 0).sum(), len(d)))
     return "\n".join([
         r"\begin{table}[t]",
-        r"\caption{Validation EER (\%%) when one setting is changed (mean of the two tracks and of seeds 0, 1, 2; "
-        r"the submitted value in bold, %.2f, seed std %.2f). Data weights are the group weights of the "
+        r"\caption{Validation EER (\%%) across candidate hyperparameter settings (mean of the two tracks and of seeds 0, 1, 2; "
+        r"selected configuration in bold, %.2f, seed std %.2f). Data weights are the group weights of the "
         r"configuration before normalisation.}" % (base["mean"], base["std"]),
         r"\label{tab:sens}", r"\centering", r"\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{llll}", r"\toprule",
         r"Setting & \multicolumn{3}{c}{value: EER} \\", r"\midrule", *rows, r"\bottomrule", r"\end{tabular}",

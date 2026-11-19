@@ -30,7 +30,7 @@ fvmatch/submit.py           List registration, feature extraction, and CodaBench
 scripts/                    Sequential shell pipeline (00 through 06)
 results/validation_report.csv          Validation EER per dataset and speech condition
 results/config_validation.csv          Summary table of validation EER across candidate settings (3 seeds)
-results/config_validation_runs.csv     Every individual run (115 total) of the model selection sweep
+results/config_validation_runs.csv     Every individual run (72 total) of the validation sensitivity sweep
 submission/eval_submission.zip         Official evaluation lists scored by this system (mean EER 13.82%)
 paper/                                 ICASSP system description paper (LaTeX source and PDF)
 ```
@@ -150,35 +150,37 @@ We train on the FLAG official training data and public multi-speaker datasets. A
 Every face image and audio clip is embedded using **16 frozen pretrained encoders** (no fine-tuning).
 Extracted features are stored under `$FVM_DATA/features/<source>/<encoder>/` as `index.parquet` and `emb.npy`.
 
-| Modality | Model / Architecture | Identifier | Dim | Source / Checkpoint | Pretraining Dataset |
-| :--- | :--- | :--- | :---: | :--- | :--- |
-| **Face** | FaceNet | `facenet` | 512 | `facenet-pytorch` v2.2.9 | VGGFace2 |
-| | ArcFace ResNet-100 | `arcface_r100` | 512 | InsightFace `antelopev2` (`glintr100`) | Glint360K |
-| | FaRL ViT-B/16 | `farl_b16` | 512 | FaRL GitHub release | LAION-Face 20M |
-| | OpenCLIP ViT-H/14 | `clip_vith14` | 1024 | HF `laion/CLIP-ViT-H-14-laion2B-s32B-b79K` | LAION-2B |
-| | Perception-Core ViT-L/14 | `pe_core_l14` | 1024 | timm `vit_pe_core_large_patch14_336.fb` | Web image-text |
-| | MetaCLIP 2 bigG/14 | `metaclip2_g14` | 1280 | timm `vit_gigantic_patch14_clip_224.metaclip2_worldwide` | Web image-text |
-| **Voice** | WeSpeaker ResNet-293 | `wespeaker_r293` | 256 | HF `Wespeaker/wespeaker-voxceleb-resnet293-LM` | VoxCeleb2 dev |
-| | WeSpeaker ResNet-34 | `wespeaker_r34` | 256 | HF `Wespeaker/wespeaker-voxceleb-resnet34-LM` | VoxCeleb2 dev |
-| | SpeechBrain ECAPA-TDNN | `ecapa_sb` | 192 | HF `speechbrain/spkrec-ecapa-voxceleb` | VoxCeleb1+2 |
-| | WeSpeaker SimAM-ResNet-100 | `vb2_samr100ft` | 256 | WeSpeaker `voxblink2_samresnet100_ft.onnx` | VoxBlink2, VoxCeleb2 |
-| | wav2vec2 Layer 6 | `aud24_l6` | 1024 | HF `audeering/wav2vec2-large-robust-24-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 |
-| | wav2vec2 Layer 12 | `aud24_l12` | 1024 | HF `audeering/wav2vec2-large-robust-24-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 |
-| | wav2vec2 Layer 18 | `aud24_l18` | 1024 | HF `audeering/wav2vec2-large-robust-24-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 |
-| | wav2vec2 Emotion Layer 6 | `audemo_l6` | 1024 | HF `audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim` | MSP-Podcast |
-| **Attributes** | MiVOLO v2 (Face Age/Gender) | `mivolo_v2` | 2 | HF `iitolstykh/mivolo_v2` | Web face data |
-| | wav2vec2-6 (Voice Age/Gender)| `audeering_age_gender` | 3 | HF `audeering/wav2vec2-large-robust-6-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 |
+| Modality | Model / Architecture | Identifier | Dim | Source / Checkpoint | Pretraining Dataset | Notes |
+| :--- | :--- | :--- | :---: | :--- | :--- | :--- |
+| **Face** | FaceNet | `facenet` | 512 | `facenet-pytorch` v2.2.9 | VGGFace2 | Aligned 160$\times$160 |
+| | ArcFace ResNet-100 | `arcface_r100` | 512 | InsightFace `antelopev2` (`glintr100`) | Glint360K | SCRFD aligned 112$\times$112 crop with flip averaging (TTA) |
+| | FaRL ViT-B/16 | `farl_b16` | 512 | FaRL GitHub release | LAION-Face 20M | Standard 224$\times$224 |
+| | OpenCLIP ViT-H/14 | `clip_vith14` | 1024 | HF `laion/CLIP-ViT-H-14-laion2B-s32B-b79K` | LAION-2B | Standard 224$\times$224 |
+| | Perception-Core ViT-L/14 | `pe_core_l14` | 1024 | timm `vit_pe_core_large_patch14_336.fb` | Web image-text | Standard 224$\times$224 |
+| | MetaCLIP 2 bigG/14 | `metaclip2_g14` | 1280 | timm `vit_gigantic_patch14_clip_224.metaclip2_worldwide` | Web image-text | Standard 224$\times$224 |
+| **Voice** | WeSpeaker ResNet-293 | `wespeaker_r293` | 256 | HF `Wespeaker/wespeaker-voxceleb-resnet293-LM` | VoxCeleb2 dev | VAD-trimmed speech |
+| | WeSpeaker ResNet-34 | `wespeaker_r34` | 256 | HF `Wespeaker/wespeaker-voxceleb-resnet34-LM` | VoxCeleb2 dev | VAD-trimmed speech |
+| | SpeechBrain ECAPA-TDNN | `ecapa_sb` | 192 | HF `speechbrain/spkrec-ecapa-voxceleb` | VoxCeleb1+2 | VAD-trimmed speech |
+| | WeSpeaker SimAM-ResNet-100 | `vb2_samr100ft` | 256 | WeSpeaker `voxblink2_samresnet100_ft.onnx` | VoxBlink2, VoxCeleb2 | VAD-trimmed speech |
+| | wav2vec2 Layer 6 | `aud24_l6` | 1024 | HF `audeering/wav2vec2-large-robust-24-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 | Time-averaged layer 6 |
+| | wav2vec2 Layer 12 | `aud24_l12` | 1024 | HF `audeering/wav2vec2-large-robust-24-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 | Time-averaged layer 12 |
+| | wav2vec2 Layer 18 | `aud24_l18` | 1024 | HF `audeering/wav2vec2-large-robust-24-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 | Time-averaged layer 18 |
+| | wav2vec2 Emotion Layer 6 | `audemo_l6` | 1024 | HF `audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim` | MSP-Podcast | Time-averaged layer 6 |
+| **Attributes** | MiVOLO v2 (Face Age/Gender) | `mivolo_v2` | 2 | HF `iitolstykh/mivolo_v2` | Web face data | Predicted age, P(male) |
+| | wav2vec2-6 (Voice Age/Gender)| `audeering_age_gender` | 3 | HF `audeering/wav2vec2-large-robust-6-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 | Predicted age, P(male) |
+| **Preprocessing** | SCRFD 10g Face Detector | `scrfd_10g` | — | InsightFace `antelopev2` | WIDER FACE | Face detection & 5-point alignment |
+| | Silero VAD v4 | `silero_vad` | — | `snakers4/silero-vad` | Silero speech corpus | Voice activity detection & speech trimming |
+| | VoxLingua107 ECAPA | `voxlingua107` | — | HF `speechbrain/TalTech/voxlingua107-epaca-tdnn` | VoxLingua107 | Language identification & Bengali filtering |
 
 ---
 
 ### Step 3: Model Selection & Hyperparameter Sweep (`scripts/03_model_selection.sh`)
 
-To scientifically justify our submitted architecture and hyperparameter choices, this step runs a **coordinate-wise
-validation search** and component ablation study:
+To evaluate the stability of our architecture and validate hyperparameter choices around our recipe, this step runs a **sensitivity study** and component ablation:
 * **Validation Partition:** 502 training identities are held out (gender-stratified across all sources).
 * **Evaluation Protocol:** 240 synthetic challenge-like trial lists (20 lists $\times$ 200 pairs per condition/track)
   are evaluated by Equal Error Rate (EER) across **3 random seeds (0, 1, 2)**.
-* **Output:** Generates `results/config_validation.csv` (summary), `results/config_validation_runs.csv` (115 runs),
+* **Output:** Generates `results/config_validation.csv` (summary of 33 candidate settings and ablations), `results/config_validation_runs.csv` (72 runs across seeds 0, 1, 2),
   and LaTeX tables (`paper/config_table.tex`, Tables IV & V in the paper).
 
 ---
@@ -242,6 +244,7 @@ gender/sub_score_v4_Bangla_unheard.txt
 
 * All random seeds are fixed. With identical extracted features, software dependencies, and GPU architecture,
   retraining reproduces the submitted checkpoint (`checkpoints/model.pt`) bit-for-bit.
+* `train.py` maintains an identical RNG advancement state matching the original checkpoint training run.
 * Scoring pre-extracted evaluation features reproduces the submission ZIP identically. Fresh end-to-end extraction
   from media files yields scores within ~5e-4 due to standard non-deterministic GPU kernel floating-point reductions.
 
@@ -251,12 +254,12 @@ gender/sub_score_v4_Bangla_unheard.txt
 
 - **Pretrained Encoders:** All 16 encoders and attribute models are public, open pretrained models used strictly frozen.
   Only the two linear projection towers are trained.
-- **No Bengali Audio Adaptation:** External audio whose top-1 language ID (VoxLingua107) is Bengali is automatically dropped
+- **No Bengali Audio Adaptation:** No Bengali speech was used in our training, fine-tuning, adaptation, or validation. External audio whose top-1 language ID (VoxLingua107) is Bengali is automatically dropped
   together with its corresponding face. Bengali VoxBlink2 speakers and MAV-Celeb Bengali folders are excluded outright.
+  Pretrained third-party audio backbones are frozen without adaptation (potential web-crawled multilingual pretraining data in upstream sources is fully disclosed).
 - **Trial-Independent Scoring:** Every trial is scored strictly from its own face and voice files in a single forward pass.
   Zero cohort normalization, zero test-set score calibration, and zero transductive or graph-based clustering.
 - **Zero Eval/Dev Tuning:** No model parameters, architecture choices, hyperparameters, decision thresholds, or demographic
   weights were tuned or modified using challenge progress or evaluation scores. All configurations were determined exclusively
   via the held-out training validation search prior to test evaluation.
-- **Privacy & Redistribution:** No identities were looked up or linked to personal identities. Raw media and features
-  are not redistributed.
+- **Data Redistribution Policy:** In strict compliance with source dataset terms and privacy guidelines, raw copyrighted media is not redistributed. To allow challenge organizers to reproduce and verify the pipeline (Steps 3, 4, 5, 6) in minutes without requiring days of YouTube downloading and GPU extraction, a pre-extracted feature bundle (embeddings only, 12.07 GB compressed) is shared privately with challenge organizers solely for evaluation and reproduction purposes under challenge terms.

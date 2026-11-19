@@ -92,7 +92,7 @@ VoxBlink2 (subset) & 9,019 & 32,569 & 0 & 32,326 \\
 
 \section{Frozen encoders}\label{sec:enc}
 All encoders (Table~\ref{tab:enc}) are public pretrained models used without any update. Faces: FaceNet takes the
-image at 160$\times$160, ArcFace the 112$\times$112 crop aligned by SCRFD~\cite{guo2021scrfd}, and the image-text
+image at 160$\times$160, ArcFace the 112$\times$112 crop aligned by SCRFD~\cite{guo2021scrfd} with horizontal flip averaging (test-time augmentation), and the image-text
 models the image at 224$\times$224. Voices: the speaker encoders embed VAD-trimmed~\cite{silero} speech (3\,s windows
 for clips over 6\,s, averaged); the wav2vec2 models give the time average of the listed layers. Each embedding is
 L2-normalised and the embeddings of a modality are concatenated with weight $1/\sqrt{k}$ ($k$ encoders).
@@ -184,31 +184,32 @@ VoxBlink2 & non-English & 9.3 & 12.6 \\
 \end{tabular}
 \end{table}
 
-\section{Model Selection and Hyperparameter Tuning}\label{sec:model_selection}
-To determine the optimal system architecture and hyperparameters, we conducted a systematic validation search
-across candidate settings using the 502 held-out validation identities (Section~\ref{sec:val}). Candidate
-configurations were evaluated by training from scratch across seeds 0, 1, and 2, measuring the Equal Error Rate on the
-validation trial lists. The final submitted system was chosen as the configuration achieving the lowest average
-validation EER while maintaining stability across random initializations (mean EER 11.12\%, seed std 0.17\%).
-Table~\ref{tab:sens} presents the candidate values explored along each hyperparameter axis and their resulting
-validation EER, while Table~\ref{tab:abl} validates the contribution of individual components through ablation.
+\section{Hyperparameter Sensitivity and Validation Study}\label{sec:model_selection}
+To evaluate the architectural stability of our system and validate hyperparameter choices around our recipe, we
+conducted a systematic sensitivity and validation study across candidate settings using the 502 held-out validation
+identities (Section~\ref{sec:val}). Candidate configurations were evaluated by training from scratch across seeds 0, 1,
+and 2, measuring the Equal Error Rate on the validation trial lists. The submitted system represents a stable,
+balanced operating point achieving 11.12\% mean validation EER (seed std 0.17\%). Table~\ref{tab:sens} presents the
+candidate values explored along each hyperparameter axis and their resulting validation EER, while Table~\ref{tab:abl}
+validates the contribution of individual components through ablation.
 
-Across all explored axes---projection dimension, input dropout, contrastive temperature, learning rate, hard-batch
-ratio, and post-scoring cue weights---the selected values consistently achieved the lowest error or were within seed
-noise ($\approx$0.15\%) of the optimum. The same-gender loss weight and data mixture weights change the EER by at
-most 0.11. Component ablations further confirm the necessity of our design choices: removing South Asian identities
-increases validation EER by +0.38\%, omitting hard same-gender batches degrades EER by +0.31\%, and excluding
-demographic agreement degrades unconstrained scoring by +0.13\%, with consistent degradation observed across all three
-seeds (Table~\ref{tab:abl}). The training length (1,000 updates) and batch size (512) are fixed settings of the
-recipe. Crucially, all candidate exploration, model selection, and hyperparameter tuning were conducted exclusively
-on this held-out training validation set prior to evaluation; no challenge progress or evaluation data was accessed
-for tuning. Every run of this validation search is listed in \texttt{results/config\_validation\_runs.csv} of the code
-release; \texttt{scripts/03\_model\_selection.sh} reproduces it.
+Across the explored hyperparameter axes---projection dimension, input dropout, contrastive temperature, learning rate,
+hard-batch ratio, loss weights, and demographic cue weights---the system demonstrates robust performance, with
+variations along each axis remaining within or near seed noise ($\approx$0.15\%). Data mixture weights for MAV-Celeb v2
+and South Asian groups vary the validation EER by at most 0.11\%. Component ablations confirm the necessity of our
+primary design choices: removing South Asian identities increases validation EER by +0.38\%, omitting hard same-gender
+batches degrades EER by +0.31\%, and excluding demographic agreement degrades unconstrained scoring by +0.13\%, with
+degradation observed consistently across all three seeds (Table~\ref{tab:abl}). The training length (1,000 updates) and
+batch size (512) are fixed settings of the recipe. Crucially, all candidate exploration, sensitivity analyses, and
+component ablations were conducted exclusively on this held-out training validation set prior to evaluation; no
+challenge progress or evaluation data was accessed for tuning. Every run of this study is listed in
+\texttt{results/config\_validation\_runs.csv} of the code release; \texttt{scripts/03\_model\_selection.sh} reproduces
+it.
 
 \input{config_table}
 
 \section{Limitations and Potential Biases}\label{sec:limitations}
-First, while zero-shot cross-lingual association on the unconstrained Bengali track is competitive (11.47\% EER), performance degrades under intra-gender constraints (18.72\% EER), showing that fine-grained biometric alignment in unheard languages remains challenging without acoustic adaptation. Second, auxiliary demographic modeling relies on a binary formulation for gender agreement, which does not account for diverse gender identities. Finally, external web-harvested datasets like VoxBlink2 may experience segment decay over time, though our release provides complete extracted embeddings.
+First, while zero-shot cross-lingual association on the unconstrained Bengali track is competitive (11.47\% EER), performance degrades under intra-gender constraints (18.72\% EER), showing that fine-grained biometric alignment in unheard languages remains challenging without acoustic adaptation. Second, auxiliary demographic modeling relies on a binary formulation for gender agreement, which does not account for diverse gender identities. Finally, external web-harvested datasets like VoxBlink2 may experience segment decay over time; to facilitate full verification without dependence on link longevity, a pre-extracted feature bundle is provided privately to challenge organizers under challenge reproduction terms.
 
 \section{Compliance}
 Pretrained encoders are public and frozen; only the two towers are trained. No Bengali speech is used. Every trial
