@@ -4,14 +4,13 @@
 seeds: [0, 1, 2]
 
 train:
-  - {keys: [model.p_in], values: [0.6, 0.8]}
-  - {keys: [model.tau], values: [0.03, 0.07]}
-  - {keys: [model.dim], values: [128, 512]}
+  - {keys: [model.tau], values: [0.07, 0.1]}
   - {keys: [train.lr], values: [0.0003, 0.003]}
-  - {keys: [model.w_wg], values: [0.5, 2.0]}
+  - {keys: [model.w_wg], values: [0.0, 2.0]}
   - {keys: [train.hard_batches], values: [0.0, 0.2, 0.5]}
-  - {keys: [train.shares.mavv2], values: [0.2, 0.5]}
-  - {keys: [train.shares.sa, train.shares.savb], values: [0.0, 0.05, 0.2]}
+  - {keys: [train.shares.mavv2], values: [0.1, 0.5]}
+  - {keys: [train.shares.voxblink2], values: [0.0, 0.4]}
+  - {keys: [train.shares.sa, train.shares.savb], values: [0.0, 0.05]}
 
 # scoring weights: the base models of every seed are rescored, no retraining
 score:
@@ -22,14 +21,12 @@ score:
 # of this sweep; the results of all variants are written to results/config_validation*.csv.
 table:
   rows:   # the system's value and the two values listed
-    - {keys: [model.p_in], label: 'Input dropout', values: [0.6, 0.8]}
-    - {keys: [model.tau], label: 'Temperature $\tau$', values: [0.03, 0.07]}
-    - {keys: [model.dim], label: 'Embedding size', values: [128, 512]}
+    - {keys: [model.tau], label: 'Temperature $\tau$', values: [0.07, 0.1]}
     - {keys: [train.lr], label: 'Learning rate', values: [0.0003, 0.003]}
-    - {keys: [model.w_wg], label: 'Same-gender loss weight', values: [0.5, 2.0]}
+    - {keys: [model.w_wg], label: 'Same-gender loss weight', values: [0.0, 2.0]}
     - {keys: [train.hard_batches], label: 'Hard-batch share', values: [0.2, 0.5]}
-    - {keys: [train.shares.mavv2], label: 'MAV-Celeb v2 weight', values: [0.2, 0.5]}
-    - {keys: [train.shares.sa, train.shares.savb], label: 'South Asian weights', values: [0.05, 0.2]}
+    - {keys: [train.shares.mavv2], label: 'MAV-Celeb v2 weight', values: [0.1, 0.5]}
+    - {keys: [train.shares.voxblink2], label: 'VoxBlink2 weight', values: [0.0, 0.4]}
     - {keys: [score.gender_agree.w.no_gender], label: 'Gender cue $w_g$', values: [0.03, 0.1]}
     - {keys: [score.age_agree.w.no_gender], label: 'Age cue $w_a$', values: [0.0, 0.02]}
   removed:

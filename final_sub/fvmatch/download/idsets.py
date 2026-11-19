@@ -22,7 +22,7 @@ from fvmatch import data as D
 from fvmatch import paths
 
 SA_VB2 = "hi ur ta te ml mr gu pa ne si kn sd".split()
-SA_LID = {"hi", "ur", "ta", "te", "ml", "mr", "gu", "pa", "ne", "si", "kn", "sd", "as"}
+SA_LID = {"hi", "ur", "ta", "te", "ml", "mr", "gu", "pa", "ne", "si", "kn", "sd"}
 
 
 def voxblink2_ids() -> list[str]:

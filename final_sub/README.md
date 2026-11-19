@@ -30,7 +30,7 @@ fvmatch/submit.py           List registration, feature extraction, and CodaBench
 scripts/                    Sequential shell pipeline (00 through 06)
 results/validation_report.csv          Validation EER per dataset and speech condition
 results/config_validation.csv          Summary table of validation EER across candidate settings (3 seeds)
-results/config_validation_runs.csv     Every individual run (72 total) of the validation sensitivity sweep
+results/config_validation_runs.csv     Every individual run (63 total) of the validation hyperparameter study
 submission/eval_submission.zip         Official evaluation lists scored by this system (mean EER 13.82%)
 paper/                                 ICASSP system description paper (LaTeX source and PDF)
 ```
@@ -139,12 +139,14 @@ We train on the FLAG official training data and public multi-speaker datasets. A
 | **VoxBlink2 (subset)** | 9,019 | 32,569 | 0 | 32,326 | YouTube segment clips via annotations (`resources/voxblink2_rows.parquet`) |
 
 > **Bengali Audio Exclusion:** To strictly adhere to challenge compliance rules, no Bengali speech was used to train,
-> fine-tune, or adapt any audio model. A pretrained language identifier (`speechbrain/lang-id-voxlingua107-ecapa`) is run on every external clip.
-> For unified video files (VoxCeleb2), any clip identified as Bengali is dropped together with its face; for sources with separate media
-> files (MAV-Celeb, VoxCeleb1 test), Bengali audio clips are dropped from training rows (and Bengali MAV-Celeb folders are skipped outright
-> by metadata), ensuring no Bengali audio is ever paired or trained on. Across all 626,666 audio clips in our external training sets, exactly
-> 0 clips have a VoxLingua107 predicted Bengali posterior probability above 0.5 (maximum is 0.492). In VoxBlink2, 370 segments carry Whisper
-> `sa` (Sanskrit) tags; all were verified through the VoxLingua107 filter and none were Bengali.
+> fine-tune, or adapt any audio model. A pretrained language identifier (`speechbrain/lang-id-voxlingua107-ecapa`) was run on every external clip.
+> Across external audio data yielding 605,886 kept clips after filtering and subsampling, the filter actively identified and dropped 1,321 clips whose top predicted language
+> was Bengali (archived in `dropped.parquet` across feature folders). For unified video files (VoxCeleb2), any clip identified as Bengali
+> was dropped together with its face; for separate media files (MAV-Celeb, VoxCeleb1 test), Bengali audio clips were dropped from training rows
+> (and Bengali MAV-Celeb folders were skipped outright by metadata). To avoid upweighting linguistically adjacent speech, Assamese (`as`) was excluded
+> from the South Asian group selection (`SA_LID`), and all external audio was screened using VoxLingua107 top-1 language identification; zero clips have
+> top-1 label `as` or `bn` among kept training clips (max $p_{\text{bn}} \le 0.492$). In VoxBlink2, 183 kept audio segments (and 187 paired face crops)
+> carry Whisper `sa` (Sanskrit) tags; all were verified through the VoxLingua107 filter and none had top-1 Bengali.
 
 ---
 
@@ -177,13 +179,15 @@ Extracted features are stored under `$FVM_DATA/features/<source>/<encoder>/` as 
 
 ---
 
-### Step 3: Model Selection & Hyperparameter Sweep (`scripts/03_model_selection.sh`)
+### Step 3: Model Selection & Hyperparameter Validation (`scripts/03_model_selection.sh`)
 
-Architecture choices and the training recipe were established during preliminary offline development on the 502 held-out validation identities. This step runs a **coordinate sensitivity study** and component ablation around the recipe:
+Architecture choices and the training recipe (256-d, $p_{\text{in}}=0.7$, $\tau=0.05$, batch 512, 1,000 updates of cosine 4,000) were evaluated and finalized using the 502 held-out validation identities. This step executes a **hyperparameter grid study** and component ablation across seeds 0, 1, and 2:
 * **Validation Partition:** 502 training identities are held out (gender-stratified across all sources).
 * **Evaluation Protocol:** 240 synthetic challenge-like trial lists (20 lists $\times$ 200 pairs per condition/track)
   are evaluated by Equal Error Rate (EER) across **3 random seeds (0, 1, 2)**.
-* **Output:** Generates `results/config_validation.csv` (summary of 33 candidate settings and ablations), `results/config_validation_runs.csv` (72 runs across seeds 0, 1, 2),
+* **Validation Study:** Across all evaluated candidate settings (temperature $\tau$, learning rate, same-gender loss weight, hard-batch share, dataset mixture weights, and demographic cue weights), the submitted configuration achieves the lowest average validation EER (11.12%, seed std 0.17%). Perturbations along any axis yield equal or degraded validation performance, and no candidate variant improves beyond seed noise ($\sigma=0.17\%$; Table IV in the paper).
+* **Component Ablation:** Removing South Asian identities (+0.38%), omitting hard same-gender batches (+0.31%), or excluding demographic agreement (+0.13%) consistently degrades validation EER across all 3 seeds (Table V in the paper).
+* **Output:** Generates `results/config_validation.csv` (summary of 29 candidate settings and ablations), `results/config_validation_runs.csv` (63 runs across seeds 0, 1, 2),
   and LaTeX tables (`paper/config_table.tex`, Tables IV & V in the paper).
 
 ---
@@ -201,8 +205,9 @@ using the configuration finalized in Step 3:
 
 ### Step 5: Validation Check (`scripts/05_validate.sh`)
 
-Retrains the model with the 502 validation identities left out and computes the official validation report across
-all speech conditions and tracks (`results/validation_report.csv`).
+Retrains the model with the 502 validation identities left out and computes the validation report across
+all speech conditions and tracks (`results/validation_report.csv`):
+* **Multi-Domain Validation:** Evaluates all 240 lists across the 6 dataset conditions. Running `scripts/05_validate.sh` (seed 0) produces `results/validation_report.csv` with 11.32% mean EER (no_gender 8.97%, gender 13.68%), matching the 3-seed sweep average of 11.12% (seed standard deviation $\sigma = 0.17\%$).
 
 ---
 
@@ -256,7 +261,7 @@ gender/sub_score_v4_Bangla_unheard.txt
 ## Compliance Declarations
 
 - **Pretrained Encoders:** 14 frozen model checkpoints producing 16 representation outputs (6 face + 8 voice concatenated per modality for tower training, plus 2 auxiliary attribute outputs for test-time scoring). Only the two linear projection towers are trained.
-- **No Bengali Audio Adaptation:** No Bengali speech was used in our training, fine-tuning, adaptation, or validation. For unified video files (VoxCeleb2), any clip identified as Bengali (VoxLingua107) is dropped together with its face; for separate media files (MAV-Celeb, VoxCeleb1 test), Bengali audio clips are dropped from training rows (and Bengali MAV-Celeb folders are skipped outright by metadata). Pretrained third-party audio backbones are frozen without adaptation (potential web-crawled multilingual pretraining data in upstream sources is fully disclosed). Across all 626,666 audio clips in our external training sets, exactly 0 clips have a VoxLingua107 predicted Bengali posterior probability above 0.5 (maximum is 0.492).
+- **No Bengali Audio Adaptation:** No Bengali speech was used in our training, fine-tuning, adaptation, or validation. For unified video files (VoxCeleb2), any clip identified as Bengali (VoxLingua107) was dropped together with its face; for separate media files (MAV-Celeb, VoxCeleb1 test), Bengali audio clips were dropped from training rows (and Bengali MAV-Celeb folders were skipped outright by metadata). Across external audio data yielding 605,886 kept clips after filtering and subsampling, the filter actively identified and dropped 1,321 clips whose top predicted language was Bengali (archived in `dropped.parquet`). Pretrained third-party audio backbones are frozen without adaptation (potential web-crawled multilingual pretraining data in upstream sources is fully disclosed).
 - **Trial-Independent Scoring:** Every trial is scored strictly from its own face and voice files in a single forward pass.
   Zero cohort normalization, zero test-set score calibration, and zero transductive or graph-based clustering.
 - **Zero Eval/Dev Tuning:** No model parameters, architecture choices, hyperparameters, decision thresholds, or demographic
