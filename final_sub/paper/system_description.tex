@@ -66,10 +66,12 @@ VoxBlink2~\cite{lin2024voxblink2} (Table~\ref{tab:data}). VoxCeleb faces are the
 and VoxBlink2 faces are loose crops around the annotated face box. Of VoxCeleb2 dev we keep all non-English clips
 and a fixed 10\% of the English ones.
 
-No Bengali speech is used: a language identifier (VoxLingua107 ECAPA~\cite{valk2021voxlingua107}) runs on every
-external clip, and a clip identified as Bengali is removed together with its face; Bengali VoxBlink2 speakers and
-MAV-Celeb folders are skipped by their labels. The gender of external identities is predicted automatically (mean
-P(male) of their faces and voices from the attribute models of Table~\ref{tab:enc}).
+No Bengali speech is used: a language identifier (VoxLingua107 ECAPA~\cite{valk2021voxlingua107},
+\texttt{speechbrain/lang-id-voxlingua107-ecapa}) runs on every external clip. For unified video files (VoxCeleb2), any
+clip identified as Bengali is removed together with its face; for sources with separate files (MAV-Celeb, VoxCeleb1
+test), Bengali audio clips are dropped from training rows (and Bengali MAV-Celeb folders are skipped by metadata). The
+gender of external identities is predicted automatically (mean P(male) of their faces and voices from the attribute
+models of Table~\ref{tab:enc}).
 
 \begin{table}[t]
 \caption{Training data (unique files after filtering).}
@@ -91,9 +93,10 @@ VoxBlink2 (subset) & 9,019 & 32,569 & 0 & 32,326 \\
 \end{table}
 
 \section{Frozen encoders}\label{sec:enc}
-All encoders (Table~\ref{tab:enc}) are public pretrained models used without any update. Faces: FaceNet takes the
-image at 160$\times$160, ArcFace the 112$\times$112 crop aligned by SCRFD~\cite{guo2021scrfd} with horizontal flip averaging (test-time augmentation), and the image-text
-models the image at 224$\times$224. Voices: the speaker encoders embed VAD-trimmed~\cite{silero} speech (3\,s windows
+All encoders (Table~\ref{tab:enc}) are public pretrained models used without any update (14 checkpoints producing 16
+representation outputs for two-tower training). Faces: FaceNet (\texttt{facenet-pytorch==2.6.0}, v2.2.9 weights) takes the
+image at 160$\times$160, ArcFace the 112$\times$112 crop aligned by SCRFD (\texttt{det\_10g}, InsightFace \texttt{buffalo\_l})~\cite{guo2021scrfd} with horizontal flip averaging (test-time augmentation), and the image-text
+models the image at 224$\times$224. Voices: the speaker encoders embed VAD-trimmed (\texttt{silero-vad==6.2.3})~\cite{silero} speech (3\,s windows
 for clips over 6\,s, averaged); the wav2vec2 models give the time average of the listed layers. Each embedding is
 L2-normalised and the embeddings of a modality are concatenated with weight $1/\sqrt{k}$ ($k$ encoders).
 
@@ -193,10 +196,11 @@ balanced operating point achieving 11.12\% mean validation EER (seed std 0.17\%)
 candidate values explored along each hyperparameter axis and their resulting validation EER, while Table~\ref{tab:abl}
 validates the contribution of individual components through ablation.
 
-Across the explored hyperparameter axes---projection dimension, input dropout, contrastive temperature, learning rate,
-hard-batch ratio, loss weights, and demographic cue weights---the system demonstrates robust performance, with
-variations along each axis remaining within or near seed noise ($\approx$0.15\%). Data mixture weights for MAV-Celeb v2
-and South Asian groups vary the validation EER by at most 0.11\%. Component ablations confirm the necessity of our
+Across most explored hyperparameter axes---projection dimension, learning rate, loss weights, data mixture shares,
+and demographic cue weights---the system demonstrates robust performance, with variations remaining within or near
+seed noise ($\approx$0.15--0.17\%). Extreme settings along regularization axes (such as high dropout 0.8 at 11.56\% or
+high temperature 0.07 at 11.34\%) show expected degradation, validating our chosen operating point ($p=0.7,
+\tau=0.05$). Data mixture weights for MAV-Celeb v2 and South Asian groups vary the validation EER by at most 0.11\%. Component ablations confirm the necessity of our
 primary design choices: removing South Asian identities increases validation EER by +0.38\%, omitting hard same-gender
 batches degrades EER by +0.31\%, and excluding demographic agreement degrades unconstrained scoring by +0.13\%, with
 degradation observed consistently across all three seeds (Table~\ref{tab:abl}). The training length (1,000 updates) and

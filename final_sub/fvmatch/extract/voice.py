@@ -8,7 +8,7 @@
   clip embedding = L2(mean of the L2-normalised segment embeddings)
 
   lid   speechbrain VoxLingua107 ECAPA language ID on the whole clip. Used only on external training data, to DROP
-        every item whose top-1 language is Bengali (face and voice); it produces no feature for the model.
+        Bengali audio (and paired face frames for unified video files like VoxCeleb2); it produces no feature for the model.
 """
 
 from __future__ import annotations

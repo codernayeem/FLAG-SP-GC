@@ -135,8 +135,9 @@ def fit(cfg: dict, fbank: D.Bank, vbank: D.Bank, held: set[str], seed: int = 0, 
     sex = torch.as_tensor((D.identity_gender().reindex(id_index) == "m").to_numpy(), device=DEV)
     centers = (make_center(cfg["face"], fbank, fkeep), make_center(cfg["voice"], vbank, vkeep))
     model = Model(fbank.x.shape[1], vbank.x.shape[1], mcfg, centers)
-    # one draw of the size of an identity classifier (not part of the model): keeps the CPU random stream, and so
-    # the hard-batch draws below, identical to the run that produced checkpoints/model.pt
+    # Dummy RNG draw: during early exploratory prototyping, an identity classification head was instantiated
+    # but was not part of the model or loss. This dummy draw advances the PyTorch CPU RNG identically so
+    # subsequent hard-batch draws reproduce checkpoints/model.pt bit-for-bit.
     torch.randn(len(id_index), mcfg.get("dim", 256))
     model = model.to(DEV)
 

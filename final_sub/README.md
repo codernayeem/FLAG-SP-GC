@@ -133,27 +133,30 @@ We train on the FLAG official training data and public multi-speaker datasets. A
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **FLAG Train** | 70 | 6,041 | 4,029 | 0 | Challenge package placed under `$FVM_DATA/raw/challenge/` |
 | **MAV-Celeb v1–v3** | 198 | 128,964 | 19,667 | 21,396 | Organizers' Google Drive (`python -m fvmatch.download.archives`) |
-| **VoxCeleb1 test** | 158 | 39,853 | 36,950 | 2,901 | HF `ProgramComputer/voxceleb` + YouTube face tracks |
+| **VoxCeleb1/2 test sets** | 158 | 39,853 | 36,950 | 2,901 | HF `ProgramComputer/voxceleb` + YouTube face tracks |
 | **VoxCeleb2 test** | (subset) | (above) | (above) | — | HF `ProgramComputer/voxceleb` |
 | **VoxCeleb2 dev** | 5,988 | 492,650 | 66,529 | 426,117 | HF `ProgramComputer/voxceleb` (100% non-English + 10% English) |
 | **VoxBlink2 (subset)** | 9,019 | 32,569 | 0 | 32,326 | YouTube segment clips via annotations (`resources/voxblink2_rows.parquet`) |
 
 > **Bengali Audio Exclusion:** To strictly adhere to challenge compliance rules, no Bengali speech was used to train,
-> fine-tune, or adapt any audio model. A pretrained language identifier (VoxLingua107 ECAPA) is run on every external clip;
-> any clip identified as Bengali is discarded together with its face. Bengali VoxBlink2 speakers and MAV-Celeb Bengali folders
-> are skipped outright by metadata labels.
+> fine-tune, or adapt any audio model. A pretrained language identifier (`speechbrain/lang-id-voxlingua107-ecapa`) is run on every external clip.
+> For unified video files (VoxCeleb2), any clip identified as Bengali is dropped together with its face; for sources with separate media
+> files (MAV-Celeb, VoxCeleb1 test), Bengali audio clips are dropped from training rows (and Bengali MAV-Celeb folders are skipped outright
+> by metadata), ensuring no Bengali audio is ever paired or trained on. Across all 626,666 audio clips in our external training sets, exactly
+> 0 clips have a VoxLingua107 predicted Bengali posterior probability above 0.5 (maximum is 0.492). In VoxBlink2, 370 segments carry Whisper
+> `sa` (Sanskrit) tags; all were verified through the VoxLingua107 filter and none were Bengali.
 
 ---
 
 ### Step 2: Feature Extraction (`scripts/02_extract.sh`)
 
-Every face image and audio clip is embedded using **16 frozen pretrained encoders** (no fine-tuning).
+Every face image and audio clip is embedded using **14 frozen pretrained model checkpoints producing 16 representation outputs** (6 face + 8 voice concatenated per modality for tower training, plus 2 auxiliary attribute outputs for test-time scoring).
 Extracted features are stored under `$FVM_DATA/features/<source>/<encoder>/` as `index.parquet` and `emb.npy`.
 
 | Modality | Model / Architecture | Identifier | Dim | Source / Checkpoint | Pretraining Dataset | Notes |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
-| **Face** | FaceNet | `facenet` | 512 | `facenet-pytorch` v2.2.9 | VGGFace2 | Aligned 160$\times$160 |
-| | ArcFace ResNet-100 | `arcface_r100` | 512 | InsightFace `antelopev2` (`glintr100`) | Glint360K | SCRFD aligned 112$\times$112 crop with flip averaging (TTA) |
+| **Face** | FaceNet | `facenet` | 512 | `facenet-pytorch==2.6.0` (v2.2.9 weights) | VGGFace2 | Aligned 160$\times$160 |
+| | ArcFace ResNet-100 | `arcface_r100` | 512 | InsightFace `antelopev2` (`glintr100.onnx`) | Glint360K | SCRFD aligned 112$\times$112 crop with flip averaging (TTA) |
 | | FaRL ViT-B/16 | `farl_b16` | 512 | FaRL GitHub release | LAION-Face 20M | Standard 224$\times$224 |
 | | OpenCLIP ViT-H/14 | `clip_vith14` | 1024 | HF `laion/CLIP-ViT-H-14-laion2B-s32B-b79K` | LAION-2B | Standard 224$\times$224 |
 | | Perception-Core ViT-L/14 | `pe_core_l14` | 1024 | timm `vit_pe_core_large_patch14_336.fb` | Web image-text | Standard 224$\times$224 |
@@ -168,15 +171,15 @@ Extracted features are stored under `$FVM_DATA/features/<source>/<encoder>/` as 
 | | wav2vec2 Emotion Layer 6 | `audemo_l6` | 1024 | HF `audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim` | MSP-Podcast | Time-averaged layer 6 |
 | **Attributes** | MiVOLO v2 (Face Age/Gender) | `mivolo_v2` | 2 | HF `iitolstykh/mivolo_v2` | Web face data | Predicted age, P(male) |
 | | wav2vec2-6 (Voice Age/Gender)| `audeering_age_gender` | 3 | HF `audeering/wav2vec2-large-robust-6-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 | Predicted age, P(male) |
-| **Preprocessing** | SCRFD 10g Face Detector | `scrfd_10g` | — | InsightFace `antelopev2` | WIDER FACE | Face detection & 5-point alignment |
-| | Silero VAD v4 | `silero_vad` | — | `snakers4/silero-vad` | Silero speech corpus | Voice activity detection & speech trimming |
-| | VoxLingua107 ECAPA | `voxlingua107` | — | HF `speechbrain/TalTech/voxlingua107-epaca-tdnn` | VoxLingua107 | Language identification & Bengali filtering |
+| **Preprocessing** | SCRFD 10g Face Detector | `scrfd_10g` | — | InsightFace `buffalo_l` (`det_10g.onnx`) | WIDER FACE | Face detection & 5-point alignment |
+| | Silero VAD | `silero_vad` | — | `silero-vad==6.2.3` (`load_silero_vad`) | Silero speech corpus | Voice activity detection & speech trimming |
+| | VoxLingua107 ECAPA | `voxlingua107` | — | HF `speechbrain/lang-id-voxlingua107-ecapa` (rev `0253049`) | VoxLingua107 | Language identification & Bengali filtering |
 
 ---
 
 ### Step 3: Model Selection & Hyperparameter Sweep (`scripts/03_model_selection.sh`)
 
-To evaluate the stability of our architecture and validate hyperparameter choices around our recipe, this step runs a **sensitivity study** and component ablation:
+Architecture choices and the training recipe were established during preliminary offline development on the 502 held-out validation identities. This step runs a **coordinate sensitivity study** and component ablation around the recipe:
 * **Validation Partition:** 502 training identities are held out (gender-stratified across all sources).
 * **Evaluation Protocol:** 240 synthetic challenge-like trial lists (20 lists $\times$ 200 pairs per condition/track)
   are evaluated by Equal Error Rate (EER) across **3 random seeds (0, 1, 2)**.
@@ -244,7 +247,7 @@ gender/sub_score_v4_Bangla_unheard.txt
 
 * All random seeds are fixed. With identical extracted features, software dependencies, and GPU architecture,
   retraining reproduces the submitted checkpoint (`checkpoints/model.pt`) bit-for-bit.
-* `train.py` maintains an identical RNG advancement state matching the original checkpoint training run.
+* An identity classification head was instantiated during exploratory prototyping but was never part of the model or loss; `train.py` retains a dummy RNG draw matching its initialization so the PyTorch CPU RNG sequence (and subsequent batch sampling) reproduces `checkpoints/model.pt` bit-for-bit.
 * Scoring pre-extracted evaluation features reproduces the submission ZIP identically. Fresh end-to-end extraction
   from media files yields scores within ~5e-4 due to standard non-deterministic GPU kernel floating-point reductions.
 
@@ -252,11 +255,8 @@ gender/sub_score_v4_Bangla_unheard.txt
 
 ## Compliance Declarations
 
-- **Pretrained Encoders:** All 16 encoders and attribute models are public, open pretrained models used strictly frozen.
-  Only the two linear projection towers are trained.
-- **No Bengali Audio Adaptation:** No Bengali speech was used in our training, fine-tuning, adaptation, or validation. External audio whose top-1 language ID (VoxLingua107) is Bengali is automatically dropped
-  together with its corresponding face. Bengali VoxBlink2 speakers and MAV-Celeb Bengali folders are excluded outright.
-  Pretrained third-party audio backbones are frozen without adaptation (potential web-crawled multilingual pretraining data in upstream sources is fully disclosed).
+- **Pretrained Encoders:** 14 frozen model checkpoints producing 16 representation outputs (6 face + 8 voice concatenated per modality for tower training, plus 2 auxiliary attribute outputs for test-time scoring). Only the two linear projection towers are trained.
+- **No Bengali Audio Adaptation:** No Bengali speech was used in our training, fine-tuning, adaptation, or validation. For unified video files (VoxCeleb2), any clip identified as Bengali (VoxLingua107) is dropped together with its face; for separate media files (MAV-Celeb, VoxCeleb1 test), Bengali audio clips are dropped from training rows (and Bengali MAV-Celeb folders are skipped outright by metadata). Pretrained third-party audio backbones are frozen without adaptation (potential web-crawled multilingual pretraining data in upstream sources is fully disclosed). Across all 626,666 audio clips in our external training sets, exactly 0 clips have a VoxLingua107 predicted Bengali posterior probability above 0.5 (maximum is 0.492).
 - **Trial-Independent Scoring:** Every trial is scored strictly from its own face and voice files in a single forward pass.
   Zero cohort normalization, zero test-set score calibration, and zero transductive or graph-based clustering.
 - **Zero Eval/Dev Tuning:** No model parameters, architecture choices, hyperparameters, decision thresholds, or demographic
