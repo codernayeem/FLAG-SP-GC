@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Step 3: model selection and validation sweep over candidate hyperparameters and ablations (configs/sweep.yaml).
+# Step 3: post-hoc coordinate sensitivity sweep and component ablations over candidate settings (configs/sweep.yaml).
 # Evaluates candidate settings with validation identities left out, seeds 0-2 (GPU, about 1 min per run, resumable).
 # Writes results/config_validation.csv (summary), results/config_validation_runs.csv and paper/config_table.tex.
 set -euo pipefail

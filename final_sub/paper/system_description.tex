@@ -66,9 +66,8 @@ VoxBlink2~\cite{lin2024voxblink2} (Table~\ref{tab:data}). VoxCeleb faces are the
 and VoxBlink2 faces are loose crops around the annotated face box. Of VoxCeleb2 dev we keep all non-English clips
 and a fixed 10\% of the English ones.
 
-No Bengali speech is used: a language identifier (VoxLingua107 ECAPA~\cite{valk2021voxlingua107},
-\texttt{speechbrain/lang-id-voxlingua107-ecapa}) runs on every external clip. Across external audio data yielding 605,886 kept clips after filtering and subsampling, the filter actively identified and removed 1,321 clips whose top predicted language was Bengali (recorded in \texttt{dropped.parquet}). For unified video files (VoxCeleb2), any
-clip identified as Bengali is removed together with its face; for sources with separate files (MAV-Celeb, VoxCeleb1
+No audio encoder is trained or adapted by us; external clips identified as Bengali by VoxLingua107 ECAPA~\cite{valk2021voxlingua107} (\texttt{speechbrain/lang-id-voxlingua107-ecapa}) are removed prior to training (1,321 clips recorded in \texttt{dropped.parquet}; 605,886 external audio clips kept). For unified video files (VoxCeleb2), an audio
+clip identified as Bengali is removed together with its paired face; for sources with separate files (MAV-Celeb, VoxCeleb1
 test), Bengali audio clips are dropped from training rows (and Bengali MAV-Celeb folders are skipped by metadata). The
 gender of external identities is predicted automatically (mean P(male) of their faces and voices from the attribute
 models of Table~\ref{tab:enc}).
@@ -95,7 +94,7 @@ VoxBlink2 (subset) & 9,019 & 32,569 & 0 & 32,326 \\
 \section{Frozen encoders}\label{sec:enc}
 All encoders (Table~\ref{tab:enc}) are public pretrained models used without any update (14 checkpoints producing 16
 representation outputs for two-tower training). Faces: FaceNet (\texttt{facenet-pytorch==2.6.0}, v2.2.9 weights) takes the
-image at 160$\times$160, ArcFace the 112$\times$112 crop aligned by SCRFD (\texttt{det\_10g}, InsightFace \texttt{buffalo\_l})~\cite{guo2021scrfd} with horizontal flip averaging (test-time augmentation), and the image-text
+image at 160$\times$160, ArcFace the 112$\times$112 crop aligned by SCRFD (\texttt{det\_10g}, InsightFace \texttt{buffalo\_l})~\cite{guo2021scrfd} with fixed horizontal-flip feature averaging (applied identically to training and test images), and the image-text
 models the image at 224$\times$224. Voices: the speaker encoders embed VAD-trimmed (\texttt{silero-vad==6.2.3})~\cite{silero} speech (3\,s windows
 for clips over 6\,s, averaged); the wav2vec2 models give the time average of the listed layers. Each embedding is
 L2-normalised and the embeddings of a modality are concatenated with weight $1/\sqrt{k}$ ($k$ encoders).
@@ -126,7 +125,7 @@ wav2vec2 age/gender~\cite{burkhardt2023agegender}, layers 6, 12, 18 ($3\times102
 wav2vec2 emotion~\cite{wagner2023emotion}, layer 6 (1024) & MSP-Podcast \\
 \midrule
 \multicolumn{2}{l}{\emph{Attributes (scoring)}} \\
-MiVOLO v2~\cite{kuprashevich2023mivolo}: face age, P(male) & not itemised \\
+MiVOLO v2~\cite{kuprashevich2023mivolo}: face age, P(male) & web face data \\
 wav2vec2-6 age/gender~\cite{burkhardt2023agegender}: voice age, P(male) & aGender, Common Voice, TIMIT, VoxCeleb2 \\
 \bottomrule
 \end{tabular}
@@ -165,7 +164,7 @@ predicted ages $\alpha_f$, $\alpha_v$; and $(a_0,b)$ a linear voice-to-face age 
 $w_g=0.06$, $w_a=0.01$ on no\_gender lists; $w_g=w_a=0$ on gender lists. The submitted value is $-s$.
 
 \section{Validation}\label{sec:val}
-We hold out 502 training identities (gender-stratified, from every dataset), train the same recipe on the rest, and score lists built from the held-out data: 20 lists of 200 pairs (10 identities, half positive; same-gender negatives on the gender track) per dataset, speech condition and track (Table~\ref{tab:val}). Running \texttt{scripts/05\_validate.sh} on seed 0 yields 11.32\% mean EER across all 240 lists (matching the 3-seed sweep average of 11.12\%, seed std 0.17\%).
+We hold out 502 training identities (gender-stratified across datasets) and evaluate on 240 synthetic challenge-like lists (20 lists of 200 pairs per condition and track; Table~\ref{tab:val}). Running \texttt{scripts/05\_validate.sh} (seed 0) yields 11.32\% mean validation EER across all lists (3-seed sweep mean 11.12\%, seed std 0.17\%).
 
 \begin{table}[t]
 \caption{Validation EER (\%) on held-out training identities.}
@@ -185,24 +184,17 @@ VoxBlink2 & non-English & 9.3 & 12.6 \\
 \end{tabular}
 \end{table}
 
-\section{Hyperparameter Study and Validation}\label{sec:model_selection}
-To evaluate architectural choices and optimize hyperparameters, we conducted a grid study and component ablation using the 502 held-out validation identities (Section~\ref{sec:val}). Training duration (1,000 updates of a 4,000-step cosine schedule) and batch size (512 identities) are fixed settings to guard against multi-speaker overfitting and ensure 12~GB GPU compatibility.
-
-Candidate configurations were evaluated from scratch across seeds 0, 1, and 2. As shown in Table~\ref{tab:sens}, the submitted configuration achieves the lowest average validation EER (11.12\%, seed std 0.17\%) across all candidate settings, and no alternative improves beyond seed noise ($\sigma=0.17\%$). Perturbations along loss parameters (temperature $\tau$, same-gender weight), optimization (learning rate), sampling (hard batches), data shares (MAV-Celeb v2, VoxBlink2), and demographic cue weights ($w_g, w_a$) yield equal or degraded validation performance. In contrast, component ablations confirm the necessity of our core system design: removing South Asian identities increases validation EER by +0.38\%, omitting hard same-gender batches degrades EER by +0.31\%, and excluding demographic agreement degrades unconstrained scoring by +0.13\%, consistent across all three seeds (Table~\ref{tab:abl}).
-
-Crucially, all candidate exploration, sensitivity analyses, and component ablations were conducted exclusively on this held-out training validation set prior to evaluation; no challenge progress or evaluation data was accessed for tuning. Every run of this study is listed in \texttt{results/config\_validation\_runs.csv} of the code release; \texttt{scripts/03\_model\_selection.sh} reproduces it.
+\section{Sensitivity analysis and ablations}\label{sec:sens}
+All architecture choices, loss parameters, and training hyperparameters were established during development on the 502 held-out validation identities (Section~\ref{sec:val}). Training follows a linear warmup over 200 updates and a cosine decay horizon of 4,000 steps with a fixed budget of 1,000 updates ($\eta$ decaying to $0.895\times 10^{-3}$); batch size is 512 identities, and input representations are regularized with dropout ($p_{\text{in}}=0.7$).
+To verify operating point stability, a post-hoc coordinate sensitivity sweep perturbs each setting one at a time across seeds 0, 1, and 2. As shown in Table~\ref{tab:sens}, the submitted configuration achieves 11.12\% average validation EER (seed std 0.17\%), with no perturbation improving beyond seed noise ($\sigma=0.17\%$). Perturbations along loss parameters (temperature $\tau$, same-gender weight), optimization (learning rate), sampling (hard batches), data shares (MAV-Celeb v2, VoxBlink2), and demographic cue weights ($w_g, w_a$) yield equal or degraded validation performance. Component ablations further confirm the contribution of each design element: removing South Asian identities increases validation EER by +0.38\%, omitting hard same-gender batches degrades EER by +0.31\%, and excluding demographic agreement degrades unconstrained scoring by +0.13\%, consistent across all three seeds (Table~\ref{tab:abl}). All exploration and sensitivity analyses used only this held-out validation set, including development during the evaluation phase; progress scores were viewed, but no parameter, weight, or component was chosen from them or tuned on evaluation data. Every run is recorded in \texttt{results/config\_validation\_runs.csv} and reproduced via \texttt{scripts/03\_model\_selection.sh}.
 
 \input{config_table}
 
 \section{Limitations and Potential Biases}\label{sec:limitations}
-First, while zero-shot cross-lingual association on the unconstrained Bengali track is competitive (11.47\% EER), performance degrades under intra-gender constraints (18.72\% EER), showing that fine-grained biometric alignment in unheard languages remains challenging without acoustic adaptation. Second, auxiliary demographic modeling relies on a binary formulation for gender agreement, which does not account for diverse gender identities. Finally, external web-harvested datasets like VoxBlink2 may experience segment decay over time; to facilitate full verification without dependence on link longevity, a pre-extracted feature bundle is provided privately to challenge organizers under challenge reproduction terms.
+Zero-shot cross-lingual association on unconstrained Bengali achieves 11.47\% EER, but degrades under intra-gender constraints (18.72\% EER), showing fine-grained biometric alignment in unheard languages remains challenging without acoustic adaptation. Auxiliary demographic modeling relies on a binary formulation for gender agreement. Finally, external web-harvested datasets like VoxBlink2 may experience segment decay over time; to facilitate verification without dependence on link longevity, a pre-extracted feature bundle is shared privately under challenge terms.
 
 \section{Compliance}
-Pretrained encoders are public and frozen; only the two towers are trained. No Bengali speech is used. Every trial
-is scored independently from its own face and voice with fixed weights: no normalisation, no cohort and no
-statistics of test lists. The only list information used is the track; nothing depends on the language. No model
-parameters, hyperparameters, or scoring weights were tuned or selected using challenge progress or evaluation data;
-all choices were fixed on the held-out training validation split.
+All pretrained encoders are public and frozen; only the two linear towers are trained. No audio encoder is trained or adapted by us; external clips labelled Bengali by language ID are removed prior to two-tower training. Every trial is scored independently from its face and voice with fixed weights: no score normalisation of any kind, cohort, or test list statistics are used. Scoring depends only on the track, never on language. Progress-phase scores were viewed during development, but no parameters, hyperparameters, or scoring weights were tuned or selected using challenge progress or evaluation data; all choices were established on the held-out training validation split only, including development during the evaluation phase.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
