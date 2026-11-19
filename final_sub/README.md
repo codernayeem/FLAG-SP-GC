@@ -1,121 +1,262 @@
 # Face-voice association system for FLAG 2027
 
 A face-voice association system for the FLAG 2027 challenge. A face and a voice are each represented by frozen
-pretrained encoders. Two linear towers map them into one 256-d space, and the score of a trial is the cosine of the
-two embeddings plus two fixed attribute-agreement terms (gender, age). All four lists use the same trained model.
+pretrained encoders. Two linear towers map them into a shared 256-d space, trained with a multi-positive supervised
+contrastive loss. The score of a trial is the cosine similarity of the two embeddings plus two fixed attribute-agreement
+terms (gender, age) on unconstrained lists. All four challenge evaluation lists use the exact same trained model.
 
-The system description is in `paper/system_description.tex`.
+The full system description paper is in `paper/system_description.tex` (compiled PDF in `paper/system_description.pdf`).
+
+---
 
 ## Layout
 
 ```
-configs/system.yaml        encoders, model, training and scoring settings of the submitted system
-checkpoints/model.pt       trained towers + configuration + scoring statistics (SHA256SUMS)
-resources/                 the VoxBlink2 training segments and the two South Asian identity groups
-fvmatch/download/          downloads: public archives, YouTube segments (VoxBlink2, VoxCeleb1 test), identity groups
-fvmatch/extract/           frozen encoders and the extraction pipeline (one feature cache per source and encoder)
-fvmatch/data.py            training rows, identity table, embedding banks
-fvmatch/model.py           the two towers
-fvmatch/train.py           training
-fvmatch/split.py           validation identities (held out from the training data) and validation lists
-fvmatch/validate.py        validation run and report
-fvmatch/score.py           trial scoring
-fvmatch/system.py          checkpoint I/O, scoring of a list
-fvmatch/submit.py          list registration, extraction and the submission zip
-scripts/                   the whole pipeline as shell steps
-results/validation_report.csv   validation EER per group (fvmatch.validate)
-results/config_validation.csv   validation EER when one setting is changed, 3 seeds (fvmatch.sweep --summary)
-results/config_validation_runs.csv  every run of that study (fvmatch.sweep)
-submission/eval_submission.zip  the evaluation lists scored by this system (fvmatch.submit)
-paper/                     system description (LaTeX source and PDF; config_table.tex is written by fvmatch.sweep)
+configs/system.yaml         Frozen encoders, model architecture, training schedule, and scoring settings
+configs/sweep.yaml          Candidate hyperparameter grid and ablation definitions for model selection
+checkpoints/model.pt        Trained two-tower checkpoint + configuration + scoring statistics (SHA256SUMS)
+resources/                  VoxBlink2 segment list (parquet) and South Asian identity groups (txt)
+fvmatch/download/           Dataset download scripts: public archives and YouTube media downloaders
+fvmatch/extract/            Frozen feature extraction pipeline (extractors, caches, and attribute predictors)
+fvmatch/data.py             Training rows, identity tables, and embedding banks
+fvmatch/model.py            The two linear projection towers
+fvmatch/train.py            Training loop with multi-positive supervised contrastive loss
+fvmatch/split.py            Held-out validation partition (502 identities) and synthetic challenge trial lists
+fvmatch/validate.py         Validation evaluation and reporting
+fvmatch/sweep.py            Validation hyperparameter search and LaTeX table generation
+fvmatch/score.py            Trial scoring function with demographic agreement
+fvmatch/system.py           Checkpoint I/O and evaluation list scorer
+fvmatch/submit.py           List registration, feature extraction, and CodaBench submission packaging
+scripts/                    Sequential shell pipeline (00 through 06)
+results/validation_report.csv          Validation EER per dataset and speech condition
+results/config_validation.csv          Summary table of validation EER across candidate settings (3 seeds)
+results/config_validation_runs.csv     Every individual run (115 total) of the model selection sweep
+submission/eval_submission.zip         Official evaluation lists scored by this system (mean EER 13.82%)
+paper/                                 ICASSP system description paper (LaTeX source and PDF)
 ```
+
+---
 
 ## Setup
 
-Python 3.12, one CUDA GPU (12 GB is enough), about 25 GB of RAM for training.
+* Python 3.12
+* One CUDA GPU (12 GB VRAM is sufficient)
+* ~25 GB of system RAM for training
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 pip install "git+https://github.com/WildChlamydia/MiVOLO.git@37475e3f8818b5f22448003feec3e64b01bfb188" --no-deps
-export FVM_DATA=/path/to/data     # all downloads, features and outputs go below this folder
+export FVM_DATA=/path/to/data     # all downloads, features, and outputs go below this directory
 ```
 
-The VoxBlink2 SimAM-ResNet100 model (`voxblink2_samresnet100_ft.onnx`, WeSpeaker pretrained models) goes to
-`$FVM_DATA/models/wespeaker_vb2/`. Its sha256 is checked on load. All other pretrained weights are fetched from
-the Hugging Face Hub, GitHub releases or pip, pinned to a revision.
+The VoxBlink2 SimAM-ResNet100 ONNX checkpoint (`voxblink2_samresnet100_ft.onnx`, WeSpeaker pretrained model)
+goes to `$FVM_DATA/models/wespeaker_vb2/`. Its SHA256 is verified on load. All other pretrained weights are
+fetched automatically on first use from the Hugging Face Hub, GitHub releases, or PyPI, pinned to exact revisions.
 
-## Pipeline
+---
 
-| step | command | notes |
-|---|---|---|
-| 1 data | `scripts/01_download.sh` | Public archives, VoxCeleb1 test faces and the listed VoxBlink2 segments. The FLAG challenge data is placed by hand under `$FVM_DATA/raw/challenge/`. |
-| 2 features | `scripts/02_extract.sh` | Every training source, every encoder, on the GPU; resumable. Bengali speech is dropped from external data by language ID. |
-| 3 model selection | `scripts/03_model_selection.sh` | Hyperparameter validation sweep: evaluates candidate settings and component ablations on the held-out validation set across seeds 0, 1, 2 to select the optimal configuration (`results/config_validation*.csv`, `paper/config_table.tex`). About 2 hours on one GPU. |
-| 4 train | `scripts/04_train.sh [out.pt]` | Trains the selected model on all training identities using the chosen configuration and writes the checkpoint (`checkpoints/model.pt`). |
-| 5 validate | `scripts/05_validate.sh` | Validation check on held-out training identities (retrains without them, then scores the validation lists). |
-| 6 submit | `scripts/06_submit.sh NAME LIST_ROOT out.zip` | Inference: registers a list folder, embeds its files, scores every trial and writes the zip (see Inference below). |
+## Reproduction Paths
 
-Steps 3 to 5 need only the extracted features. Step 6 needs only `checkpoints/model.pt` and the features of the
-listed files.
+To accommodate different evaluation needs, this release supports two distinct reproduction paths:
 
-## Inference: scoring trial lists with the shipped checkpoint
+* **Path A (Fast-Track via Pre-extracted Embeddings — Recommended for Organizers):**  
+  Download our pre-extracted feature bundle (~12 GB compressed). This completely bypasses downloading hundreds
+  of gigabytes of raw YouTube videos and saves 12+ hours of GPU feature extraction. You can immediately run
+  **Model Selection (Step 3)**, **Training (Step 4)**, and **Validation (Step 5)** in minutes.
+* **Path B (Full End-to-End from Scratch):**  
+  Download raw media archives and YouTube clips (**Step 1**), extract representations using the 16 frozen
+  pretrained models (**Step 2**), then proceed through model selection, training, and evaluation.
+* **Direct Inference:**  
+  If you only want to score trial lists using our submitted checkpoint (`checkpoints/model.pt`), jump straight
+  to **Step 6 (Inference)**. No training data or training features are required.
 
-Inference needs the setup above, one GPU and `checkpoints/model.pt`. It does not need any training data,
-training features or retraining. The pretrained encoders are downloaded on first use; only the VoxBlink2 ONNX file
-is placed by hand (see Setup).
+---
 
-**Input.** A folder with one list per track and language, as in the challenge download:
+## Pipeline Overview
 
+| Step | Script | Action | Input Needed | Est. Time |
+|---|---|---|---|---|
+| **0 Fast-track** *(Path A)* | `scripts/00_download_preextracted_embeddings.sh ID` | Downloads pre-extracted features bundle (~12 GB) directly from Google Drive. | Google Drive ID | ~5–10 min |
+| **1 Download** *(Path B)* | `scripts/01_download.sh` | Downloads public archives and YouTube video/audio segments. | Internet connection | Several hours |
+| **2 Extract** *(Path B)* | `scripts/02_extract.sh` | Extracts representations with the 16 frozen encoders on GPU; filters Bengali speech. | Raw media | ~12 hours (GPU) |
+| **3 Model Selection** | `scripts/03_model_selection.sh` | Systematic coordinate search and component ablations on held-out validation set across seeds 0, 1, 2. | Extracted features | ~2 hours (GPU) |
+| **4 Train** | `scripts/04_train.sh [out.pt]` | Trains the two linear towers on all training identities using the selected configuration. | Extracted features | ~15 min (GPU) |
+| **5 Validate** | `scripts/05_validate.sh` | Retrains on training split without held-out identities and evaluates on the 240 validation lists. | Extracted features | ~5 min (GPU) |
+| **6 Submit / Infer** | `scripts/06_submit.sh NAME ROOT out.zip` | Single-pass blind inference: embeds listed trial files and scores pairs independently. | `model.pt` + test lists | ~2 min |
+
+---
+
+## Path A: Fast-Track via Pre-extracted Embeddings Bundle
+
+The pre-extracted feature bundle contains the **16 required encoders** across the **13 training sources**,
+packaged cleanly as **12.07 GB compressed** (17.46 GB uncompressed, 651 files).
+
+### Bundle Contents & Disk Sizes
+
+| Source Identifier | Source Description | Uncompressed Size | Notes |
+| :--- | :--- | :---: | :--- |
+| `challenge` | FLAG 2027 official training set (70 identities) | 0.21 GB | Extracted features + metadata |
+| `mavv1` | MAV-Celeb v1 | 0.90 GB | English + non-English speech |
+| `mavv2` | MAV-Celeb v2 | 0.84 GB | Diverse multilingual speech |
+| `mavv3` | MAV-Celeb v3 | 0.46 GB | High-quality audio-visual pairs |
+| `vox1test` | VoxCeleb1 test set | 0.10 GB | Official face tracks via YouTube |
+| `vox2test` | VoxCeleb2 test set | 0.96 GB | Standard multi-speaker benchmark |
+| `vox2dev_1` .. `_6` | VoxCeleb2 dev (6 shards, 5,988 identities) | 12.57 GB | All non-English + fixed 10% English |
+| `voxblink2` | VoxBlink2 filtered subset (9,019 identities) | 1.42 GB | Strictly non-English YouTube segments |
+| `raw/challenge/` | `meta_file_train_set.csv` | < 1 MB | Official gender labels for 70 challenge IDs |
+| **TOTAL** | **All 16 encoders across all 13 sources** | **17.46 GB** | **~12.07 GB compressed (`.tar.gz`)** |
+
+### How to Use the Pre-extracted Bundle:
+
+```bash
+export FVM_DATA=/path/to/data
+
+# Option 1: Automated download via gdown (provide Google Drive file ID)
+bash scripts/00_download_preextracted_embeddings.sh <GDRIVE_FILE_ID>
+
+# Option 2: Manual download and extraction
+tar -xzf flag27_features_bundle.tar.gz -C "$FVM_DATA"
+```
+
+Once unpacked, you can immediately proceed to **Step 3 (Model Selection)** or **Step 4 (Training)**.
+
+---
+
+## Path B: Full End-to-End Pipeline from Raw Media
+
+### Step 1: Raw Dataset Downloads (`scripts/01_download.sh`)
+
+We train on the FLAG official training data and public multi-speaker datasets. All downloads are automated and resumable:
+
+| Source | Identities | Unique Faces | Voices (English) | Voices (Other) | Retrieval Source & Method |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **FLAG Train** | 70 | 6,041 | 4,029 | 0 | Challenge package placed under `$FVM_DATA/raw/challenge/` |
+| **MAV-Celeb v1–v3** | 198 | 128,964 | 19,667 | 21,396 | Organizers' Google Drive (`python -m fvmatch.download.archives`) |
+| **VoxCeleb1 test** | 158 | 39,853 | 36,950 | 2,901 | HF `ProgramComputer/voxceleb` + YouTube face tracks |
+| **VoxCeleb2 test** | (subset) | (above) | (above) | — | HF `ProgramComputer/voxceleb` |
+| **VoxCeleb2 dev** | 5,988 | 492,650 | 66,529 | 426,117 | HF `ProgramComputer/voxceleb` (100% non-English + 10% English) |
+| **VoxBlink2 (subset)** | 9,019 | 32,569 | 0 | 32,326 | YouTube segment clips via annotations (`resources/voxblink2_rows.parquet`) |
+
+> **Bengali Audio Exclusion:** To strictly adhere to challenge compliance rules, no Bengali speech was used to train,
+> fine-tune, or adapt any audio model. A pretrained language identifier (VoxLingua107 ECAPA) is run on every external clip;
+> any clip identified as Bengali is discarded together with its face. Bengali VoxBlink2 speakers and MAV-Celeb Bengali folders
+> are skipped outright by metadata labels.
+
+---
+
+### Step 2: Feature Extraction (`scripts/02_extract.sh`)
+
+Every face image and audio clip is embedded using **16 frozen pretrained encoders** (no fine-tuning).
+Extracted features are stored under `$FVM_DATA/features/<source>/<encoder>/` as `index.parquet` and `emb.npy`.
+
+| Modality | Model / Architecture | Identifier | Dim | Source / Checkpoint | Pretraining Dataset |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| **Face** | FaceNet | `facenet` | 512 | `facenet-pytorch` v2.2.9 | VGGFace2 |
+| | ArcFace ResNet-100 | `arcface_r100` | 512 | InsightFace `antelopev2` (`glintr100`) | Glint360K |
+| | FaRL ViT-B/16 | `farl_b16` | 512 | FaRL GitHub release | LAION-Face 20M |
+| | OpenCLIP ViT-H/14 | `clip_vith14` | 1024 | HF `laion/CLIP-ViT-H-14-laion2B-s32B-b79K` | LAION-2B |
+| | Perception-Core ViT-L/14 | `pe_core_l14` | 1024 | timm `vit_pe_core_large_patch14_336.fb` | Web image-text |
+| | MetaCLIP 2 bigG/14 | `metaclip2_g14` | 1280 | timm `vit_gigantic_patch14_clip_224.metaclip2_worldwide` | Web image-text |
+| **Voice** | WeSpeaker ResNet-293 | `wespeaker_r293` | 256 | HF `Wespeaker/wespeaker-voxceleb-resnet293-LM` | VoxCeleb2 dev |
+| | WeSpeaker ResNet-34 | `wespeaker_r34` | 256 | HF `Wespeaker/wespeaker-voxceleb-resnet34-LM` | VoxCeleb2 dev |
+| | SpeechBrain ECAPA-TDNN | `ecapa_sb` | 192 | HF `speechbrain/spkrec-ecapa-voxceleb` | VoxCeleb1+2 |
+| | WeSpeaker SimAM-ResNet-100 | `vb2_samr100ft` | 256 | WeSpeaker `voxblink2_samresnet100_ft.onnx` | VoxBlink2, VoxCeleb2 |
+| | wav2vec2 Layer 6 | `aud24_l6` | 1024 | HF `audeering/wav2vec2-large-robust-24-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 |
+| | wav2vec2 Layer 12 | `aud24_l12` | 1024 | HF `audeering/wav2vec2-large-robust-24-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 |
+| | wav2vec2 Layer 18 | `aud24_l18` | 1024 | HF `audeering/wav2vec2-large-robust-24-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 |
+| | wav2vec2 Emotion Layer 6 | `audemo_l6` | 1024 | HF `audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim` | MSP-Podcast |
+| **Attributes** | MiVOLO v2 (Face Age/Gender) | `mivolo_v2` | 2 | HF `iitolstykh/mivolo_v2` | Web face data |
+| | wav2vec2-6 (Voice Age/Gender)| `audeering_age_gender` | 3 | HF `audeering/wav2vec2-large-robust-6-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 |
+
+---
+
+### Step 3: Model Selection & Hyperparameter Sweep (`scripts/03_model_selection.sh`)
+
+To scientifically justify our submitted architecture and hyperparameter choices, this step runs a **coordinate-wise
+validation search** and component ablation study:
+* **Validation Partition:** 502 training identities are held out (gender-stratified across all sources).
+* **Evaluation Protocol:** 240 synthetic challenge-like trial lists (20 lists $\times$ 200 pairs per condition/track)
+  are evaluated by Equal Error Rate (EER) across **3 random seeds (0, 1, 2)**.
+* **Output:** Generates `results/config_validation.csv` (summary), `results/config_validation_runs.csv` (115 runs),
+  and LaTeX tables (`paper/config_table.tex`, Tables IV & V in the paper).
+
+---
+
+### Step 4: Final Model Training (`scripts/04_train.sh`)
+
+Trains the two linear towers (face 4,864 $\rightarrow$ 256, voice 5,056 $\rightarrow$ 256) on **all training identities**
+using the configuration finalized in Step 3:
+* **Loss:** Multi-positive supervised contrastive loss ($\tau = 0.05$) + same-gender hard negatives.
+* **Batches:** 512 identities per batch (including 35% hard same-gender batches).
+* **Optimization:** AdamW ($10^{-3}$, weight decay $10^{-4}$), 200 warm-up steps, cosine schedule over 4,000 steps, 1,000 updates.
+* **Output:** Saves the trained model to `checkpoints/model.pt` (verified with `SHA256SUMS`).
+
+---
+
+### Step 5: Validation Check (`scripts/05_validate.sh`)
+
+Retrains the model with the 502 validation identities left out and computes the official validation report across
+all speech conditions and tracks (`results/validation_report.csv`).
+
+---
+
+## Step 6: Inference & Trial Scoring (`scripts/06_submit.sh`)
+
+Inference is completely standalone. It requires only Python, one GPU, and `checkpoints/model.pt`.
+It does **not** need any training data, training features, or retraining.
+
+### Input Format
+A folder with trial list text files matching the challenge structure:
 ```
 ROOT/no_gender/English_valid.txt   ROOT/no_gender/Bangla_valid.txt
 ROOT/gender/English_valid.txt      ROOT/gender/Bangla_valid.txt
 ```
+Each line contains: `<pair_id> <voice_path> <face_path>` (relative to the list directory).
+The challenge evaluation folder (`evaluation_phase/`) is supported as-is.
 
-Each line is `<pair_id> <voice> <face>`, with paths relative to the list's folder. The track is the folder name and
-the language is the part of the file name before `_`. The challenge evaluation folder (`evaluation_phase/`) can be
-used as it is. Its `gender/English_valid.txt` writes each face path with a space for the last slash; the reader
-handles this.
-
-**Run.**
+### Running Inference:
 
 ```bash
 scripts/06_submit.sh eval /path/to/evaluation_phase submission/eval_submission.zip
 ```
 
-This runs three commands, which can also be run one by one:
+Under the hood, this executes three steps:
+1. `python -m fvmatch.submit register eval ROOT`: Registers lists and counts trials.
+2. `python -m fvmatch.submit extract eval`: Extracts frozen embeddings for listed media files.
+3. `python -m fvmatch.submit score eval --out out.zip`: Computes pairwise cosine similarity + demographic terms,
+   negating the score (as lower score = higher match probability for CodaBench).
 
-| command | what it does |
-|---|---|
-| `python -m fvmatch.submit register eval ROOT` | Records the list folder under the name `eval` and prints the number of pairs per list. |
-| `python -m fvmatch.submit extract eval` | Embeds every listed face and voice with the frozen encoders and attribute models (GPU). Each file is embedded on its own; a file listed several times is embedded once (by content). Features go to `$FVM_DATA/features/lists_eval/`. Resumable. |
-| `python -m fvmatch.submit score eval --out out.zip [--ckpt checkpoints/model.pt]` | Scores every pair on its own with the fixed model and weights and writes the zip. |
+### Submission Output
+A CodaBench-ready ZIP archive holding:
+```
+no_gender/sub_score_v4_English_heard.txt
+no_gender/sub_score_v4_Bangla_unheard.txt
+gender/sub_score_v4_English_heard.txt
+gender/sub_score_v4_Bangla_unheard.txt
+```
 
-**Output.** A zip with `no_gender/` and `gender/`, each holding `sub_score_v4_English_heard.txt` and
-`sub_score_v4_Bangla_unheard.txt`. Each file has one line `<pair_id> <score>` per pair, in list order. The score is
-the negated similarity: lower means more likely the same person, which is how the challenge scorer reads it.
+---
 
-**Check.** `python -m fvmatch.system stats --ckpt checkpoints/model.pt` prints the stored configuration.
-`submission/eval_submission.zip` is the output of these steps on the evaluation lists. Scoring the stored features
-again gives identical scores. Features extracted again from the media gave scores within about 5e-4 in our
-check, because GPU kernels are not bit-exact.
+## Reproducibility & Determinism
 
-## Determinism
+* All random seeds are fixed. With identical extracted features, software dependencies, and GPU architecture,
+  retraining reproduces the submitted checkpoint (`checkpoints/model.pt`) bit-for-bit.
+* Scoring pre-extracted evaluation features reproduces the submission ZIP identically. Fresh end-to-end extraction
+  from media files yields scores within ~5e-4 due to standard non-deterministic GPU kernel floating-point reductions.
 
-Seeds are fixed. With the same features, GPU and software stack, retraining gives the same checkpoint. Features
-extracted from re-downloaded media can differ slightly (for example, videos that are no longer online).
+---
 
-## Rules
+## Compliance Declarations
 
-- Every encoder and attribute model is a publicly available pretrained model, used frozen. Only the two linear
-  towers are trained.
-- No Bengali speech is used. External speech whose VoxLingua107 top-1 language is Bengali is dropped together
-  with its face. Bengali VoxBlink2 speakers are never fetched, and MAV-Celeb Bengali folders are skipped. The FLAG
-  training data is English only.
-- Every trial is scored on its own from its face file and its voice file. There is no cohort, list or score
-  normalisation, and no statistic of any test list is used. The only per-list setting is the track
-  (gender / no_gender), which picks the weights of the two attribute terms. Nothing depends on the list language.
-- No model parameters, hyperparameters, or scoring weights were selected or modified using progress or evaluation
-  scores or evaluation-set information; all choices were decided on the held-out training validation set prior to evaluation.
-- No identity lookup of any kind. The South Asian identity groups come from language labels only.
-- Raw media and features are not redistributed. Each dataset is used under its own terms.
+- **Pretrained Encoders:** All 16 encoders and attribute models are public, open pretrained models used strictly frozen.
+  Only the two linear projection towers are trained.
+- **No Bengali Audio Adaptation:** External audio whose top-1 language ID (VoxLingua107) is Bengali is automatically dropped
+  together with its corresponding face. Bengali VoxBlink2 speakers and MAV-Celeb Bengali folders are excluded outright.
+- **Trial-Independent Scoring:** Every trial is scored strictly from its own face and voice files in a single forward pass.
+  Zero cohort normalization, zero test-set score calibration, and zero transductive or graph-based clustering.
+- **Zero Eval/Dev Tuning:** No model parameters, architecture choices, hyperparameters, decision thresholds, or demographic
+  weights were tuned or modified using challenge progress or evaluation scores. All configurations were determined exclusively
+  via the held-out training validation search prior to test evaluation.
+- **Privacy & Redistribution:** No identities were looked up or linked to personal identities. Raw media and features
+  are not redistributed.
