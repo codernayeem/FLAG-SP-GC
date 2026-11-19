@@ -184,26 +184,35 @@ VoxBlink2 & non-English & 9.3 & 12.6 \\
 \end{tabular}
 \end{table}
 
-\section{Sensitivity to the settings}\label{sec:sens}
-We change one setting at a time and train with the validation identities held out (Section~\ref{sec:val}), with
-seeds 0, 1 and 2; the submitted configuration is trained with the same seeds. Scoring weights are changed on the
-trained models of the submitted configuration, without retraining. Table~\ref{tab:sens} gives the validation EER,
-averaged over the two tracks and the three seeds, and Table~\ref{tab:abl} removes one part at a time. The seed
-standard deviation of the submitted configuration is 0.17, so differences below about 0.15 are within seed noise.
+\section{Model Selection and Sensitivity Analysis}\label{sec:model_selection}
+We determine the submitted configuration and examine its sensitivity to individual hyperparameters using the
+held-out validation identities (Section~\ref{sec:val}). We change one setting at a time and train with the validation
+identities held out, with seeds 0, 1 and 2; the submitted configuration is trained with the same seeds. Scoring
+weights are changed on the trained models of the submitted configuration, without retraining. Table~\ref{tab:sens}
+gives the validation EER, averaged over the two tracks and the three seeds, and Table~\ref{tab:abl} removes one part
+at a time. The seed standard deviation of the submitted configuration is 0.17, so differences below about 0.15 are
+within seed noise.
 
 For input dropout, temperature, embedding size, learning rate, hard-batch share and the two cue weights, the
 submitted value is the best value tried or within seed noise of it. The same-gender loss weight and the MAV-Celeb v2
 and South Asian weights change the EER by at most 0.11. Removing the South Asian groups, the hard batches or the
 gender cue raises the EER on all three seeds (Table~\ref{tab:abl}). The training length (1,000 updates) and the
-batch size (512) are fixed settings of the recipe. Every run of the study is listed in
-\texttt{results/config\_validation\_runs.csv} of the code release; \texttt{scripts/06\_config\_study.sh} repeats it.
+batch size (512) are fixed settings of the recipe. Crucially, all model selection and hyperparameter choices were
+decided solely on this held-out training validation set prior to evaluation; no progress or evaluation data was used
+for tuning. Every run of the study is listed in \texttt{results/config\_validation\_runs.csv} of the code release;
+\texttt{scripts/06\_config\_study.sh} repeats it.
 
 \input{config_table}
+
+\section{Limitations and Potential Biases}\label{sec:limitations}
+First, while zero-shot cross-lingual association on the unconstrained Bengali track is competitive (11.47\% EER), performance degrades under intra-gender constraints (18.72\% EER), showing that fine-grained biometric alignment in unheard languages remains challenging without acoustic adaptation. Second, auxiliary demographic modeling relies on a binary formulation for gender agreement, which does not account for diverse gender identities. Finally, external web-harvested datasets like VoxBlink2 may experience segment decay over time, though our release provides complete extracted embeddings.
 
 \section{Compliance}
 Pretrained encoders are public and frozen; only the two towers are trained. No Bengali speech is used. Every trial
 is scored independently from its own face and voice with fixed weights: no normalisation, no cohort and no
-statistics of test lists. The only list information used is the track; nothing depends on the language.
+statistics of test lists. The only list information used is the track; nothing depends on the language. No model
+parameters, hyperparameters, or scoring weights were tuned or selected using challenge progress or evaluation data;
+all choices were fixed on the held-out training validation split.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

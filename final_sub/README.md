@@ -54,7 +54,7 @@ the Hugging Face Hub, GitHub releases or pip, pinned to a revision.
 | 3 train | `python -m fvmatch.train --out checkpoints/model.pt` | Builds the embedding banks and trains the two towers. |
 | 4 validate | `python -m fvmatch.validate` | Retrains with the validation identities left out, then scores the validation lists. |
 | 5 submit | `scripts/05_submit.sh NAME LIST_ROOT out.zip` | Inference: registers a list folder, embeds its files, scores every trial and writes the zip (see Inference below). |
-| 6 settings (optional) | `scripts/06_config_study.sh` | Changes one setting at a time (`configs/sweep.yaml`), retrains with the validation identities left out for seeds 0, 1, 2 and writes `results/config_validation*.csv` and the paper tables (`paper/config_table.tex`). About 2 hours on one GPU. |
+| 6 model selection (optional) | `scripts/06_config_study.sh` | Model selection & sensitivity sweep: changes one setting at a time (`configs/sweep.yaml`), retrains with the validation identities left out for seeds 0, 1, 2 and writes `results/config_validation*.csv` and the paper tables (`paper/config_table.tex`). About 2 hours on one GPU. |
 
 Steps 3 to 6 need only the extracted features. Step 5 needs only `checkpoints/model.pt` and the features of the
 listed files.
@@ -115,5 +115,7 @@ extracted from re-downloaded media can differ slightly (for example, videos that
 - Every trial is scored on its own from its face file and its voice file. There is no cohort, list or score
   normalisation, and no statistic of any test list is used. The only per-list setting is the track
   (gender / no_gender), which picks the weights of the two attribute terms. Nothing depends on the list language.
+- No model parameters, hyperparameters, or scoring weights were selected or modified using progress or evaluation
+  scores or evaluation-set information; all choices were decided on the held-out training validation set prior to evaluation.
 - No identity lookup of any kind. The South Asian identity groups come from language labels only.
 - Raw media and features are not redistributed. Each dataset is used under its own terms.
