@@ -89,23 +89,23 @@ To accommodate different evaluation needs, this release supports two distinct re
 
 ## Path A: Fast-Track via Pre-extracted Embeddings Bundle
 
-The pre-extracted feature bundle contains the **16 required encoders** across the **13 training sources**,
-packaged cleanly as **12.07 GB compressed** (17.46 GB uncompressed, 651 files).
+The pre-extracted feature bundle contains the **16 required encoders** across the **13 training sources**, plus the pre-extracted evaluation features (`lists_eval`) and filtering logs (`dropped.parquet`), packaged cleanly as **~12.1 GB compressed** (13.35 GB uncompressed, 716 files).
 
 ### Bundle Contents & Disk Sizes
 
 | Source Identifier | Source Description | Uncompressed Size | Notes |
 | :--- | :--- | :---: | :--- |
-| `challenge` | FLAG 2027 official training set (70 identities) | 0.21 GB | Extracted features + metadata |
-| `mavv1` | MAV-Celeb v1 | 0.90 GB | English + non-English speech |
-| `mavv2` | MAV-Celeb v2 | 0.84 GB | Diverse multilingual speech |
-| `mavv3` | MAV-Celeb v3 | 0.46 GB | High-quality audio-visual pairs |
-| `vox1test` | VoxCeleb1 test set | 0.10 GB | Official face tracks via YouTube |
-| `vox2test` | VoxCeleb2 test set | 0.96 GB | Standard multi-speaker benchmark |
-| `vox2dev_1` .. `_6` | VoxCeleb2 dev (6 shards, 5,988 identities) | 12.57 GB | All non-English + fixed 10% English |
-| `voxblink2` | VoxBlink2 filtered subset (9,019 identities) | 1.42 GB | Non-English YouTube segments |
+| `challenge` | FLAG 2027 official training set (70 identities) | 0.17 GB | Extracted features + metadata |
+| `mavv1` | MAV-Celeb v1 | 0.65 GB | English + non-English speech |
+| `mavv2` | MAV-Celeb v2 | 0.56 GB | Diverse multilingual speech |
+| `mavv3` | MAV-Celeb v3 | 0.42 GB | High-quality audio-visual pairs |
+| `vox1test` | VoxCeleb1 test set | 0.07 GB | Official face tracks via YouTube |
+| `vox2test` | VoxCeleb2 test set | 0.71 GB | Standard multi-speaker benchmark |
+| `vox2dev_1` .. `_6` | VoxCeleb2 dev (6 shards, 5,988 identities) | 9.67 GB | All non-English + fixed 10% English |
+| `voxblink2` | VoxBlink2 filtered subset (9,019 identities) | 1.06 GB | Non-English YouTube segments |
+| `lists_eval` | Challenge evaluation set features (2,326 trials) | 0.04 GB | Evaluation features (16 encoders) |
 | `raw/challenge/` | `meta_file_train_set.csv` | < 1 MB | Official gender labels for 70 challenge IDs |
-| **TOTAL** | **All 16 encoders across all 13 sources** | **17.46 GB** | **~12.07 GB compressed (`.tar.gz`)** |
+| **TOTAL** | **All 16 encoders across 13 sources + eval** | **13.35 GB** | **~12.1 GB compressed (`.tar.gz`)** |
 
 ### How to Use the Pre-extracted Bundle:
 
@@ -119,7 +119,7 @@ bash scripts/00_download_preextracted_embeddings.sh <GDRIVE_FILE_ID>
 tar -xzf flag27_features_bundle.tar.gz -C "$FVM_DATA"
 ```
 
-Once unpacked, you can immediately proceed to **Step 3 (Sensitivity Sweep)** or **Step 4 (Training)**.
+Once unpacked, you can immediately proceed to **Step 3 (Sensitivity Sweep)**, **Step 4 (Training)**, or test reproducibility of **Step 6 (Inference)**.
 
 ---
 
@@ -187,6 +187,7 @@ All architecture choices, loss parameters, and training hyperparameters (256-d, 
 * **Batch Sizing & Geometry:** Batch size 512 and embedding dimension 256 fit within 12 GB GPU memory. Hard-batch mining selects an anchor plus its 63 nearest same-gender identities, yielding 8 samples per identity in hard batches.
 * **Track-Specific Demographic Weights:** Auxiliary demographic terms differ by track: demographic weights ($w_g=0.06, w_a=0.01$) are applied on no_gender lists (selected during development on validation), and set to 0 on gender lists by design (as gender provides no discriminative signal within single-gender trials).
 * **Sensitivity & Ablation Results:** Across candidate settings evaluated in `results/config_validation.csv` (temperature $\tau$, learning rate, same-gender loss weight, hard-batch share, dataset mixture weights, and demographic cue weights), the submitted configuration scores an average validation EER of 11.12% (seed std 0.17%). No candidate variant improves beyond seed noise ($\sigma=0.17\%$; Table IV in the paper). Removing South Asian identities (+0.38%), omitting hard same-gender batches (+0.31%), or excluding demographic agreement (+0.13%) degrades validation EER across all 3 seeds (Table V in the paper).
+* **Clean Resumable Execution:** `scripts/03_model_selection.sh` executes the sweep from scratch into `$FVM_DATA/work/sweep/runs.csv` without using or pre-copying prior result files into the work folder. An optional `--clean` flag (`bash scripts/03_model_selection.sh --clean`) clears any existing run cache to enforce a clean re-run.
 * **Output:** Generates `results/config_validation.csv` (summary of 29 candidate settings and ablations), `results/config_validation_runs.csv` (63 runs across seeds 0, 1, 2), and LaTeX tables (`paper/config_table.tex`, Tables IV & V in the paper).
 
 ---
@@ -232,9 +233,9 @@ scripts/06_submit.sh eval /path/to/evaluation_phase submission/eval_submission.z
 
 Under the hood, this executes three steps:
 1. `python -m fvmatch.submit register eval ROOT`: Registers lists and counts trials.
-2. `python -m fvmatch.submit extract eval`: Extracts frozen embeddings for listed media files.
+2. `python -m fvmatch.submit extract eval`: Extracts frozen embeddings for listed media files (automatically bypassed if pre-extracted evaluation features are detected under `$FVM_DATA/features/lists_eval`).
 3. `python -m fvmatch.submit score eval --out out.zip`: Computes pairwise cosine similarity + demographic terms,
-   negating the score (as lower score = higher match probability for CodaBench).
+   negating the score (as lower score = higher match probability for CodaBench). Scoring pre-extracted evaluation features finishes in ~5 seconds and reproduces `submission/eval_submission.zip` identically.
 
 ### Submission Output
 A CodaBench-ready ZIP archive holding:

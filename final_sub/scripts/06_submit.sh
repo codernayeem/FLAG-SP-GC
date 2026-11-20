@@ -5,5 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${FVM_DATA:?set FVM_DATA}"
 python -m fvmatch.submit register "$1" "$2"
-python -m fvmatch.submit extract "$1"
+if [ "${FORCE_EXTRACT:-0}" = "1" ] || [ ! -d "$FVM_DATA/features/lists_$1/facenet" ]; then
+  python -m fvmatch.submit extract "$1"
+fi
 python -m fvmatch.submit score "$1" --out "$3" --ckpt "${4:-checkpoints/model.pt}"
