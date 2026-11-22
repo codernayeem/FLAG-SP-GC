@@ -1,11 +1,6 @@
 data/
 __pycache__/
 *.pyc
-paper/*.aux
-paper/*.log
-paper/*.bbl
-paper/*.blg
-paper/*.synctex.gz
 .pytest_cache/
 
 # release files that must stay in the repository

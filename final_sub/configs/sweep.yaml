@@ -17,7 +17,7 @@ score:
   - {keys: [score.gender_agree.w.no_gender], values: [0.0, 0.03, 0.1]}
   - {keys: [score.age_agree.w.no_gender], values: [0.0, 0.02]}
 
-# rows of the paper tables (python -m fvmatch.sweep --table -> paper/config_table.tex). Every shown value is a run
+# rows of the paper tables (python -m fvmatch.sweep --table -> results/config_table.tex). Every shown value is a run
 # of this sweep; the results of all variants are written to results/config_validation*.csv.
 table:
   rows:   # the system's value and the two values listed

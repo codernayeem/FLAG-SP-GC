@@ -3,9 +3,9 @@
 A face-voice association system for the FLAG 2027 challenge. A face and a voice are each represented by frozen
 pretrained encoders. Two linear towers map them into a shared 256-d space, trained with a multi-positive supervised
 contrastive loss. The score of a trial is the cosine similarity of the two embeddings plus two fixed attribute-agreement
-terms (gender, age) on unconstrained lists. All four challenge evaluation lists use the exact same trained model.
+terms (gender, age) on unconstrained lists. All four challenge evaluation lists use the same trained model.
 
-The full system description paper is in `paper/system_description.tex` (compiled PDF in `paper/system_description.pdf`).
+System description paper: `system_description.pdf`.
 
 ---
 
@@ -32,7 +32,7 @@ results/validation_report.csv          Validation EER per dataset and speech con
 results/config_validation.csv          Summary table of validation EER across candidate settings (3 seeds)
 results/config_validation_runs.csv     Every individual run (63 total) of the validation hyperparameter study
 submission/eval_submission.zip         Official evaluation lists scored by this system (mean EER 13.82%)
-paper/                                 ICASSP system description paper (LaTeX source and PDF)
+system_description.pdf                 System description paper
 ```
 
 ---
@@ -58,56 +58,56 @@ fetched automatically on first use from the Hugging Face Hub, GitHub releases, o
 
 ## Reproduction Paths
 
-To accommodate different evaluation needs, this release supports two distinct reproduction paths:
+There are two ways to reproduce the system:
 
-* **Path A (Fast-Track via Pre-extracted Embeddings — Recommended for Organizers):**  
-  Download our pre-extracted feature bundle (~12 GB compressed). This bypasses downloading hundreds
-  of gigabytes of raw YouTube videos and saves 12+ hours of GPU feature extraction. You can immediately run
-  **Sensitivity Sweep (Step 3)**, **Training (Step 4)**, and **Validation (Step 5)** in minutes.
-* **Path B (Full End-to-End from Scratch):**  
-  Download raw media archives and YouTube clips (**Step 1**), extract representations using the 16 frozen
+* **Path A (pre-extracted features, recommended for organizers):**  
+  Download our pre-extracted feature bundle (~12 GB compressed). This skips downloading hundreds
+  of gigabytes of raw YouTube videos and 12+ hours of GPU feature extraction. You can then run
+  **Sensitivity Sweep (Step 3)**, **Training (Step 4)**, and **Validation (Step 5)** directly.
+* **Path B (full pipeline from raw media):**  
+  Download raw media archives and YouTube clips (**Step 1**), extract representations using the 14 frozen
   pretrained models (**Step 2**), then proceed through sensitivity sweep, training, and evaluation.
-* **Direct Inference:**  
-  If you only want to score trial lists using our submitted checkpoint (`checkpoints/model.pt`), jump straight
+* **Inference only:**  
+  If you only want to score trial lists using our submitted checkpoint (`checkpoints/model.pt`), go directly
   to **Step 6 (Inference)**. No training data or training features are required.
 
 ---
 
 ## Pipeline Overview
 
-| Step | Script | Action | Input Needed | Est. Time |
+| Step | Script | Action | Input Needed | Time (approx.) |
 |---|---|---|---|---|
-| **0 Fast-track** *(Path A)* | `scripts/00_download_preextracted_embeddings.sh ID` | Downloads pre-extracted features bundle (~12 GB) directly from Google Drive. | Google Drive ID | ~5–10 min |
+| **0 Features** *(Path A)* | `scripts/00_download_preextracted_embeddings.sh ID` | Downloads pre-extracted features bundle (~12 GB) directly from Google Drive. | Google Drive ID | ~5-10 min |
 | **1 Download** *(Path B)* | `scripts/01_download.sh` | Downloads public archives and YouTube video/audio segments. | Internet connection | Several hours |
-| **2 Extract** *(Path B)* | `scripts/02_extract.sh` | Extracts representations with the 16 frozen encoders on GPU; filters Bengali speech. | Raw media | ~12 hours (GPU) |
+| **2 Extract** *(Path B)* | `scripts/02_extract.sh` | Extracts features with the 14 frozen models (16 outputs) on GPU; filters Bengali speech. | Raw media | ~12 hours (GPU) |
 | **3 Sensitivity Sweep** | `scripts/03_model_selection.sh` | Post-hoc coordinate sensitivity sweep and component ablations on held-out validation set across seeds 0, 1, 2. | Extracted features | ~2 hours (GPU) |
 | **4 Train** | `scripts/04_train.sh [out.pt]` | Trains the two linear towers on all training identities using the selected configuration. | Extracted features | ~15 min (GPU) |
 | **5 Validate** | `scripts/05_validate.sh` | Retrains on training split without held-out identities and evaluates on the 240 validation lists. | Extracted features | ~5 min (GPU) |
-| **6 Submit / Infer** | `scripts/06_submit.sh NAME ROOT out.zip` | Single-pass blind inference: embeds listed trial files and scores pairs independently. | `model.pt` + test lists | ~2 min |
+| **6 Submit / Infer** | `scripts/06_submit.sh NAME ROOT out.zip` | Embeds the listed trial files and scores each pair on its own. | `model.pt` + test lists | ~2 min |
 
 ---
 
-## Path A: Fast-Track via Pre-extracted Embeddings Bundle
+## Path A: Pre-extracted Feature Bundle
 
-The pre-extracted feature bundle contains the **16 required encoders** across the **13 training sources**, plus the pre-extracted evaluation features (`lists_eval`) and filtering logs (`dropped.parquet`), packaged cleanly as **~12.1 GB compressed** (13.35 GB uncompressed, 716 files).
+The pre-extracted feature bundle contains all **16 encoder outputs** for the **13 training sources**, plus the pre-extracted evaluation features (`lists_eval`) and filtering logs (`dropped.parquet`). It is **~12.1 GB compressed** (13.35 GB uncompressed, 716 files).
 
 ### Bundle Contents & Disk Sizes
 
 | Source Identifier | Source Description | Uncompressed Size | Notes |
 | :--- | :--- | :---: | :--- |
 | `challenge` | FLAG 2027 official training set (70 identities) | 0.17 GB | Extracted features + metadata |
-| `mavv1` | MAV-Celeb v1 | 0.65 GB | English + non-English speech |
-| `mavv2` | MAV-Celeb v2 | 0.56 GB | Diverse multilingual speech |
-| `mavv3` | MAV-Celeb v3 | 0.42 GB | High-quality audio-visual pairs |
-| `vox1test` | VoxCeleb1 test set | 0.07 GB | Official face tracks via YouTube |
-| `vox2test` | VoxCeleb2 test set | 0.71 GB | Standard multi-speaker benchmark |
+| `mavv1` | MAV-Celeb v1 | 0.65 GB | Extracted features + metadata |
+| `mavv2` | MAV-Celeb v2 | 0.56 GB | Extracted features + metadata |
+| `mavv3` | MAV-Celeb v3 | 0.42 GB | Extracted features + metadata |
+| `vox1test` | VoxCeleb1 test set | 0.07 GB | Extracted features + metadata |
+| `vox2test` | VoxCeleb2 test set | 0.71 GB | Extracted features + metadata |
 | `vox2dev_1` .. `_6` | VoxCeleb2 dev (6 shards, 5,988 identities) | 9.67 GB | All non-English + fixed 10% English |
 | `voxblink2` | VoxBlink2 filtered subset (9,019 identities) | 1.06 GB | Non-English YouTube segments |
-| `lists_eval` | Challenge evaluation set features (2,326 trials) | 0.04 GB | Evaluation features (16 encoders) |
+| `lists_eval` | Challenge evaluation set features (2,326 trials) | 0.04 GB | Evaluation features (16 outputs) |
 | `raw/challenge/` | `meta_file_train_set.csv` | < 1 MB | Official gender labels for 70 challenge IDs |
-| **TOTAL** | **All 16 encoders across 13 sources + eval** | **13.35 GB** | **~12.1 GB compressed (`.tar.gz`)** |
+| **TOTAL** | **16 encoder outputs, 13 sources + eval** | **13.35 GB** | **~12.1 GB compressed (`.tar.gz`)** |
 
-### How to Use the Pre-extracted Bundle:
+### Usage
 
 ```bash
 export FVM_DATA=/path/to/data
@@ -119,11 +119,11 @@ bash scripts/00_download_preextracted_embeddings.sh <GDRIVE_FILE_ID>
 tar -xzf flag27_features_bundle.tar.gz -C "$FVM_DATA"
 ```
 
-Once unpacked, you can immediately proceed to **Step 3 (Sensitivity Sweep)**, **Step 4 (Training)**, or test reproducibility of **Step 6 (Inference)**.
+Once unpacked, you can go to **Step 3 (Sensitivity Sweep)**, **Step 4 (Training)**, or test reproducibility of **Step 6 (Inference)**.
 
 ---
 
-## Path B: Full End-to-End Pipeline from Raw Media
+## Path B: Full Pipeline from Raw Media
 
 ### Step 1: Raw Dataset Downloads (`scripts/01_download.sh`)
 
@@ -132,20 +132,20 @@ We train on the FLAG official training data and public multi-speaker datasets. A
 | Source | Identities | Unique Faces | Voices (English) | Voices (Other) | Retrieval Source & Method |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **FLAG Train** | 70 | 6,041 | 4,029 | 0 | Challenge package placed under `$FVM_DATA/raw/challenge/` |
-| **MAV-Celeb v1–v3** | 198 | 128,964 | 19,667 | 21,396 | Organizers' Google Drive (`python -m fvmatch.download.archives`) |
-| **VoxCeleb1/2 test sets** | 158 | 39,853 | 36,950 | 2,901 | HF `ProgramComputer/voxceleb` + YouTube face tracks |
-| **VoxCeleb2 test** | (subset) | (above) | (above) | — | HF `ProgramComputer/voxceleb` |
+| **MAV-Celeb v1-v3** | 198 | 128,964 | 19,667 | 21,396 | Organizers' Google Drive (`python -m fvmatch.download.archives`) |
+| **VoxCeleb1/2 test sets** | 158 | 39,853 | 36,950 | 2,901 | HF `ProgramComputer/voxceleb` (VoxCeleb2 test), YouTube face tracks (VoxCeleb1 test) |
 | **VoxCeleb2 dev** | 5,988 | 492,650 | 66,529 | 426,117 | HF `ProgramComputer/voxceleb` (100% non-English + 10% English) |
 | **VoxBlink2 (subset)** | 9,019 | 32,569 | 0 | 32,326 | YouTube segment clips via annotations (`resources/voxblink2_rows.parquet`) |
 
-> **Bengali Audio Filtering:** In accordance with challenge rules, clips whose top-1 language-ID label is Bengali are removed prior to training. A pretrained language identifier (`speechbrain/lang-id-voxlingua107-ecapa`) was run on every external clip.
-> Across external audio data yielding 605,886 kept clips after filtering and subsampling, the filter identified and dropped 1,321 clips whose top-1 predicted language
-> was Bengali (archived in `dropped.parquet` across feature folders). For unified video files (VoxCeleb2), an audio clip identified as Bengali
-> was dropped together with its paired face; for separate media files (MAV-Celeb, VoxCeleb1 test), Bengali audio clips were dropped from training rows
-> (and Bengali MAV-Celeb folders were skipped by metadata). To avoid upweighting linguistically adjacent speech, Assamese (`as`) was excluded
-> from the South Asian group selection (`SA_LID`). All external audio was screened using VoxLingua107 top-1 language identification; no clip has
-> top-1 label `bn` among kept training clips (max $p_{\text{bn}} \le 0.492$). In VoxBlink2, 183 kept audio segments (and 187 paired face crops)
-> carry Whisper `sa` (Sanskrit) tags; all were verified through the VoxLingua107 filter and none had top-1 Bengali.
+> **Bengali filtering:** A pretrained language identifier (`speechbrain/lang-id-voxlingua107-ecapa`) was run on
+> every external clip, and clips whose top-1 label is Bengali were removed before training: 1,321 clips dropped
+> (listed in `dropped.parquet` in each feature folder) and 605,886 external audio clips kept after filtering and
+> subsampling. For VoxCeleb2, where face and voice come from the same video, the paired face was removed as well.
+> For MAV-Celeb and VoxCeleb1 test, only the Bengali audio clips were dropped, and MAV-Celeb folders marked as
+> Bengali in the metadata were skipped. Among the kept clips, the highest Bengali probability is 0.492.
+> Assamese (`as`) was left out of the South Asian group selection (`SA_LID`) because it is close to Bengali.
+> In VoxBlink2, 183 kept audio segments (187 face crops) carry Whisper `sa` (Sanskrit) tags; none of them has
+> Bengali as its top-1 label.
 
 ---
 
@@ -172,23 +172,23 @@ Extracted features are stored under `$FVM_DATA/features/<source>/<encoder>/` as 
 | | wav2vec2 Emotion Layer 6 | `audemo_l6` | 1024 | HF `audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim` | MSP-Podcast | Time-averaged layer 6 |
 | **Attributes** | MiVOLO v2 (Face Age/Gender) | `mivolo_v2` | 2 | HF `iitolstykh/mivolo_v2` | Web face data | Predicted age, P(male) |
 | | wav2vec2-6 (Voice Age/Gender)| `audeering_age_gender` | 3 | HF `audeering/wav2vec2-large-robust-6-ft-age-gender` | aGender, Common Voice, TIMIT, VoxCeleb2 | Predicted age, P(male) |
-| **Preprocessing** | SCRFD 10g Face Detector | `scrfd_10g` | — | InsightFace `buffalo_l` (`det_10g.onnx`) | WIDER FACE | Face detection & 5-point alignment |
-| | Silero VAD | `silero_vad` | — | `silero-vad==6.2.3` (`load_silero_vad`) | Silero speech corpus | Voice activity detection & speech trimming |
-| | VoxLingua107 ECAPA | `voxlingua107` | — | HF `speechbrain/lang-id-voxlingua107-ecapa` (rev `0253049`) | VoxLingua107 | Language identification & Bengali filtering |
+| **Preprocessing** | SCRFD 10g Face Detector | `scrfd_10g` | - | InsightFace `buffalo_l` (`det_10g.onnx`) | WIDER FACE | Face detection & 5-point alignment |
+| | Silero VAD | `silero_vad` | - | `silero-vad==6.2.3` (`load_silero_vad`) | Silero speech corpus | Voice activity detection & speech trimming |
+| | VoxLingua107 ECAPA | `voxlingua107` | - | HF `speechbrain/lang-id-voxlingua107-ecapa` (rev `0253049`) | VoxLingua107 | Language identification & Bengali filtering |
 
 ---
 
 ### Step 3: Sensitivity Analysis & Validation Sweep (`scripts/03_model_selection.sh`)
 
-All architecture choices, loss parameters, and training hyperparameters (256-d, $p_{\text{in}}=0.7$, $\tau=0.05$, batch 512, fixed budget of 1,000 updates of a 4,000-step cosine schedule) were established during the development phase on the 502 held-out validation identities across 240 lists (seeds 0, 1, 2). `scripts/03_model_selection.sh` executes a post-hoc coordinate sensitivity sweep and ablation study around this frozen configuration (`configs/system.yaml`): each setting is perturbed one coordinate at a time across seeds 0, 1, and 2, verifying that the selected operating point sits in a stable performance basin (mean validation EER 11.12%, seed std 0.17%) and that no single perturbation improves over seed noise:
-* **Validation Partition & Protocol:** 502 training identities are held out (gender-stratified across sources). 240 synthetic challenge-like trial lists (20 lists $\times$ 200 pairs per condition/track) are evaluated by Equal Error Rate (EER) across 3 random seeds (0, 1, 2).
-* **Feature Representations:** Concatenation of encoder outputs combines biometrics (FaceNet, ArcFace, WeSpeaker), foundation vision-language models (CLIP ViT-H/14, MetaCLIP2, PE-Core), and multi-layer phonetic representations (wav2vec2-large-robust layers 6, 12, 18 from audeering, and audeering wav2vec2 emotion layer 6), yielding 4,864 face and 5,056 voice input dimensions.
-* **Input Regularization & Schedule:** Input dropout ($p_{\text{in}}=0.7$) regularizes the linear projections across the concatenated representations. Training follows a linear warmup over 200 updates and a cosine decay horizon of 4,000 steps with a fixed budget of 1,000 updates (learning rate decaying from $10^{-3}$ to $0.895\times 10^{-3}$).
-* **Batch Sizing & Geometry:** Batch size 512 and embedding dimension 256 fit within 12 GB GPU memory. Hard-batch mining selects an anchor plus its 63 nearest same-gender identities, yielding 8 samples per identity in hard batches.
-* **Track-Specific Demographic Weights:** Auxiliary demographic terms differ by track: demographic weights ($w_g=0.06, w_a=0.01$) are applied on no_gender lists (selected during development on validation), and set to 0 on gender lists by design (as gender provides no discriminative signal within single-gender trials).
-* **Sensitivity & Ablation Results:** Across candidate settings evaluated in `results/config_validation.csv` (temperature $\tau$, learning rate, same-gender loss weight, hard-batch share, dataset mixture weights, and demographic cue weights), the submitted configuration scores an average validation EER of 11.12% (seed std 0.17%). No candidate variant improves beyond seed noise ($\sigma=0.17\%$; Table IV in the paper). Removing South Asian identities (+0.38%), omitting hard same-gender batches (+0.31%), or excluding demographic agreement (+0.13%) degrades validation EER across all 3 seeds (Table V in the paper).
-* **Clean Resumable Execution:** `scripts/03_model_selection.sh` executes the sweep from scratch into `$FVM_DATA/work/sweep/runs.csv` without using or pre-copying prior result files into the work folder. An optional `--clean` flag (`bash scripts/03_model_selection.sh --clean`) clears any existing run cache to enforce a clean re-run.
-* **Output:** Generates `results/config_validation.csv` (summary of 29 candidate settings and ablations), `results/config_validation_runs.csv` (63 runs across seeds 0, 1, 2), and LaTeX tables (`paper/config_table.tex`, Tables IV & V in the paper).
+All architecture choices, loss parameters and training hyperparameters (256-d, $p_{\text{in}}=0.7$, $\tau=0.05$, batch 512, 1,000 updates of a 4,000-step cosine schedule) were chosen during development on the 502 held-out validation identities (240 lists, seeds 0, 1, 2). `scripts/03_model_selection.sh` runs a post-hoc sweep and ablations around this fixed configuration (`configs/system.yaml`): each setting is changed one at a time, with seeds 0, 1 and 2, to check that the selected setting is stable (mean validation EER 11.12%, seed std 0.17%) and that no single change improves on it by more than the seed noise:
+* **Validation split:** 502 training identities are held out (gender-stratified across sources). 240 synthetic challenge-style trial lists (20 lists $\times$ 200 pairs per condition and track) are scored by equal error rate (EER) with seeds 0, 1 and 2.
+* **Features:** face recognition models (FaceNet, ArcFace), FaRL and image-text models (OpenCLIP ViT-H/14, MetaCLIP 2, PE-Core) for faces; speaker models (WeSpeaker ResNet-293/34, ECAPA-TDNN, SimAM-ResNet-100) and wav2vec2 layers (age/gender model layers 6, 12, 18; emotion model layer 6) for voices. Concatenated, this gives 4,864 face and 5,056 voice input dimensions.
+* **Dropout and schedule:** input dropout $p_{\text{in}}=0.7$; linear warmup over 200 updates and a cosine schedule over 4,000 steps, stopped after 1,000 updates (the learning rate goes from $10^{-3}$ to $0.895\times 10^{-3}$).
+* **Batches:** 512 identities per batch; batch size 512 and embedding size 256 fit in 12 GB of GPU memory. A hard batch is one anchor identity and its 63 nearest same-gender identities, 8 samples each.
+* **Demographic weights:** $w_g=0.06$, $w_a=0.01$ on no_gender lists (chosen on the validation split); 0 on gender lists, since gender agreement carries no information when both sides have the same gender.
+* **Results:** across the candidate settings in `results/config_validation.csv` (temperature $\tau$, learning rate, same-gender loss weight, hard-batch share, dataset weights, demographic weights), the submitted setting has 11.12% mean validation EER (seed std 0.17%), and no variant beats it by more than the seed noise (Table IV in the paper). Removing the South Asian groups (+0.38%), the hard same-gender batches (+0.31%) or the gender term on no_gender lists (+0.13%) makes the validation EER worse on all 3 seeds (Table V in the paper).
+* **Re-running:** `scripts/03_model_selection.sh` runs the sweep from scratch into `$FVM_DATA/work/sweep/runs.csv` without using or pre-copying prior result files into the work folder. An optional `--clean` flag (`bash scripts/03_model_selection.sh --clean`) clears any existing run cache first.
+* **Output:** Generates `results/config_validation.csv` (summary of 29 candidate settings and ablations), `results/config_validation_runs.csv` (63 runs across seeds 0, 1, 2), and the LaTeX tables `results/config_table.tex` (Tables IV and V in the paper).
 
 ---
 
@@ -207,7 +207,7 @@ using the frozen configuration (`configs/system.yaml`):
 
 Retrains the model with the 502 validation identities left out and computes the validation report across
 all speech conditions and tracks (`results/validation_report.csv`):
-* **Multi-Domain Validation:** Evaluates all 240 lists across the 6 dataset conditions. Running `scripts/05_validate.sh` (seed 0) produces `results/validation_report.csv` with 11.32% mean EER (no_gender 8.97%, gender 13.68%), matching the 3-seed sweep average of 11.12% (seed standard deviation $\sigma = 0.17\%$).
+* **Validation lists:** Evaluates all 240 lists across the 6 dataset conditions. Running `scripts/05_validate.sh` (seed 0) produces `results/validation_report.csv` with 11.32% mean EER (no_gender 8.97%, gender 13.68%), consistent with the 3-seed sweep average of 11.12% (seed standard deviation $\sigma = 0.17\%$).
 
 ---
 
@@ -225,15 +225,15 @@ ROOT/gender/English_valid.txt      ROOT/gender/Bangla_valid.txt
 Each line contains: `<pair_id> <voice_path> <face_path>` (relative to the list directory).
 The challenge evaluation folder (`evaluation_phase/`) is supported as-is.
 
-### Running Inference:
+### Running inference
 
 ```bash
 scripts/06_submit.sh eval /path/to/evaluation_phase submission/eval_submission.zip
 ```
 
-Under the hood, this executes three steps:
+This runs three steps:
 1. `python -m fvmatch.submit register eval ROOT`: Registers lists and counts trials.
-2. `python -m fvmatch.submit extract eval`: Extracts frozen embeddings for listed media files (automatically bypassed if pre-extracted evaluation features are detected under `$FVM_DATA/features/lists_eval`).
+2. `python -m fvmatch.submit extract eval`: Extracts frozen embeddings for listed media files (skipped if pre-extracted evaluation features are detected under `$FVM_DATA/features/lists_eval`).
 3. `python -m fvmatch.submit score eval --out out.zip`: Computes pairwise cosine similarity + demographic terms,
    negating the score (as lower score = higher match probability for CodaBench). Scoring pre-extracted evaluation features finishes in ~5 seconds and reproduces `submission/eval_submission.zip` identically.
 
@@ -260,9 +260,9 @@ gender/sub_score_v4_Bangla_unheard.txt
 
 ## Compliance Declarations
 
-- **Pretrained Encoders:** 14 frozen model checkpoints producing 16 representation outputs (6 face + 8 voice concatenated per modality for tower training, plus 2 auxiliary attribute outputs for test-time scoring). Only the two linear projection towers are trained.
-- **Bengali Audio Filtering:** Clips whose top-1 language-ID label is Bengali are removed prior to training. For unified video files (VoxCeleb2), an audio clip identified as Bengali (VoxLingua107) is dropped together with its paired face; for separate media files (MAV-Celeb, VoxCeleb1 test), Bengali audio clips are dropped from training rows (and Bengali MAV-Celeb folders are skipped by metadata). Across external audio data yielding 605,886 kept clips after filtering and subsampling, the filter identified and dropped 1,321 clips whose top-1 predicted language was Bengali (archived in `dropped.parquet`). Pretrained third-party audio backbones are frozen without adaptation (potential web-crawled multilingual pretraining data in upstream sources is disclosed).
-- **Trial-Independent Scoring:** Every trial is scored from its own face and voice files in a single forward pass.
-  Fixed deterministic horizontal-flip feature averaging in the ArcFace extractor (standard in the ArcFace evaluation protocol) is applied identically to training and test images without modifying parameters (Rules 10 and 13). No cohort normalization, no test-set score calibration, and no transductive or graph-based clustering.
-- **No Progress or Evaluation Tuning:** Progress-phase scores were viewed on CodaBench during development, but no model parameters, architecture choices, hyperparameters, decision thresholds, or demographic weights were chosen or tuned based on them. All configurations were established via the held-out training validation split only (development continued during the evaluation phase without using evaluation scores; Rules 15, FAQ 11–12).
-- **Data Redistribution Policy:** In compliance with source dataset terms and privacy guidelines, raw copyrighted media is not redistributed. To allow challenge organizers to reproduce and verify the pipeline (Steps 3, 4, 5, 6) in minutes without requiring days of YouTube downloading and GPU extraction, a pre-extracted feature bundle (embeddings only, 12.07 GB compressed) is shared privately with challenge organizers solely for evaluation and reproduction purposes under challenge terms.
+- **Pretrained encoders:** 14 frozen model checkpoints with 16 outputs: 6 face and 8 voice embeddings for the towers, plus 2 age/gender predictors used at scoring time. Only the two linear projection towers are trained.
+- **Bengali filtering:** External audio clips whose top-1 VoxLingua107 label is Bengali are removed before training (1,321 dropped, 605,886 kept; see Step 1). All pretrained audio models are used frozen, without any adaptation. Their upstream pretraining data may include some Bengali speech from web sources.
+- **Trial-independent scoring:** Every trial is scored from its own face and voice files in a single forward pass.
+  The only test-time augmentation is horizontal-flip feature averaging in the ArcFace extractor, applied in the same way to training and test images. No cohort normalization, score calibration, or transductive or graph-based methods are used.
+- **No tuning on progress or evaluation data:** Progress-phase scores were seen on CodaBench during development, but no model parameter, architecture choice, hyperparameter, threshold or demographic weight was chosen or tuned with them. All settings were chosen on the held-out validation split only, also during the evaluation phase.
+- **Data redistribution:** Raw media from the source datasets is not redistributed. For verification, a pre-extracted feature bundle (embeddings only, 12.07 GB compressed) is shared privately with the challenge organizers, so they can run Steps 3 to 6 without downloading the raw videos or re-extracting features.

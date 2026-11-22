@@ -6,7 +6,7 @@ appended to work/sweep/runs.csv (a finished run is skipped when the sweep is res
 
     python -m fvmatch.sweep             # run all variants (GPU)
     python -m fvmatch.sweep --summary   # table per setting: mean and std over seeds, difference to the base
-    python -m fvmatch.sweep --table     # paper/config_table.tex from the summary (rows listed in configs/sweep.yaml)
+    python -m fvmatch.sweep --table     # results/config_table.tex from the summary (rows listed in configs/sweep.yaml)
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from fvmatch import validate as V
 
 SWEEP = paths.REPO / "configs" / "sweep.yaml"
 BASE = "base"
-TABLE = paths.REPO / "paper" / "config_table.tex"
+TABLE = paths.REPO / "results" / "config_table.tex"
 
 
 def setting(cfg: dict, key: str):
