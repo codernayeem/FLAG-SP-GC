@@ -1,0 +1,44 @@
+% System overview, single column (about 8.2 cm wide). Needs tikz with positioning, arrows.meta, calc.
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=1.6mm]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=2pt, line width=0.4pt},
+  input/.style={box, minimum width=0.95cm, minimum height=0.8cm},
+  frozen/.style={box, fill=gray!15, minimum width=2.6cm, minimum height=1.05cm},
+  train/.style={box, fill=blue!12, draw=blue!65!black, minimum width=1.6cm, minimum height=1.05cm},
+  op/.style={draw, circle, inner sep=0.5pt, minimum size=0.55cm},
+  lab/.style={font=\tiny, inner sep=1.5pt}]
+\def\yf{2.2} \def\yv{0.45} \def\ya{-1.3} \def\ym{1.325}
+% inputs
+\node[input] (fin) at (0.5,\yf) {Face\\image};
+\node[input] (vin) at (0.5,\yv) {Voice\\clip};
+% frozen embedding encoders
+\node[frozen] (fenc) at (2.8,\yf) {\textbf{6 face encoders}\\[1pt]{\tiny FaceNet, ArcFace, FaRL,}\\{\tiny OpenCLIP, PE-Core, MetaCLIP 2}};
+\node[frozen] (venc) at (2.8,\yv) {\textbf{8 voice embeddings}\\[1pt]{\tiny 4 speaker encoders,}\\{\tiny 4 wav2vec2 layers}};
+% trained towers
+\node[train] (ftow) at (5.35,\yf) {\textbf{Face tower}\\[1pt]{\tiny dropout, linear,}\\{\tiny L2 (256-d)}};
+\node[train] (vtow) at (5.35,\yv) {\textbf{Voice tower}\\[1pt]{\tiny dropout, linear,}\\{\tiny L2 (256-d)}};
+% similarity and score
+\node[op] (cos) at (7.05,\ym) {cos};
+\node[op] (plus) at (7.75,\ya) {$+$};
+% attributes and cues
+\node[frozen, minimum width=3.9cm, minimum height=0.8cm] (attr) at (2.15,\ya)
+  {\textbf{Attribute models}\\[1pt]{\tiny MiVOLO v2 (face), wav2vec2 (voice): P(male), age}};
+\node[box, minimum width=1.6cm, minimum height=0.8cm] (cue) at (5.35,\ya)
+  {$w_g\,p_{\mathrm{same}}$\\$-\,w_a\,\Delta_{\mathrm{age}}$};
+% embedding paths
+\draw[->] (fin) -- (fenc);
+\draw[->] (vin) -- (venc);
+\draw[->] (fenc) -- (ftow);
+\draw[->] (venc) -- (vtow);
+\draw[->] (ftow.east) -- node[lab, above] {$f$} (7.05,\yf) -- (cos.north);
+\draw[->] (vtow.east) -- node[lab, below] {$v$} (7.05,\yv) -- (cos.south);
+% score
+\draw[->] (cos.east) -- (7.75,\ym) -- (plus.north);
+\draw[->] (vin.south) -- (vin.south |- attr.north);
+\draw[->] (fin.west) -- ++(-0.22,0) |- (attr.west);
+\draw[->] (attr) -- (cue);
+\draw[->] (cue) -- (plus);
+\draw[->] (plus.south) -- ++(0,-0.38) node[below, inner sep=1pt] {score $s$};
+% training loss between the towers
+\draw[<->, dashed, blue!65!black] (ftow.south) -- node[lab, right, blue!65!black, align=left] {contrastive\\loss} (vtow.north);
+\end{tikzpicture}

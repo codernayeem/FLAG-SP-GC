@@ -1,0 +1,287 @@
+% FLAG 2027 challenge paper (ICASSP 2027 Grand Challenge): 2 pages of content + 1 page of references.
+% Draft 1 (2026-11-29). Build: tectonic main.tex   (spconf.sty and IEEEbib.bst from the ICASSP 2027 paper kit)
+% Every number comes from final_sub/results/*.csv (validation) or the official evaluation result (13.82).
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{spconf,amsmath,amssymb,graphicx,booktabs,url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\urlstyle{same}
+
+\title{Frozen foundation encoders and linear towers for face-voice association across languages and gender}
+
+\name{Md. Nayeem, Md. Shakhoyat Rahman Shujon, Sheikh Md. Galib Mahim}
+\address{Khulna University of Engineering \& Technology, Khulna, Bangladesh}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Face-voice association decides whether a face image and a voice recording belong to the same person. The FLAG
+2027 challenge evaluates it on unseen speakers, in a language not heard in training (Bengali), and with negatives of
+the same gender as the true speaker, so that gender cannot serve as a shortcut. We show that a light model on top of
+frozen pretrained encoders works well in this setting. Six face and eight voice embeddings from public models are
+concatenated per modality and mapped to a shared space by two linear towers. The towers are trained with a
+supervised contrastive loss that also contrasts each identity with same-gender identities only, on public
+multilingual audio-visual data from which Bengali speech is removed. One model scores all evaluation lists. It
+reaches 13.82\% mean equal error rate (EER) on the official evaluation set, against 35.32\% for the challenge
+baseline, and ranked first in the challenge. Experiments on held-out training identities show what the same-gender
+training batches, speakers of South Asian languages and fixed gender and age cues contribute.
+\end{abstract}
+
+\begin{keywords}
+Face-voice association, cross-modal verification, multilingual, gender bias, frozen encoders
+\end{keywords}
+
+% =====================================================================================================
+\section{Introduction}\label{sec:intro}
+People can match an unfamiliar voice to a face above chance~\cite{kamachi2003putting}, and deep models learn this
+association from audio-visual data~\cite{nagrani2018seeing,nagrani2018pins,horiguchi2018face,nawaz2019deep}. The
+FAME challenges added the question of language: MAV-Celeb~\cite{nawaz2021mavceleb} contains speakers recorded in
+two languages, and systems are tested on a language that is absent from training (Urdu in FAME
+2024~\cite{saeed2024fame}, German in FAME 2026~\cite{moscati2026fame}). FLAG 2027~\cite{moscati2026flag} uses a new
+English-Bengali split and adds a second axis: in gender-constrained lists every negative pair has the same gender as
+the positive, so a model that mostly detects gender agreement no longer scores well. The organisers' baseline,
+FOP~\cite{saeed2022fop}, drops from 29.10\% EER on standard English lists to 39.90\% on gender-constrained Bengali
+lists~\cite{moscati2026flag}.
+
+Most methods for the task learn a fusion or projection network on fixed embeddings from one face model and one voice
+model~\cite{saeed2022fop,saeed2023single,hannan2025paeff,moscati2026maxsep,hannan2025rfop,fang2025xmalign}. The
+best FAME systems added data handling or stronger pretrained models: keynote-speaker diarization to clean the
+audio~\cite{tao2024mfvksd}, frozen speaker and face encoders combined with age-gender features and a linear
+mapping~\cite{simic2025shared} (FAME 2026 winner, 23.99\% EER), and an audio-visual foundation model adapted on
+Arabic VoxBlink data, which transferred to English and German~\cite{farhadipour2025towards}. Age and gender agreement
+has also been used to adjust scores~\cite{tang2024robust}.
+
+We follow the frozen-encoder direction and push it further. Our contributions are: (i) a system that concatenates
+many frozen face and voice embeddings, including image-text and paralinguistic models, and trains only two linear
+towers, in about 15 minutes on one GPU; (ii) a training scheme aimed at the gender-constrained condition, with a
+same-gender contrastive term and batches of similar same-gender identities, and training data that includes speakers
+of South Asian languages while all Bengali speech is removed; (iii) the official result, 13.82\% mean EER (first
+place), and an analysis on held-out training identities of what each part contributes.
+
+% =====================================================================================================
+\section{Method}\label{sec:method}
+Fig.~\ref{fig:method} shows the system. Only the two towers are trained.
+
+\begin{figure}[t]
+\centering
+\input{fig_system_v1}
+\caption{System overview. Grey: frozen pretrained models; blue: trained linear towers.}
+\label{fig:method}
+\end{figure}
+
+\textbf{Frozen encoders.} Faces are embedded by two face recognition models, FaceNet~\cite{schroff2015facenet} and
+ArcFace R100~\cite{deng2019arcface}; a face-language model, FaRL B/16~\cite{zheng2022farl}; and three image-text
+models of the CLIP family~\cite{radford2021clip}: OpenCLIP H/14~\cite{cherti2023openclip}, PE-Core
+L/14~\cite{bolya2025perception} and MetaCLIP 2 bigG/14~\cite{chuang2025metaclip2}. Face recognition embeddings are
+trained to ignore much of the appearance that is not identity; the image-text and face-language models keep broader
+appearance information, such as age, which can also be inferred from a voice. Voices are embedded by four speaker
+encoders, WeSpeaker ResNet-293 and ResNet-34~\cite{wang2023wespeaker}, ECAPA-TDNN~\cite{desplanques2020ecapa} and a
+SimAM-ResNet-100 trained on VoxBlink2~\cite{lin2024voxblink2}, and by four time-averaged hidden layers of wav2vec2
+models fine-tuned for age and gender~\cite{burkhardt2023agegender} (layers 6, 12, 18) and for emotion
+dimensions~\cite{wagner2023emotion} (layer 6); these layers carry paralinguistic information such as age, gender
+and speaking style. ArcFace receives the 112$\times$112 face aligned by SCRFD~\cite{guo2022scrfd}, with the features
+of the image and its horizontal flip averaged; FaceNet receives the whole crop at 160$\times$160, and the other
+face models the whole 224$\times$224 crop. The speaker encoders see speech after voice activity
+detection, in 3\,s windows averaged for clips over 6\,s. Each embedding is L2-normalised and the $k$ embeddings of a
+modality are concatenated with weight $1/\sqrt{k}$, giving 4,864 face and 5,056 voice dimensions.
+
+\textbf{Towers.} In each tower, every encoder block is centred with its training mean and L2-normalised again; the
+concatenated vector passes through dropout ($p=0.7$), one linear layer to 256 dimensions and L2 normalisation. We
+write $f_i$ and $v_i$ for the face and voice embeddings of sample $i$.
+
+\textbf{Loss.} We use the supervised contrastive loss~\cite{khosla2020supcon} across modalities with several
+positives per identity:
+\begin{equation}
+\mathcal{L}_{N} = -\frac{1}{B}\sum_{i=1}^{B} \frac{1}{|P(i)|}\sum_{j\in P(i)}
+\log \frac{\exp(f_i^\top v_j/\tau)}{\sum_{l\in N(i)}\exp(f_i^\top v_l/\tau)},
+\label{eq:loss}
+\end{equation}
+where $P(i)$ holds the voices of the identity of face $i$ and $N(i)$ the candidate voices, with $\tau=0.05$; the
+voice-to-face direction is added symmetrically. The total loss is $\mathcal{L} = \mathcal{L}_{\text{all}} +
+\mathcal{L}_{\text{same}}$, where $N(i)$ holds all voices of the batch in the first term and only the voices of
+same-gender identities in the second. The second term mirrors the gender-constrained lists: the model has to rank
+the true voice above voices of the same gender.
+
+\textbf{Batches.} A batch contains 512 distinct identities, each with one face and one voice drawn at random.
+Identities are drawn from data groups with fixed shares (Section~\ref{sec:setup}). In 35\% of the batches the
+identities are instead one anchor identity and its 63 nearest same-gender identities, by the similarity of their
+mean embeddings, each repeated 8 times. These hard batches make $\mathcal{L}_{\text{same}}$ compare identities that
+look and sound alike.
+
+\textbf{Scoring.} A trial with face $x$ and voice $a$ is scored as
+\begin{equation}
+s = \cos\!\big(f(x), v(a)\big) + w_g\, p_{\text{same}} - w_a\,|\alpha_x - (c_0 + c_1\alpha_a)|/10,
+\label{eq:score}
+\end{equation}
+where $p_{\text{same}} = p_x p_a + (1-p_x)(1-p_a)$ is the probability of equal gender from the predicted
+$P(\text{male})$ of the face (MiVOLO v2~\cite{kuprashevich2023mivolo}) and of the voice (wav2vec2 age-gender
+model~\cite{burkhardt2023agegender}), $\alpha_x$ and $\alpha_a$ are the predicted ages, and $(c_0, c_1)$ maps voice
+age to face age by a linear fit on training identities. On standard lists $w_g=0.06$ and $w_a=0.01$; on
+gender-constrained lists $w_g=w_a=0$, since all pairs there share the gender. The weights depend only on the track,
+never on the language. Every trial is scored on its own; no score normalisation or test-list statistic is used.
+
+% =====================================================================================================
+\section{Experimental setup}\label{sec:setup}
+\textbf{Training data.} Besides the FLAG training set (70 English-speaking identities), we use the public data in
+Table~\ref{tab:data}: MAV-Celeb~\cite{nawaz2021mavceleb} v1 to v3 (English, Urdu, Hindi, German), the
+VoxCeleb1~\cite{nagrani2017voxceleb} and VoxCeleb2~\cite{chung2018voxceleb2} test sets, VoxCeleb2 dev with all
+non-English clips and 10\% of the English ones, and non-English VoxBlink2~\cite{lin2024voxblink2} segments. A
+language identifier (VoxLingua107 ECAPA~\cite{valk2021voxlingua107}) is run on every external clip, and clips whose
+top label is Bengali are removed (1,321 clips), so no Bengali speech enters training. Two extra sampling groups hold
+VoxCeleb2 dev and VoxBlink2 speakers whose speech is mostly in a South Asian language other than Bengali (Hindi,
+Urdu, Tamil, Telugu and others), selected only from language labels. The batch shares are FLAG 13\%, VoxCeleb2 dev
+27\%, MAV-Celeb v2 23\%, VoxBlink2 17\%, the two South Asian groups 7\% each, MAV-Celeb v1 and VoxCeleb2 test 3\%
+each. The gender of external identities is the mean predicted $P(\text{male})$ of their faces and voices.
+
+\begin{table}[t]
+\caption{Training data (unique files after Bengali removal).}
+\label{tab:data}
+\centering
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Source & Identities & Faces & \multicolumn{2}{c}{Voices} \\
+ & & & English & other \\
+\midrule
+FLAG train & 70 & 6,041 & 4,029 & 0 \\
+MAV-Celeb v1--v3 & 198 & 128,964 & 19,667 & 21,396 \\
+VoxCeleb1/2 test sets & 158 & 39,853 & 36,950 & 2,901 \\
+VoxCeleb2 dev & 5,988 & 492,650 & 66,529 & 426,117 \\
+VoxBlink2 (subset) & 9,019 & 32,569 & 0 & 32,326 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Training.} AdamW~\cite{loshchilov2019adamw} with learning rate $10^{-3}$ and weight decay $10^{-4}$, 200
+warm-up steps and a cosine schedule over 4,000 steps, of which 1,000 updates are run; seed 0. Training takes about
+15 minutes on one GPU with 12\,GB of memory.
+
+\textbf{Validation.} To study the system without the hidden test labels, we hold out 502 training identities
+(gender-stratified per dataset) and build 240 lists that imitate the challenge lists: 10 identities per list, 200
+pairs with about half positives, positives from the same video where video ids exist, faces used about once, voices
+reused at the rate of the FLAG training pairs, and same-gender negatives on the gender track. Lists are grouped by
+dataset and by speech language (English, or another language), 20 lists per group and track. The other languages
+are present in training through other speakers, so these lists measure a language change, not an unheard language.
+We report the EER pooled over the lists of a group; for the analysis, the models are retrained without the
+held-out identities, with seeds 0, 1 and 2.
+
+% =====================================================================================================
+\section{Results}\label{sec:results}
+\textbf{Official evaluation.} Table~\ref{tab:eval} compares the submitted system with the baseline on the official
+evaluation set. The mean EER falls from 35.32\% to 13.82\%, a 61\% relative reduction, and the system ranked first
+among the participating teams (the second-ranked system reached 14.42\%). The relative reduction is 65\% on both
+standard lists, 62\% on gender-constrained English and 53\% on gender-constrained Bengali. The gender constraint
+costs more than the language change: from standard to gender-constrained lists the EER rises by 4.70 points in
+English and 7.25 in Bengali, while from English to Bengali it rises by 1.27 points on standard lists and 3.82 on
+gender-constrained lists. The two effects add up: same-gender pairs in an unheard language are the hardest
+condition.
+
+\begin{table}[t]
+\caption{Official evaluation EER (\%). Std: standard lists; Gen: gender-constrained lists. Number of trials in
+brackets.}
+\label{tab:eval}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{Std} & \multicolumn{2}{c}{Gen} & \\
+ & English & Bengali & English & Bengali & Mean \\
+ & (392) & (802) & (416) & (716) & \\
+\midrule
+FOP baseline~\cite{moscati2026flag} & 29.10 & 32.90 & 39.40 & 39.90 & 35.32 \\
+Ours & \textbf{10.20} & \textbf{11.47} & \textbf{14.90} & \textbf{18.72} & \textbf{13.82} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Validation by condition.} Table~\ref{tab:val} breaks the validation EER down by dataset and speech language
+(seed 0, mean 11.32\%; mean over three seeds 11.12\%, standard deviation 0.17). The gender track is harder in every
+group, by 2.6 to 6.6 points, the same pattern as on the official lists. Lists in other languages are not uniformly
+harder than English ones: they are harder for MAV-Celeb and easier for VoxCeleb2 dev, so the recording conditions of
+a dataset matter as much as the language. FLAG identities are the hardest group, and the official lists are also
+harder than the validation mean.
+
+\begin{table}[t]
+\caption{Validation EER (\%) on held-out training identities by dataset and speech language (seed 0).}
+\label{tab:val}
+\centering
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{llrr}
+\toprule
+Dataset & Speech & Std & Gen \\
+\midrule
+FLAG train & English & 13.2 & 19.8 \\
+MAV-Celeb & English & 8.8 & 14.1 \\
+MAV-Celeb & Urdu, Hindi, German & 11.0 & 16.8 \\
+VoxCeleb2 dev & English & 6.4 & 11.1 \\
+VoxCeleb2 dev & other & 5.3 & 7.9 \\
+VoxBlink2 & non-English & 9.3 & 12.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Analysis.} Table~\ref{tab:abl} removes or changes one part at a time (mean of three seeds; the seed standard
+deviation of the system is 0.17). Three parts lower the EER on all three seeds. Without the South Asian groups the
+EER rises by 0.38, most on the gender track (+0.50). These speakers share the region of the test speakers, while
+Bengali itself is excluded. Without the hard same-gender batches it rises by 0.31, on both tracks. Without the
+gender cue the standard-track EER rises by 0.26; the age cue adds little (0.04). A higher temperature hurts clearly
+(+0.21 for $\tau=0.07$, +0.63 for $\tau=0.1$), while the learning rate, the share of hard batches and the MAV-Celeb
+v2 share change the EER by at most 0.11.
+
+\begin{table}[t]
+\caption{Validation EER (\%) when one part is removed or changed, mean of seeds 0, 1, 2. $\Delta$: change of the
+mean against the submitted system.}
+\label{tab:abl}
+\centering
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Variant & Std & Gen & Mean & $\Delta$ \\
+\midrule
+Submitted system & 8.85 & 13.39 & 11.12 & \\
+\midrule
+\multicolumn{5}{l}{\emph{Removed}} \\
+South Asian groups & 9.11 & 13.90 & 11.51 & +0.38 \\
+Hard same-gender batches & 9.13 & 13.72 & 11.43 & +0.31 \\
+Gender cue ($w_g=0$) & 9.11 & 13.39 & 11.25 & +0.13 \\
+Age cue ($w_a=0$) & 8.88 & 13.39 & 11.14 & +0.02 \\
+\midrule
+\multicolumn{5}{l}{\emph{Changed}} \\
+Temperature $\tau = 0.07$ & 9.09 & 13.58 & 11.34 & +0.21 \\
+Temperature $\tau = 0.1$ & 9.48 & 14.03 & 11.75 & +0.63 \\
+Hard-batch share 0.2 & 8.90 & 13.55 & 11.22 & +0.10 \\
+Hard-batch share 0.5 & 8.89 & 13.44 & 11.17 & +0.05 \\
+South Asian shares halved & 8.86 & 13.56 & 11.21 & +0.09 \\
+MAV-Celeb v2 share 0.1 & 8.86 & 13.46 & 11.16 & +0.04 \\
+MAV-Celeb v2 share 0.5 & 8.91 & 13.55 & 11.23 & +0.11 \\
+Learning rate $3{\times}10^{-4}$ & 8.91 & 13.48 & 11.19 & +0.07 \\
+Learning rate $3{\times}10^{-3}$ & 8.81 & 13.44 & 11.13 & +0.01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================================================
+\section{Conclusion}\label{sec:conclusion}
+Frozen pretrained face and voice encoders, combined through two linear towers and trained with a contrastive loss
+that includes same-gender negatives, give 13.82\% mean EER on FLAG 2027, less than half the baseline error. The
+remaining errors concentrate on same-gender pairs in the unheard language (18.72\%). On held-out identities,
+speakers of South Asian languages and batches of similar same-gender identities both lower the gender-constrained
+EER, which makes them the most direct levers for this condition.
+
+\textbf{Limitations and ethics.} The gender cue and the same-gender batches rely on predicted binary gender, which
+does not describe every person and can be wrong. Gender labels and South Asian groups of external identities come
+from automatic predictions and language labels; no identity was linked to external sources. The VoxCeleb and
+VoxBlink2 media come from YouTube and some videos may become unavailable. All encoders are public and frozen, no
+audio encoder is trained or adapted, and Bengali speech is excluded from training. Code, configuration and the
+submitted model are available at \url{https://github.com/codernayeem/flag-2027-submission}.
+
+\bibliographystyle{IEEEbib}
+\bibliography{refs}
+
+\end{document}

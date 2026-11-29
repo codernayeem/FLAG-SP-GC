@@ -1,0 +1,99 @@
+% System overview (full text width, figure*). Needs tikz with arrows.meta and calc. Drawn icons only.
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=1.9mm]}, line cap=round,
+  flow/.style={->, line width=0.6pt, black!80},
+  lab/.style={font=\footnotesize, inner sep=1pt, align=center},
+  sml/.style={font=\scriptsize, inner sep=1pt, align=center},
+  op/.style={draw, circle, fill=white, inner sep=0pt, minimum size=0.7cm, line width=0.6pt, font=\footnotesize},
+  grp/.style={draw, dashed, rounded corners=4pt, line width=0.55pt}]
+% ---------------------------------------------------------------- helpers
+\newcommand{\trap}[6]{% x0,x1,y,hl,hr,style
+  \draw[#6] (#1,{#3-#4/2}) -- (#2,{#3-#5/2}) -- (#2,{#3+#5/2}) -- (#1,{#3+#4/2}) -- cycle;}
+\newcommand{\deck}[4]{% x0,x1,y,color: a stack of frozen encoders
+  \foreach \k in {2,1} {\trap{#1+0.13*\k}{#2+0.13*\k}{#3+0.1*\k}{1.35}{0.9}{fill=#4!16, draw=#4!70!black, line width=0.4pt}}
+  \trap{#1}{#2}{#3}{1.35}{0.9}{fill=#4!32, draw=#4!70!black, line width=0.55pt}}
+\newcommand{\vecbar}[5]{% x,y,n,color,height
+  \foreach \i in {1,...,#3} {\pgfmathsetmacro\sh{18+60*(\i-1)/(#3)}
+    \draw[fill=#4!\sh, draw=#4!60!black, line width=0.3pt] ({#1-0.14},{#2-#5/2+(\i-1)*#5/#3}) rectangle ({#1+0.14},{#2-#5/2+\i*#5/#3});}}
+\newcommand{\snowat}[1]{% frozen marker at a coordinate
+  \foreach \a in {0,60,120} {\draw[line width=0.65pt, cyan!55!blue] ($#1+(\a:0.15)$) -- ($#1+(\a+180:0.15)$);}}
+\newcommand{\tri}[3]{\draw[fill=#3, draw=#3!60!black, line width=0.3pt] ($(#1,#2)+(90:0.14)$) -- ($(#1,#2)+(210:0.14)$) -- ($(#1,#2)+(330:0.14)$) -- cycle;}
+\newcommand{\dotm}[3]{\draw[fill=#3, draw=#3!60!black, line width=0.3pt] (#1,#2) circle (0.1);}
+\def\yf{2.6} \def\yv{0.9} \def\ya{-0.75} \def\ym{1.75}
+% ---------------------------------------------------------------- groups
+\draw[grp, gray!70] (1.5,-0.22) rectangle (6.35,3.6);
+\node[lab, gray!35!black, anchor=south west] at (1.55,3.62) {frozen encoders};
+\draw[grp, blue!55] (6.65,-0.22) rectangle (9.15,3.6);
+\node[lab, blue!50!black, anchor=south west] at (6.7,3.62) {trained};
+% ---------------------------------------------------------------- inputs
+\draw[rounded corners=2pt, fill=gray!8, draw=gray!60] (0.0,{\yf-0.55}) rectangle (1.1,{\yf+0.55});
+\begin{scope}
+  \clip[rounded corners=2pt] (0.0,{\yf-0.55}) rectangle (1.1,{\yf+0.55});
+  \fill[gray!55] (0.55,{\yf-0.7}) ellipse (0.42 and 0.38);
+  \fill[gray!55] (0.55,{\yf+0.13}) circle (0.23);
+\end{scope}
+\node[lab, below] at (0.55,{\yf-0.55}) {face};
+\draw[rounded corners=2pt, fill=gray!8, draw=gray!60] (0.0,{\yv-0.55}) rectangle (1.1,{\yv+0.55});
+\draw[line width=0.55pt, black!70, domain=0.1:1.0, samples=90, smooth]
+  plot (\x, {\yv + 0.36*sin(\x*2900)*exp(-((\x-0.55)^2)/0.06)*(0.6+0.4*sin(\x*700))});
+\node[lab, below] at (0.55,{\yv-0.55}) {voice};
+% ---------------------------------------------------------------- frozen encoders
+\deck{1.75}{4.2}{\yf}{red}
+\node[lab] at (2.98,\yf) {\textbf{face}\\\textbf{encoders} ($\times$6)};
+\deck{1.75}{4.2}{\yv}{teal}
+\node[lab] at (2.98,\yv) {\textbf{voice}\\\textbf{encoders} ($\times$8)};
+\snowat{(4.55,\yf+0.68)} \snowat{(4.55,\yv+0.68)}
+\vecbar{5.35}{\yf}{6}{red}{1.25}  \node[sml, below] at (5.35,{\yf-0.66}) {4864};
+\vecbar{5.35}{\yv}{8}{teal}{1.25} \node[sml, below] at (5.35,{\yv-0.66}) {5056};
+% ---------------------------------------------------------------- towers
+\trap{6.85}{8.2}{\yf}{1.25}{0.62}{fill=blue!20, draw=blue!65!black, line width=0.55pt}
+\node[lab] at (7.45,\yf) {\textbf{face}\\\textbf{tower}};
+\trap{6.85}{8.2}{\yv}{1.25}{0.62}{fill=blue!20, draw=blue!65!black, line width=0.55pt}
+\node[lab] at (7.45,\yv) {\textbf{voice}\\\textbf{tower}};
+\vecbar{8.68}{\yf}{3}{blue}{0.6} \node[lab, above] at (8.68,{\yf+0.32}) {$f$};
+\vecbar{8.68}{\yv}{3}{blue}{0.6} \node[lab, below] at (8.68,{\yv-0.32}) {$v$};
+% ---------------------------------------------------------------- shared space (training view)
+\draw[rounded corners=5pt, fill=blue!4, draw=blue!45, line width=0.55pt] (9.75,0.3) rectangle (12.85,3.2);
+\node[lab, blue!50!black, anchor=south] at (11.3,3.22) {shared space};
+% row 1: same person -> pull together
+\dotm{10.15}{2.6}{orange}
+\draw[->, line width=0.7pt, green!50!black] (10.3,2.6) -- (10.55,2.6);
+\draw[->, line width=0.7pt, green!50!black] (10.95,2.6) -- (10.7,2.6);
+\tri{11.1}{2.6}{orange}
+\node[sml, anchor=west, green!35!black] at (11.35,2.6) {same person:\\pull};
+% row 2: same gender, other person -> push apart
+\tri{10.15}{1.7}{orange}
+\draw[->, line width=0.7pt, red!70!black] (10.55,1.7) -- (10.3,1.7);
+\draw[->, line width=0.7pt, red!70!black] (10.7,1.7) -- (10.95,1.7);
+\dotm{11.1}{1.7}{violet}
+\node[sml, anchor=west, red!55!black] at (11.35,1.7) {same gender:\\push};
+% loss
+\draw[blue!30, line width=0.4pt] (9.95,1.15) -- (12.65,1.15);
+\node[lab] at (11.3,0.72) {$\mathcal{L}_{\mathrm{all}}+\mathcal{L}_{\mathrm{same}}$};
+% ---------------------------------------------------------------- scoring
+\node[op] (cos) at (13.55,\ym) {cos};
+\node[op] (plus) at (15.0,\ym) {$+$};
+\node[draw=gray!60, fill=gray!15, rounded corners=2pt, minimum height=0.75cm, inner sep=3pt, font=\footnotesize]
+  (attr) at (4.0,\ya) {\textbf{attribute models}: gender, age};
+\node[draw, rounded corners=2pt, fill=white, line width=0.55pt, inner sep=3pt, font=\footnotesize] (cue) at (11.2,\ya)
+  {$w_g\,p_{\mathrm{same}} - w_a\,\Delta_{\mathrm{age}}$};
+\snowat{($(attr.north east)+(0.26,-0.07)$)}
+% ---------------------------------------------------------------- arrows
+\draw[flow] (1.1,\yf) -- (1.75,\yf);
+\draw[flow] (1.1,\yv) -- (1.75,\yv);
+\draw[flow] (4.5,\yf) -- (5.19,\yf);
+\draw[flow] (4.5,\yv) -- (5.2,\yv);
+\draw[flow] (6.05,\yf) -- (6.85,\yf);
+\draw[flow] (6.05,\yv) -- (6.85,\yv);
+\draw[flow] (8.2,\yf) -- (8.53,\yf);
+\draw[flow] (8.2,\yv) -- (8.53,\yv);
+\draw[flow] (8.83,\yf) -- (9.75,\yf);
+\draw[flow] (8.83,\yv) -- (9.75,\yv);
+\draw[flow] (12.85,\ym) -- (cos);
+\draw[flow] (cos) -- (plus);
+\draw[flow] (plus) -- ++(0.85,0) node[right, inner sep=1pt, font=\footnotesize] {score $s$};
+\draw[flow] (0.55,{\yv-0.88}) |- ([yshift=1.5mm]attr.west);
+\draw[flow] (0.0,\yf) -- (-0.2,\yf) |- ([yshift=-1.5mm]attr.west);
+\draw[flow] (attr) -- (cue);
+\draw[flow] (cue) -| (plus);
+\end{tikzpicture}
