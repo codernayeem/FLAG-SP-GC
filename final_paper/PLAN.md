@@ -147,3 +147,4 @@ No dev or eval estimator numbers go into the paper.
   speakers of related South Asian languages. Kept: Bengali removal once in Training data (experimental design) and
   the binary-gender limitation (FLAG asks for limitations and biases).
 - 2026-11-29 (USER: proper research on citations): audit in CITATIONS.md; venues verified; 7 entries corrected (ICASSP 2026 x4, ACM MM 2024, NeurIPS 2025 x2); removed nagrani2018pins, hannan2025paeff; 30 references remain.
+- 2026-11-29 (USER): only two versions kept: draft_long.tex (= the former 4-page version, fig_system_long.tex) and main.tex (3-page, fig_system.tex); 4-page, ablation and old 3-page versions removed (still in commit cef52af).
