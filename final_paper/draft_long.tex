@@ -58,8 +58,8 @@ We build on these lessons and target the two shortcuts directly. Our contributio
 (i) a face-voice model that combines complementary frozen representations (identity, face-language and image-text
 models for faces; speaker and paralinguistic models for voices) through two linear towers, trained in minutes on one
 GPU;
-(ii) a training objective for the gender-constrained condition: a contrastive term restricted to same-gender
-negatives and batches of similar same-gender identities;
+(ii) training for the gender-constrained condition: batches of similar same-gender identities, with a contrastive
+term restricted to same-gender negatives;
 (iii) multilingual training data that adds speakers of related South Asian languages while the test language
 stays unheard;
 (iv) the official result, 13.82\% mean EER and first place, with an analysis of how the language change and the
@@ -70,11 +70,11 @@ gender constraint affect the error.
 
 \begin{figure*}[t]
 \centering
-\input{fig_system_long}
-\caption{Overview. Frozen pretrained encoders (snowflake) embed the face and the voice; two linear towers (trained)
-map the concatenated embeddings to a shared space, where the contrastive loss pulls the face (circle) and voice
-(triangle) of one person together and pushes apart other people of the same gender. At test time the cosine similarity is combined
-with gender and age agreement from attribute models; the cue weights are zero on gender-constrained lists.}
+\input{fig_system}
+\caption{Overview. Twelve frozen public encoders embed the face and the voice (bars proportional to embedding
+dimension); two linear towers, the only trained parts, map them to a shared space. Training contrasts each face with
+all voices and, again, with same-gender voices only. At test time the cosine is combined with fixed gender and age
+agreement cues on standard lists.}
 \label{fig:method}
 \end{figure*}
 
@@ -129,7 +129,7 @@ wav2vec2 age-gender (voice) & 2 & aGender, CV, TIMIT, Vox2 \\
 \end{tabular}
 \end{table}
 
-\textbf{Linear towers.} Each tower centres every encoder block with its training mean, applies dropout ($p=0.7$) and
+\textbf{Linear towers.} Each tower centres every encoder block with its training mean and L2-normalises it, applies dropout ($p=0.7$) and
 one linear layer to 256 dimensions, and L2-normalises the output. The match score $\cos(f(x), v(a))$ is therefore a
 normalised bilinear form $\tilde{x}^\top W_f^\top W_v \tilde{a}$ between the two concatenated embeddings: the model
 learns which directions of the face representations agree with which directions of the voice representations, with
@@ -148,8 +148,8 @@ direction is added symmetrically. The objective is $\mathcal{L}_{\text{all}} + \
 first term $N(i)$ holds all voices of the batch, in the second only the voices of identities with the same gender.
 $\mathcal{L}_{\text{all}}$ alone can be lowered by separating genders; $\mathcal{L}_{\text{same}}$ asks for the
 ranking that the gender-constrained lists measure, the true voice above other voices of the same gender. A batch holds
-512 distinct identities with one random face and one voice each, drawn from the data groups of
-Section~\ref{sec:setup} with fixed shares. To make the same-gender comparisons hard, 35\% of the batches are instead
+512 distinct identities with one random face and one voice each, drawn across the data
+groups. To make the same-gender comparisons hard, 35\% of the batches are instead
 built around one anchor identity and its 63 nearest same-gender identities by mean embedding, with 8 samples each. In experiments on held-out training identities, removing these batches raised the gender-constrained
 EER for every seed.
 
@@ -184,11 +184,11 @@ $P(\text{male})$ of their faces and voices.
 \caption{Training data (unique files after Bengali removal).}
 \label{tab:data}
 \centering
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \footnotesize
 \begin{tabular}{lrrrr}
 \toprule
-Source & Identities & Faces & \multicolumn{2}{c}{Voices} \\
+Source & Ids & Faces & \multicolumn{2}{c}{Voices} \\
  & & & English & other \\
 \midrule
 FLAG train & 70 & 6,041 & 4,029 & 0 \\
@@ -196,13 +196,20 @@ MAV-Celeb v1--v3 & 198 & 128,964 & 19,667 & 21,396 \\
 VoxCeleb1/2 test sets & 158 & 39,853 & 36,950 & 2,901 \\
 VoxCeleb2 dev & 5,988 & 492,650 & 66,529 & 426,117 \\
 VoxBlink2 (subset) & 9,019 & 32,569 & 0 & 32,326 \\
+\midrule
+Total & 15,433 & 700,077 & 127,175 & 482,740 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Training.} AdamW~\cite{loshchilov2019adamw} with weight decay $10^{-4}$, 200 warm-up steps and a peak
-learning rate of $10^{-3}$, for 1,000 updates. Training takes about 15 minutes on one GPU with 12\,GB of memory;
+\textbf{Training.} AdamW~\cite{loshchilov2019adamw} with weight decay $10^{-4}$ and a peak learning rate of $10^{-3}$, 200
+warm-up steps and a cosine schedule over 4,000 steps, stopped after 1,000 updates. Training takes about 15 minutes on one GPU with 12\,GB of memory;
 scoring a trial costs one forward pass of the frozen encoders and two linear maps.
+
+\textbf{Validation.} We hold out 502 training identities, gender-stratified across sources, and score a model trained
+without them on 240 challenge-style lists: 20 lists of 200 trials for each of six source and language conditions (no
+Bengali) and both tracks. The system reaches 11.12\% mean EER over seeds 0--2 (standard deviation 0.17); the
+held-out results in Section~\ref{sec:method} use these lists.
 
 \textbf{Evaluation.} The official evaluation set has 2,326 trials from speakers unseen in training, in four lists:
 standard and gender-constrained, each in English (heard) and Bengali (unheard). Each list is scored by its EER, and
@@ -240,13 +247,14 @@ hardest condition (18.72\%).
 
 Second, the relative reduction over the baseline is 65\% on both standard lists but 62\% and 53\% on the
 gender-constrained lists, so the gap between the tracks grows in relative terms (gender-constrained over standard
-EER: 1.46 in English and 1.63 in Bengali, against 1.35 and 1.21 for FOP). This is consistent with part of the gain on
+EER: 1.46 in English and 1.63 in Bengali, against 1.35 and 1.21 for FOP), although in points it shrinks (8.7 to 6.0
+on average). This is consistent with part of the gain on
 standard lists coming from gender information, which cannot help when both sides of a trial share the gender.
 
 
 % =====================================================================================================
 \section{Conclusion}\label{sec:conclusion}
-Frozen pretrained face and voice encoders, combined by two linear towers and trained with same-gender negatives,
+Frozen pretrained face and voice encoders, combined by two linear towers and trained with hard same-gender batches,
 give 13.82\% mean EER on FLAG 2027, less than half the baseline error, and ranked first. The gender constraint costs
 more than the language change, and same-gender pairs in the unheard language remain the hardest condition.
 Future work should target identity cues beyond gender and age directly.

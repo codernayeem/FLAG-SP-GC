@@ -148,3 +148,17 @@ No dev or eval estimator numbers go into the paper.
   the binary-gender limitation (FLAG asks for limitations and biases).
 - 2026-11-29 (USER: proper research on citations): audit in CITATIONS.md; venues verified; 7 entries corrected (ICASSP 2026 x4, ACM MM 2024, NeurIPS 2025 x2); removed nagrani2018pins, hannan2025paeff; 30 references remain.
 - 2026-11-29 (USER): only two versions kept: draft_long.tex (= the former 4-page version, fig_system_long.tex) and main.tex (3-page, fig_system.tex); 4-page, ablation and old 3-page versions removed (still in commit cef52af).
+
+## 2026-11-30: merged from the teammate draft (flag-competition-draft-paper.pdf)
+- New system figure (fig_system.tex, used by main.tex and draft_long.tex; fig_system_long.tex removed): encoder chips
+  with dims, bars proportional to dimension, training view (all / same-gender similarity matrices), inference view.
+  Redrawn in TikZ (the teammate's source is not in the repo).
+- Data table (counts only; share column and South Asian rows dropped by USER 2026-11-30; shares were 13/27/3/27/7/17/7, South Asian groups
+  drawn apart from their source, verified in fvmatch/train.py). main.tex: encoder table folded into the text to keep 2+1.
+- Fixes: L2 after block centring; cosine schedule (4,000-step horizon, stopped at 1,000); contribution (ii) and
+  conclusion lead with hard same-gender batches (same-gender term alone: +0.01); gap between tracks = relative, in
+  points it shrinks (8.7 -> 6.0).
+- Not taken (USER): encoder study (later separate publication), setting-change plot, code link.
+- 2026-11-30 (USER: "we must add validation things"): Validation paragraph in both papers: 502 held-out training ids,
+  240 lists (20 x 200 trials x 6 source/language conditions x 2 tracks, no Bengali), system 11.12% (seeds 0-2, std 0.17).
+  Source: final_sub/README.md + results/config_validation.csv. No sweep/ablation numbers.

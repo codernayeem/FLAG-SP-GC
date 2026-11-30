@@ -20,10 +20,10 @@
 
 \begin{abstract}
 Face-voice association models may rely on gender or language cues instead of the identity of the speaker. The FLAG
-2027 challenge tests this with unseen speakers, an unheard test language (Bengali) and gender-constrained trials. We
-show that a light model on frozen pretrained encoders works well here: two linear towers map complementary face
-and voice embeddings to a shared space, trained with a contrastive loss that also contrasts each identity with
-same-gender identities only, on public multilingual data. The system
+2027 challenge tests this with unseen speakers, an unheard test language (Bengali) and gender-constrained trials. A light
+model on frozen pretrained encoders works well here: two linear towers map complementary face
+and voice embeddings to a shared space, trained with a contrastive loss on public multilingual data, often in batches
+of similar identities of one gender. The system
 reaches 13.82\% mean equal error rate (EER) on the official evaluation set (baseline 35.32\%) and ranked first.
 \end{abstract}
 
@@ -46,9 +46,10 @@ cleaned the audio by keynote-speaker diarization~\cite{tao2024mfvksd}, combined 
 age-gender features~\cite{simic2025shared} (FAME 2026 winner, 23.99\% EER), or adapted an audio-visual foundation
 model on Arabic VoxBlink data~\cite{farhadipour2025towards}; age and gender agreement has also adjusted
 scores~\cite{tang2024robust}. We contribute (i) complementary frozen representations combined by two linear
-towers, trained in minutes; (ii) a same-gender contrastive term with hard same-gender batches; (iii) multilingual
-training data with speakers of related South Asian languages; (iv) the official result, 13.82\% mean EER and first
-place, with an analysis of the language and gender effects.
+towers, trained in minutes; (ii) hard batches of similar same-gender identities, with a same-gender contrastive
+term; (iii) multilingual
+training data with speakers of related South Asian languages; (iv) an analysis of the language and gender
+effects on the official result.
 
 % =====================================================================================================
 \section{Method}\label{sec:method}
@@ -56,55 +57,30 @@ place, with an analysis of the language and gender effects.
 \begin{figure*}[t]
 \centering
 \input{fig_system}
-\caption{Overview. Frozen encoders (snowflake), two trained linear towers, and a shared space where the loss pulls
-the face (circle) and voice (triangle) of one person together and pushes apart people of the same gender.}
+\caption{Overview: frozen encoders (bar segments proportional to embedding size), two linear towers, two contrastive views.}
 \label{fig:method}
 \end{figure*}
 
 \textbf{Complementary frozen representations.} Face recognition embeddings discard much appearance beyond
-identity, yet part of it, such as age or build, is also audible in a voice. We therefore combine face recognition,
-face-language and image-text models for faces, and speaker encoders and paralinguistic wav2vec2 layers for voices
-(Table~\ref{tab:enc}). Image models see the whole crop (FaceNet at 160$\times$160, the others at 224$\times$224),
+identity, yet part of it, such as age or build, is also audible in a voice. We therefore combine face recognition (FaceNet~\cite{schroff2015facenet}, ArcFace
+R100~\cite{deng2019arcface}), face-language (FaRL B/16~\cite{zheng2022farl}) and image-text models (OpenCLIP
+H/14~\cite{cherti2023openclip}, PE-Core L/14~\cite{bolya2025perception}, MetaCLIP 2 bigG/14~\cite{chuang2025metaclip2})
+for faces, and speaker encoders (WeSpeaker ResNet-293 and -34~\cite{wang2023wespeaker}, SimAM-ResNet-100 from
+VoxBlink2~\cite{lin2024voxblink2}, ECAPA-TDNN~\cite{desplanques2020ecapa}) with layers 6, 12 and 18 of an age-gender
+wav2vec2~\cite{burkhardt2023agegender} and layer 6 of an emotion wav2vec2~\cite{wagner2023emotion} for voices
+(Fig.~\ref{fig:method}). Image models see the whole crop (FaceNet at 160$\times$160, the others at 224$\times$224),
 ArcFace the aligned 112$\times$112 face with flip averaging; speaker encoders embed voiced speech in 3\,s windows,
 and wav2vec2 layers are averaged over time. The L2-normalised embeddings of a modality are concatenated with weight
 $1/\sqrt{k}$ ($k$ encoders): 4,864-d face and 5,056-d voice inputs.
 
-\begin{table}[t]
-\caption{Frozen pretrained models, output size and training data (CV: Common Voice; L: layer).}
-\label{tab:enc}
-\centering
-\setlength{\tabcolsep}{2.5pt}
-\scriptsize
-\begin{tabular}{lrl}
-\toprule
-Model & Dim & Training data \\
-\midrule
-FaceNet~\cite{schroff2015facenet} & 512 & VGGFace2 \\
-ArcFace R100~\cite{deng2019arcface} & 512 & Glint360K \\
-FaRL B/16~\cite{zheng2022farl} & 512 & LAION-Face 20M \\
-OpenCLIP H/14~\cite{cherti2023openclip} & 1024 & LAION-2B \\
-PE-Core L/14~\cite{bolya2025perception} & 1024 & web image-text \\
-MetaCLIP 2 bigG/14~\cite{chuang2025metaclip2} & 1280 & web image-text \\
-\midrule
-WeSpeaker ResNet-293, -34~\cite{wang2023wespeaker} & 2$\times$256 & VoxCeleb2 dev \\
-ECAPA-TDNN~\cite{desplanques2020ecapa} & 192 & VoxCeleb1+2 \\
-SimAM-ResNet-100~\cite{lin2024voxblink2} & 256 & VoxBlink2, VoxCeleb2 \\
-wav2vec2 age-gender~\cite{burkhardt2023agegender} L6/12/18 & 3$\times$1024 & aGender, CV, TIMIT, Vox2 \\
-wav2vec2 emotion~\cite{wagner2023emotion} L6 & 1024 & MSP-Podcast \\
-\midrule
-\multicolumn{3}{l}{Scoring: MiVOLO v2~\cite{kuprashevich2023mivolo} (face), wav2vec2 (voice): age, P(male)} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{Linear towers.} Each tower centres every encoder block with its training mean, applies dropout ($p=0.7$) and
-one linear layer to 256 dimensions, and L2-normalises the output (2.5\,M parameters in total), so that
-$\cos(f(x), v(a))$ is a normalised rank-256 bilinear form $\tilde{x}^\top W_f^\top W_v \tilde{a}$ of the two inputs.
+\textbf{Linear towers.} Each tower centres every encoder block with its training mean and L2-normalises it, applies dropout ($p=0.7$) and
+one linear layer to 256 dimensions, and L2-normalises the output (2.5\,M parameters in total), so
+$\cos(f(x), v(a))$ is a normalised rank-256 bilinear form $\tilde{x}^\top W_f^\top W_v \tilde{a}$.
 
 \textbf{Training for the gender-constrained condition.} We use the supervised contrastive
 loss~\cite{khosla2020supcon} across modalities, with several positives per identity:
 \begin{equation}
-\mathcal{L}_{N} = -\frac{1}{B}\sum_{i=1}^{B} \frac{1}{|P(i)|}\sum_{j\in P(i)}
+\mathcal{L}_{N} = -\frac{1}{B}\sum_{i} \frac{1}{|P(i)|}\sum_{j\in P(i)}
 \log \frac{\exp(f_i^\top v_j/\tau)}{\sum_{l\in N(i)}\exp(f_i^\top v_l/\tau)},
 \label{eq:loss}
 \end{equation}
@@ -122,22 +98,49 @@ s = \cos\!\big(f(x), v(a)\big) + w_g\, p_{\text{same}} - w_a\,|\alpha_x - \hat{\
 \label{eq:score}
 \end{equation}
 where $p_{\text{same}} = p_x p_a + (1-p_x)(1-p_a)$ is the probability that the predicted genders agree and
-$\alpha_x$, $\hat{\alpha}_a$ are the predicted face and voice ages (the latter mapped linearly to the face scale).
+$\alpha_x$, $\hat{\alpha}_a$ are the face and voice ages predicted by MiVOLO v2~\cite{kuprashevich2023mivolo} and the age-gender wav2vec2 (the
+latter mapped linearly to the face scale), which also give $p_x$ and $p_a$, the probabilities of male.
 $w_g=0.06$ and $w_a=0.01$ on standard lists, 0 on gender-constrained lists.
 
 % =====================================================================================================
 \section{Experimental setup}\label{sec:setup}
+\begin{table}[t]
+\caption{Training data (unique files after filtering).}
+\label{tab:data}
+\centering
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Source & Ids & Faces & En voices & Other \\
+\midrule
+FLAG train & 70 & 6,041 & 4,029 & 0 \\
+MAV-Celeb v1--v3~\cite{nawaz2021mavceleb} & 198 & 128,964 & 19,667 & 21,396 \\
+VoxCeleb1/2 test~\cite{nagrani2017voxceleb,chung2018voxceleb2} & 158 & 39,853 & 36,950 & 2,901 \\
+VoxCeleb2 dev~\cite{chung2018voxceleb2} & 5,988 & 492,650 & 66,529 & 426,117 \\
+VoxBlink2 subset~\cite{lin2024voxblink2} & 9,019 & 32,569 & 0 & 32,326 \\
+\midrule
+Total & 15,433 & 700,077 & 127,175 & 482,740 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \textbf{Training data.} Besides the FLAG training set (70 English-speaking identities with the organisers' gender
-labels), we use MAV-Celeb v1 to v3~\cite{nawaz2021mavceleb} (198 identities), the VoxCeleb1~\cite{nagrani2017voxceleb}
-and VoxCeleb2~\cite{chung2018voxceleb2} test sets (158), VoxCeleb2 dev with all non-English and a tenth of the English
-clips (5,988), and non-English VoxBlink2~\cite{lin2024voxblink2} segments (9,019): 15,433 identities, 700k face
-images and 610k voice clips, 79\% of them not in English. A language identifier
+labels), we use public data (Table~\ref{tab:data}): all non-English and a tenth of the English clips of VoxCeleb2 dev, and
+non-English VoxBlink2 segments; 79\% of the voice clips are not in English. A language identifier
 (VoxLingua107~\cite{valk2021voxlingua107}) removes all 1,321 external clips labelled Bengali. Speakers of other
 South Asian languages, selected from language labels, form two extra sampling groups closer to the test population; removing them raised the gender-constrained EER on held-out
 identities for every seed. External identities get their mean predicted $P(\text{male})$ as gender.
 
-\textbf{Training and evaluation.} AdamW with weight decay $10^{-4}$, 200 warm-up steps and a peak learning rate of
-$10^{-3}$, 1,000 updates (about 15 minutes on one 12\,GB GPU). The official evaluation has 2,326 trials of unseen
+\textbf{Training.} AdamW with weight decay $10^{-4}$ and a peak learning rate of $10^{-3}$, 200
+warm-up steps and a cosine schedule over 4,000 steps, stopped after 1,000 updates (about 15 minutes on one 12\,GB
+GPU).
+
+\textbf{Validation.} We hold out 502 training identities, gender-stratified across sources, and score a model trained
+without them on 240 challenge-style lists: 20 lists of 200 trials for each of six source and language conditions (no
+Bengali) and both tracks. The system reaches 11.12\% mean EER over seeds 0--2 (std.\ 0.17).
+
+\textbf{Evaluation.} The official evaluation has 2,326 trials of unseen
 speakers in four lists; the score is their mean EER.
 
 % =====================================================================================================
@@ -164,12 +167,12 @@ Ours & \textbf{10.20} & \textbf{11.47} & \textbf{14.90} & \textbf{18.72} & \text
 The mean EER falls from 35.32\% to 13.82\% (Table~\ref{tab:eval}; 61\% relative), ahead of the second-ranked system
 (14.42\%). \textbf{The gender constraint costs more than the language change:} from standard to gender-constrained
 lists the EER rises by 4.70 points in English and 7.25 in Bengali, from English to Bengali by 1.27 on standard and
-3.82 on gender-constrained lists, so same-gender pairs in the unheard language are hardest (18.72\%). \textbf{The gap
-between the tracks grows:} the reduction over the baseline is 65\% on both standard lists but 62\% and 53\% on the
+3.82 on gender-constrained lists, so same-gender pairs in the unheard language are hardest (18.72\%). \textbf{The relative
+gap between the tracks grows:} the reduction over the baseline is 65\% on both standard lists but 62\% and 53\% on the
 gender-constrained ones (their EER ratio to standard lists is 1.46 and 1.63, against 1.35 and 1.21 for FOP), so
-part of the gain on standard lists likely comes from gender information.
+part of the gain on standard lists likely comes from gender information (in points it shrinks: 8.7 to 6.0 on average).
 
-\textbf{Conclusion.} Frozen encoders and two linear towers trained with same-gender negatives more than halve the baseline error on FLAG
+\textbf{Conclusion.} Frozen encoders and two linear towers trained with hard same-gender batches more than halve the baseline error on FLAG
 2027; same-gender pairs in the unheard language remain hardest. The gender cue and batches rely on predicted binary
 gender, which can be wrong.
 

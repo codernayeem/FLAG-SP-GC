@@ -1,99 +1,120 @@
 % System overview (full text width, figure*). Needs tikz with arrows.meta and calc. Drawn icons only.
+% Encoder chips, embedding bars (segment height proportional to embedding size), trained towers,
+% training view (two similarity matrices) and inference view.
 \begin{tikzpicture}[
-  font=\footnotesize, >={Stealth[length=1.9mm]}, line cap=round,
-  flow/.style={->, line width=0.6pt, black!80},
-  lab/.style={font=\footnotesize, inner sep=1pt, align=center},
-  sml/.style={font=\scriptsize, inner sep=1pt, align=center},
-  op/.style={draw, circle, fill=white, inner sep=0pt, minimum size=0.7cm, line width=0.6pt, font=\footnotesize},
-  grp/.style={draw, dashed, rounded corners=4pt, line width=0.55pt}]
+  font=\footnotesize, >={Stealth[length=1.7mm]}, line cap=round,
+  flow/.style={->, line width=0.6pt, black!70},
+  ttl/.style={font=\footnotesize\bfseries, anchor=west, inner sep=0pt},
+  op/.style={draw=black!65, circle, fill=white, inner sep=0pt, minimum size=0.6cm, line width=0.55pt}]
+\definecolor{cimg}{RGB}{42,120,214}
+\definecolor{crec}{RGB}{232,105,58}
+\definecolor{cpar}{RGB}{31,170,120}
+\def\yf{3.8} \def\yv{2.16} \def\yi{2.02}
 % ---------------------------------------------------------------- helpers
-\newcommand{\trap}[6]{% x0,x1,y,hl,hr,style
-  \draw[#6] (#1,{#3-#4/2}) -- (#2,{#3-#5/2}) -- (#2,{#3+#5/2}) -- (#1,{#3+#4/2}) -- cycle;}
-\newcommand{\deck}[4]{% x0,x1,y,color: a stack of frozen encoders
-  \foreach \k in {2,1} {\trap{#1+0.13*\k}{#2+0.13*\k}{#3+0.1*\k}{1.35}{0.9}{fill=#4!16, draw=#4!70!black, line width=0.4pt}}
-  \trap{#1}{#2}{#3}{1.35}{0.9}{fill=#4!32, draw=#4!70!black, line width=0.55pt}}
-\newcommand{\vecbar}[5]{% x,y,n,color,height
-  \foreach \i in {1,...,#3} {\pgfmathsetmacro\sh{18+60*(\i-1)/(#3)}
-    \draw[fill=#4!\sh, draw=#4!60!black, line width=0.3pt] ({#1-0.14},{#2-#5/2+(\i-1)*#5/#3}) rectangle ({#1+0.14},{#2-#5/2+\i*#5/#3});}}
-\newcommand{\snowat}[1]{% frozen marker at a coordinate
-  \foreach \a in {0,60,120} {\draw[line width=0.65pt, cyan!55!blue] ($#1+(\a:0.15)$) -- ($#1+(\a+180:0.15)$);}}
-\newcommand{\tri}[3]{\draw[fill=#3, draw=#3!60!black, line width=0.3pt] ($(#1,#2)+(90:0.14)$) -- ($(#1,#2)+(210:0.14)$) -- ($(#1,#2)+(330:0.14)$) -- cycle;}
-\newcommand{\dotm}[3]{\draw[fill=#3, draw=#3!60!black, line width=0.3pt] (#1,#2) circle (0.1);}
-\def\yf{2.6} \def\yv{0.9} \def\ya{-0.38} \def\ym{1.75}
-% ---------------------------------------------------------------- groups
-\draw[grp, gray!70] (1.5,0.1) rectangle (6.35,3.6);
-\node[lab, gray!35!black, anchor=south west] at (1.55,3.62) {frozen encoders};
-\draw[grp, blue!55] (6.65,0.1) rectangle (9.15,3.6);
-\node[lab, blue!50!black, anchor=south west] at (6.7,3.62) {trained};
+\newcommand{\chip}[5]{% x, y, color, name, dim
+  \draw[fill=white, draw=gray!45, line width=0.35pt, rounded corners=1pt] (#1,{#2-0.21}) rectangle ({#1+3.05},{#2+0.21});
+  \fill[#3] ({#1+0.04},{#2-0.17}) rectangle ({#1+0.15},{#2+0.17});
+  \node[anchor=west, inner sep=0pt] at ({#1+0.25},#2) {#4};
+  \node[anchor=east, inner sep=0pt, font=\scriptsize, gray!50!black] at ({#1+2.97},#2) {#5};}
+\newcommand{\seg}[4]{% x, y0, height, color: one bar segment
+  \draw[fill=#4, draw=white, line width=0.5pt] ({#1-0.17},#2) rectangle ({#1+0.17},{#2+#3});}
+\newcommand{\snow}[2]{\foreach \a in {0,60,...,300} {
+  \draw[line width=0.6pt, black!65] (#1,#2) -- ++(\a:0.17);
+  \draw[line width=0.5pt, black!65] ($(#1,#2)+(\a:0.1)$) -- ++(\a+40:0.06);
+  \draw[line width=0.5pt, black!65] ($(#1,#2)+(\a:0.1)$) -- ++(\a-40:0.06);}}
+\newcommand{\trap}[3]{% x0, y, label
+  \draw[fill=cimg!28, draw=cimg!85!black, line width=0.6pt] (#1,{#2-0.7}) -- ({#1+1.45},{#2-0.36}) -- ({#1+1.45},{#2+0.36}) -- (#1,{#2+0.7}) -- cycle;
+  \node[align=center, inner sep=0pt] at ({#1+0.68},#2) {#3};}
+% 6x6 similarity matrix: rows faces, columns voices; identities 1-2 one gender, 3 the other, two samples each
+\newcommand{\mat}[3]{% x, y(top), mode 0 = all negatives, 1 = same gender only
+  \foreach \i in {0,...,5} {\foreach \j in {0,...,5} {
+    \pgfmathtruncatemacro\ii{int(\i/2)} \pgfmathtruncatemacro\jj{int(\j/2)}
+    \pgfmathtruncatemacro\gi{\ii==2} \pgfmathtruncatemacro\gj{\jj==2}
+    \pgfmathtruncatemacro\out{(#3==1)*(\gi!=\gj)}
+    \ifnum\ii=\jj \def\cc{cimg}\else\ifnum\out=1 \def\cc{white}\else\def\cc{cimg!20}\fi\fi
+    \draw[fill=\cc, draw=white, line width=0.6pt] ({#1+\j*0.19},{#2-\i*0.19}) rectangle ++(0.19,-0.19);
+    \ifnum\ii=\jj\else\ifnum\out=1
+      \draw[gray!55, line width=0.3pt] ({#1+\j*0.19+0.035},{#2-\i*0.19-0.155}) -- ++(0.12,0.12);
+    \fi\fi}}
+  \node[anchor=east] at ({#1-0.05},{#2-0.57}) {$f$};
+  \node[anchor=west] at ({#1+1.15},{#2-0.1}) {$v$};}
+% ---------------------------------------------------------------- panels
+\fill[rounded corners=3pt, gray!10] (1.5,0.8) rectangle (8.15,5.2);
+\fill[rounded corners=3pt, cimg!9] (8.95,0.8) rectangle (11.6,5.2);
+\fill[rounded corners=3pt, cimg!8] (12.35,3.0) rectangle (17.6,5.2);
+\fill[rounded corners=3pt, cpar!10] (12.35,0.8) rectangle (17.6,2.82);
+\snow{1.82}{4.85}
+\node[ttl] at (2.1,4.85) {Frozen: 12 public encoders};
+\node[ttl] at (9.15,4.85) {Trained};
+\node[ttl] at (12.55,4.9) {Training: two contrastive views};
+\node[ttl] at (12.55,2.6) {Inference: one trial at a time};
 % ---------------------------------------------------------------- inputs
-\draw[rounded corners=2pt, fill=gray!8, draw=gray!60] (0.0,{\yf-0.55}) rectangle (1.1,{\yf+0.55});
-\begin{scope}
-  \clip[rounded corners=2pt] (0.0,{\yf-0.55}) rectangle (1.1,{\yf+0.55});
-  \fill[gray!55] (0.55,{\yf-0.7}) ellipse (0.42 and 0.38);
-  \fill[gray!55] (0.55,{\yf+0.13}) circle (0.23);
-\end{scope}
-\node[lab, below] at (0.55,{\yf-0.55}) {face};
-\draw[rounded corners=2pt, fill=gray!8, draw=gray!60] (0.0,{\yv-0.55}) rectangle (1.1,{\yv+0.55});
-\draw[line width=0.55pt, black!70, domain=0.1:1.0, samples=90, smooth]
-  plot (\x, {\yv + 0.36*sin(\x*2900)*exp(-((\x-0.55)^2)/0.06)*(0.6+0.4*sin(\x*700))});
-\node[lab, below] at (0.55,{\yv-0.55}) {voice};
-% ---------------------------------------------------------------- frozen encoders
-\deck{1.75}{4.2}{\yf}{red}
-\node[lab] at (2.98,\yf) {\textbf{face}\\\textbf{encoders} ($\times$6)};
-\deck{1.75}{4.2}{\yv}{teal}
-\node[lab] at (2.98,\yv) {\textbf{voice}\\\textbf{encoders} ($\times$8)};
-\snowat{(4.55,\yf+0.68)} \snowat{(4.55,\yv+0.68)}
-\vecbar{5.35}{\yf}{6}{red}{1.25}  \node[sml, above] at (5.35,{\yf+0.64}) {4864};
-\vecbar{5.35}{\yv}{8}{teal}{1.25} \node[sml, above] at (5.35,{\yv+0.64}) {5056};
+\fill[black!65] (0.62,{\yf+0.26}) circle (0.22);
+\fill[black!65] (0.24,{\yf-0.3}) arc (180:0:0.38 and 0.34) -- cycle;
+\node at (0.62,{\yf-0.58}) {face $x$};
+\foreach \x/\h in {0.24/0.18,0.36/0.36,0.48/0.24,0.6/0.62,0.72/0.44,0.84/0.56,0.96/0.2}
+  {\draw[line width=1.1pt, black!65] (\x,{\yv-\h/2}) -- (\x,{\yv+\h/2});}
+\node at (0.62,{\yv-0.58}) {voice $a$};
+% ---------------------------------------------------------------- encoder chips
+\chip{1.65}{4.3}{cimg}{FaRL B}{512}               \chip{4.95}{4.3}{cimg}{OpenCLIP H}{1,024}
+\chip{1.65}{3.8}{cimg}{PE-Core L}{1,024}          \chip{4.95}{3.8}{cimg}{MetaCLIP 2 G}{1,280}
+\chip{1.65}{3.3}{crec}{FaceNet}{512}              \chip{4.95}{3.3}{crec}{ArcFace R100}{512}
+\draw[gray!40, line width=0.4pt] (1.8,2.98) -- (7.85,2.98);
+\chip{1.65}{2.66}{crec}{ResNet-293}{256}          \chip{4.95}{2.66}{crec}{ResNet-34}{256}
+\chip{1.65}{2.16}{crec}{SimAM-R100}{256}          \chip{4.95}{2.16}{crec}{ECAPA}{192}
+\chip{1.65}{1.66}{cpar}{w2v2 age $\times$3}{3,072} \chip{4.95}{1.66}{cpar}{w2v2 emotion}{1,024}
+\foreach \c/\t/\x in {cimg/image-text/1.75, crec/recognition/3.95, cpar/paralinguistic/6.05}
+  {\fill[\c] (\x,0.98) rectangle ++(0.2,0.2); \node[anchor=west, font=\scriptsize, inner sep=1pt] at (\x+0.22,1.08) {\t};}
+% ---------------------------------------------------------------- embedding bars (height proportional to dimension)
+\pgfmathsetmacro\uu{1.55/4864}
+\def\bx{8.55} \def\fb{3.05} \def\vb{1.32}
+\seg{\bx}{\fb}{512*\uu}{crec} \seg{\bx}{\fb+512*\uu}{512*\uu}{crec}
+\seg{\bx}{\fb+1024*\uu}{1280*\uu}{cimg} \seg{\bx}{\fb+2304*\uu}{1024*\uu}{cimg}
+\seg{\bx}{\fb+3328*\uu}{1024*\uu}{cimg} \seg{\bx}{\fb+4352*\uu}{512*\uu}{cimg}
+\node[font=\scriptsize, anchor=south, inner sep=1.5pt] at (\bx,{\fb+4864*\uu}) {4,864-d};
+\seg{\bx}{\vb}{1024*\uu}{cpar} \seg{\bx}{\vb+1024*\uu}{1024*\uu}{cpar}
+\seg{\bx}{\vb+2048*\uu}{1024*\uu}{cpar} \seg{\bx}{\vb+3072*\uu}{1024*\uu}{cpar}
+\seg{\bx}{\vb+4096*\uu}{192*\uu}{crec} \seg{\bx}{\vb+4288*\uu}{256*\uu}{crec}
+\seg{\bx}{\vb+4544*\uu}{256*\uu}{crec} \seg{\bx}{\vb+4800*\uu}{256*\uu}{crec}
+\node[font=\scriptsize, anchor=north, inner sep=1.5pt] at (\bx,\vb) {5,056-d};
 % ---------------------------------------------------------------- towers
-\trap{6.85}{8.2}{\yf}{1.25}{0.62}{fill=blue!20, draw=blue!65!black, line width=0.55pt}
-\node[lab] at (7.45,\yf) {\textbf{face}\\\textbf{tower}};
-\trap{6.85}{8.2}{\yv}{1.25}{0.62}{fill=blue!20, draw=blue!65!black, line width=0.55pt}
-\node[lab] at (7.45,\yv) {\textbf{voice}\\\textbf{tower}};
-\vecbar{8.68}{\yf}{3}{blue}{0.6} \node[lab, above] at (8.68,{\yf+0.32}) {$f$};
-\vecbar{8.68}{\yv}{3}{blue}{0.6} \node[lab, below] at (8.68,{\yv-0.32}) {$v$};
-% ---------------------------------------------------------------- shared space (training view)
-\draw[rounded corners=5pt, fill=blue!4, draw=blue!45, line width=0.55pt] (9.75,0.3) rectangle (12.85,3.2);
-\node[lab, blue!50!black, anchor=south] at (11.3,3.22) {shared space};
-% row 1: same person -> pull together
-\dotm{10.15}{2.6}{orange}
-\draw[->, line width=0.7pt, green!50!black] (10.3,2.6) -- (10.55,2.6);
-\draw[->, line width=0.7pt, green!50!black] (10.95,2.6) -- (10.7,2.6);
-\tri{11.1}{2.6}{orange}
-\node[sml, anchor=west, green!35!black] at (11.35,2.6) {same person:\\pull};
-% row 2: same gender, other person -> push apart
-\tri{10.15}{1.7}{orange}
-\draw[->, line width=0.7pt, red!70!black] (10.55,1.7) -- (10.3,1.7);
-\draw[->, line width=0.7pt, red!70!black] (10.7,1.7) -- (10.95,1.7);
-\dotm{11.1}{1.7}{violet}
-\node[sml, anchor=west, red!55!black] at (11.35,1.7) {same gender:\\push};
-% loss
-\draw[blue!30, line width=0.4pt] (9.95,1.15) -- (12.65,1.15);
-\node[lab] at (11.3,0.72) {$\mathcal{L}_{\mathrm{all}}+\mathcal{L}_{\mathrm{same}}$};
-% ---------------------------------------------------------------- scoring
-\node[op] (cos) at (13.55,\ym) {cos};
-\node[op] (plus) at (15.0,\ym) {$+$};
-\node[draw=gray!60, fill=gray!15, rounded corners=2pt, minimum height=0.75cm, inner sep=3pt, font=\footnotesize]
-  (attr) at (4.0,\ya) {\textbf{attribute models}: gender, age};
-\node[draw, rounded corners=2pt, fill=white, line width=0.55pt, inner sep=3pt, font=\footnotesize] (cue) at (11.2,\ya)
-  {$w_g\,p_{\mathrm{same}} - w_a\,\Delta_{\mathrm{age}}$};
-\snowat{($(attr.north east)+(0.26,-0.07)$)}
+\trap{9.15}{\yf}{linear $F$\\[-1pt]{\scriptsize dropout .7}}
+\trap{9.15}{\yv}{linear $V$\\[-1pt]{\scriptsize dropout .7}}
+\foreach \y in {\yf,\yv} {\fill[cimg] (10.86,{\y-0.3}) rectangle ++(0.17,0.6);}
+\node[font=\scriptsize, anchor=south, inner sep=1.5pt] at (10.945,{\yf+0.3}) {256-d};
+\node[font=\scriptsize, anchor=south, inner sep=1.5pt] at (10.945,{\yv+0.3}) {256-d};
+% ---------------------------------------------------------------- training view
+\mat{12.95}{4.5}{0} \node at (13.52,3.2) {all negatives};
+\node[font=\normalsize] at (14.75,3.93) {$+$};
+\mat{15.35}{4.5}{1} \node at (15.92,3.2) {same gender only};
+\foreach \c/\t/\y in {cimg/pos/4.25, cimg!20/neg/3.93, white/out/3.61}
+  {\draw[fill=\c, draw=gray!50, line width=0.3pt] (16.95,{\y-0.09}) rectangle ++(0.18,0.18);
+   \node[anchor=west, font=\scriptsize, inner sep=1pt] at (17.14,\y) {\t};}
+\draw[gray!55, line width=0.3pt] (16.98,3.55) -- ++(0.12,0.12);
+% ---------------------------------------------------------------- inference view
+\node[op] (cos) at (13.25,\yi) {cos};
+\node[op] (plus) at (14.75,\yi) {$+$};
+\node[fill=black!80, text=white, rounded corners=2pt, minimum width=0.85cm, minimum height=0.5cm, inner sep=0pt] (s) at (16.95,\yi) {$s$};
+\node[draw=cpar!80!black, fill=white, rounded corners=2pt, inner sep=2.5pt, line width=0.5pt] (cue) at (14.75,1.32)
+  {$w_g\, p_{\mathrm{same}} - w_a|\Delta_{\mathrm{age}}|/10$};
+\node[font=\scriptsize, inner sep=0pt] at (14.75,0.94) {frozen attribute models; standard lists only};
 % ---------------------------------------------------------------- arrows
-\draw[flow] (1.1,\yf) -- (1.75,\yf);
-\draw[flow] (1.1,\yv) -- (1.75,\yv);
-\draw[flow] (4.5,\yf) -- (5.19,\yf);
-\draw[flow] (4.5,\yv) -- (5.2,\yv);
-\draw[flow] (6.05,\yf) -- (6.85,\yf);
-\draw[flow] (6.05,\yv) -- (6.85,\yv);
-\draw[flow] (8.2,\yf) -- (8.53,\yf);
-\draw[flow] (8.2,\yv) -- (8.53,\yv);
-\draw[flow] (8.83,\yf) -- (9.75,\yf);
-\draw[flow] (8.83,\yv) -- (9.75,\yv);
-\draw[flow] (12.85,\ym) -- (cos);
+\draw[flow] (1.1,\yf) -- (1.65,\yf);
+\draw[flow] (1.1,\yv) -- (1.65,\yv);
+\draw[flow] (8.15,\yf) -- (8.38,\yf);
+\draw[flow] (8.15,\yv) -- (8.38,\yv);
+\draw[flow] (8.72,\yf) -- (9.15,\yf);
+\draw[flow] (8.72,\yv) -- (9.15,\yv);
+\draw[flow] (10.6,\yf) -- (10.86,\yf);
+\draw[flow] (10.6,\yv) -- (10.86,\yv);
+\draw[line width=0.6pt, black!70] (11.03,\yf) -- (11.95,\yf) node[pos=0.35, above, inner sep=1.5pt] {$f$};
+\draw[line width=0.6pt, black!70] (11.03,\yv) -- (11.95,\yv) node[pos=0.35, below, inner sep=1.5pt] {$v$};
+\draw[line width=0.6pt, black!70] (11.95,\yf) -- (11.95,\yi);
+\fill[black!70] (11.95,\yf) circle (0.055);
+\fill[black!70] (11.95,\yv) circle (0.055);
+\draw[flow] (11.95,\yf) -- (12.35,\yf);
+\draw[flow] (11.95,\yi) -- (cos);
 \draw[flow] (cos) -- (plus);
-\draw[flow] (plus) -- ++(0.85,0) node[right, inner sep=1pt, font=\footnotesize] {score $s$};
-\draw[flow] (0.55,{\yv-0.88}) |- ([yshift=1.5mm]attr.west);
-\draw[flow] (0.0,\yf) -- (-0.2,\yf) |- ([yshift=-1.5mm]attr.west);
-\draw[flow] (attr) -- (cue);
-\draw[flow] (cue) -| (plus);
+\draw[flow] (plus) -- (s);
+\draw[flow] (cue) -- (plus);
 \end{tikzpicture}
