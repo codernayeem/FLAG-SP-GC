@@ -54,3 +54,16 @@ citation.
 
 Further cut options if space is needed: moscati2026maxsep, hannan2025rfop or fang2025xmalign (keep FOP as the
 representative of fusion methods), kamachi2003putting.
+
+## Re-check 2026-11-30 (main.tex, 31 references)
+
+- All 12 arXiv-listed challenge and encoder papers re-checked on their arXiv pages: titles and first authors match.
+  Venue comments: FLAG plan "grand challenge accepted at ICASSP" (kept as arXiv), FAME 2026 overview, MSM,
+  Simic (1st), Farhadipour (2nd), RFOP (3rd) at ICASSP 2026; XM-ALIGN journal-ref ICASSP 2026
+  (DOI 10.1109/ICASSP55912.2026.11463876; page numbers not re-confirmed this time, kept from the 11-29 check).
+- PE-Core and MetaCLIP 2: NeurIPS 2025 main track confirmed on proceedings.neurips.cc.
+- FAME 2024 synopsis: ACM MM 2024 companion, pp. 11333-11334 (DOI 10.1145/3664647.3688978), confirmed.
+- tang2024robust: pp. 11335-11341 added (from a bibliography listing; fits between the synopsis and tao2024mfvksd
+  11342-11347).
+- MiVOLO: still arXiv only (no proceedings version found). Added kuprashevich2024beyond (arXiv:2403.02302),
+  the paper that introduces MiVOLO v2, which is the model the system uses.
