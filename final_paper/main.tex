@@ -49,7 +49,7 @@ scores~\cite{tang2024robust}. We contribute (i) complementary frozen representat
 towers, trained in minutes; (ii) hard batches of similar same-gender identities, with a same-gender contrastive
 term; (iii) multilingual
 training data with speakers of related South Asian languages; (iv) an analysis of the language and gender
-effects on the official result.
+effects.
 
 % =====================================================================================================
 \section{Method}\label{sec:method}
@@ -71,9 +71,10 @@ wav2vec2~\cite{burkhardt2023agegender} and layer 6 of an emotion wav2vec2~\cite{
 (Fig.~\ref{fig:method}). Image models see the whole crop (FaceNet at 160$\times$160, the others at 224$\times$224),
 ArcFace the aligned 112$\times$112 face with flip averaging; speaker encoders embed voiced speech in 3\,s windows,
 and wav2vec2 layers are averaged over time. The L2-normalised embeddings of a modality are concatenated with weight
-$1/\sqrt{k}$ ($k$ encoders): 4,864-d face and 5,056-d voice inputs.
+$1/\sqrt{k}$ ($k$ encoders), so each input has unit length and each encoder the same weight: 4,864-d face and
+5,056-d voice inputs.
 
-\textbf{Linear towers.} Each tower centres every encoder block with its training mean and L2-normalises it, applies dropout ($p=0.7$) and
+\textbf{Linear towers.} Each tower centres every encoder block with its training mean and L2-normalises it, applies dropout ($p=0.7$, strong for about 5,000 input dimensions) and
 one linear layer to 256 dimensions, and L2-normalises the output (2.5\,M parameters in total), so
 $\cos(f(x), v(a))$ is a normalised rank-256 bilinear form $\tilde{x}^\top W_f^\top W_v \tilde{a}$.
 
@@ -81,7 +82,7 @@ $\cos(f(x), v(a))$ is a normalised rank-256 bilinear form $\tilde{x}^\top W_f^\t
 loss~\cite{khosla2020supcon} across modalities, with several positives per identity:
 \begin{equation}
 \mathcal{L}_{N} = -\frac{1}{B}\sum_{i} \frac{1}{|P(i)|}\sum_{j\in P(i)}
-\log \frac{\exp(f_i^\top v_j/\tau)}{\sum_{l\in N(i)}\exp(f_i^\top v_l/\tau)},
+\log \frac{e^{f_i^\top v_j/\tau}}{\sum_{l\in N(i)} e^{f_i^\top v_l/\tau}},
 \label{eq:loss}
 \end{equation}
 where $f_i$ is a face embedding, $P(i)$ holds the voices of the same identity, $\tau=0.05$, and the voice-to-face
@@ -89,7 +90,7 @@ direction is added symmetrically. The objective is $\mathcal{L}_{\text{all}} + \
 voices of the batch in $N(i)$ for the first term and only voices of same-gender identities for the second.
 $\mathcal{L}_{\text{all}}$ alone can be lowered by separating genders; $\mathcal{L}_{\text{same}}$ asks for the
 ranking that gender-constrained lists measure. A batch holds 512 identities with one face and voice each; in 35\%
-of the batches they are an anchor and its 63 nearest same-gender identities (8 samples each). On held-out training
+of the batches they are an anchor and its 63 nearest same-gender identities (8 samples each, filling the 512 slots). On held-out training
 identities, removing these hard batches raised the gender-constrained EER for every seed.
 
 \textbf{Scoring.} On standard lists, two fixed attribute cues complement the cosine:
@@ -132,13 +133,12 @@ non-English VoxBlink2 segments; 79\% of the voice clips are not in English. A la
 South Asian languages, selected from language labels, form two extra sampling groups closer to the test population; removing them raised the gender-constrained EER on held-out
 identities for every seed. External identities get their mean predicted $P(\text{male})$ as gender.
 
-\textbf{Training.} AdamW with weight decay $10^{-4}$ and a peak learning rate of $10^{-3}$, 200
-warm-up steps and a cosine schedule over 4,000 steps, stopped after 1,000 updates (about 15 minutes on one 12\,GB
-GPU).
+\textbf{Training.} AdamW (weight decay $10^{-4}$), 1,000 updates in 15\,min on one 12\,GB GPU; after 200
+warm-up steps the learning rate follows a cosine (horizon 4,000) from $10^{-3}$ to $0.9\times10^{-3}$.
 
-\textbf{Validation.} We hold out 502 training identities, gender-stratified across sources, and score a model trained
-without them on 240 challenge-style lists: 20 lists of 200 trials for each of six source and language conditions (no
-Bengali) and both tracks. The system reaches 11.12\% mean EER over seeds 0--2 (std.\ 0.17).
+\textbf{Validation.} We hold out 502 training identities, gender-stratified across sources, and build 240
+challenge-style lists (20 of 200 trials per track and each of six source-language conditions, no Bengali); a model
+trained without them reaches 11.12\% mean EER over seeds 0--2 (std.\ 0.17).
 
 \textbf{Evaluation.} The official evaluation has 2,326 trials of unseen
 speakers in four lists; the score is their mean EER.
@@ -170,7 +170,7 @@ lists the EER rises by 4.70 points in English and 7.25 in Bengali, from English 
 3.82 on gender-constrained lists, so same-gender pairs in the unheard language are hardest (18.72\%). \textbf{The relative
 gap between the tracks grows:} the reduction over the baseline is 65\% on both standard lists but 62\% and 53\% on the
 gender-constrained ones (their EER ratio to standard lists is 1.46 and 1.63, against 1.35 and 1.21 for FOP), so
-part of the gain on standard lists likely comes from gender information (in points it shrinks: 8.7 to 6.0 on average).
+part of the gain on standard lists likely comes from gender information (in points it shrinks: 8.7 to 6.0).
 
 \textbf{Conclusion.} Frozen encoders and two linear towers trained with hard same-gender batches more than halve the baseline error on FLAG
 2027; same-gender pairs in the unheard language remain hardest. The gender cue and batches rely on predicted binary

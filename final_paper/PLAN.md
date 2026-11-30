@@ -162,3 +162,7 @@ No dev or eval estimator numbers go into the paper.
 - 2026-11-30 (USER: "we must add validation things"): Validation paragraph in both papers: 502 held-out training ids,
   240 lists (20 x 200 trials x 6 source/language conditions x 2 tracks, no Bengali), system 11.12% (seeds 0-2, std 0.17).
   Source: final_sub/README.md + results/config_validation.csv. No sweep/ablation numbers.
+- 2026-11-30 design reasons (USER "go"): schedule described as near-constant LR (cosine horizon 4,000, 1e-3 -> 0.9e-3 at
+  update 1,000; no claim about why 1,000: validation favours longer training, eval-based reason not stated); honest
+  structural reasons for 1/sqrt(k) (unit length, equal weight), 63 x 8 = 512 batch slots, dropout 0.7 (~5,000 inputs).
+  No reasons given for tau, 256-d, 35%, cue weights.

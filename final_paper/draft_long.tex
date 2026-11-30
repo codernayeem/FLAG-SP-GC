@@ -93,7 +93,8 @@ image-text models at 224$\times$224); ArcFace takes the 112$\times$112 face alig
 with the features of the image and its horizontal flip averaged. The speaker encoders embed the speech found by
 Silero VAD~\cite{silero2024vad}, in 3\,s windows with a 1.5\,s hop that are averaged for clips longer than 6\,s; the
 wav2vec2 layers are averaged over time. Each embedding is L2-normalised and the $k$ embeddings of a modality are
-concatenated with weight $1/\sqrt{k}$, which gives a 4,864-d face input and a 5,056-d voice input. All encoders stay
+concatenated with weight $1/\sqrt{k}$, so that each input has unit length and each encoder the same weight; this
+gives a 4,864-d face input and a 5,056-d voice input. All encoders stay
 frozen.
 
 \begin{table}[t]
@@ -150,7 +151,7 @@ $\mathcal{L}_{\text{all}}$ alone can be lowered by separating genders; $\mathcal
 ranking that the gender-constrained lists measure, the true voice above other voices of the same gender. A batch holds
 512 distinct identities with one random face and one voice each, drawn across the data
 groups. To make the same-gender comparisons hard, 35\% of the batches are instead
-built around one anchor identity and its 63 nearest same-gender identities by mean embedding, with 8 samples each. In experiments on held-out training identities, removing these batches raised the gender-constrained
+built around one anchor identity and its 63 nearest same-gender identities by mean embedding, with 8 samples each, which fills the 512 slots. In experiments on held-out training identities, removing these batches raised the gender-constrained
 EER for every seed.
 
 \textbf{Scoring with attribute agreement.} On standard lists, the cosine is complemented by two fixed cues from
@@ -202,8 +203,9 @@ Total & 15,433 & 700,077 & 127,175 & 482,740 \\
 \end{tabular}
 \end{table}
 
-\textbf{Training.} AdamW~\cite{loshchilov2019adamw} with weight decay $10^{-4}$ and a peak learning rate of $10^{-3}$, 200
-warm-up steps and a cosine schedule over 4,000 steps, stopped after 1,000 updates. Training takes about 15 minutes on one GPU with 12\,GB of memory;
+\textbf{Training.} AdamW~\cite{loshchilov2019adamw} with weight decay $10^{-4}$ for 1,000 updates; after 200 warm-up
+steps the learning rate falls along a cosine of horizon 4,000 steps from $10^{-3}$ to about $0.9\times10^{-3}$, so it
+stays nearly constant. Training takes about 15 minutes on one GPU with 12\,GB of memory;
 scoring a trial costs one forward pass of the frozen encoders and two linear maps.
 
 \textbf{Validation.} We hold out 502 training identities, gender-stratified across sources, and score a model trained
