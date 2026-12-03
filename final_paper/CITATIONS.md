@@ -67,3 +67,5 @@ representative of fusion methods), kamachi2003putting.
   11342-11347).
 - MiVOLO: still arXiv only (no proceedings version found). Added kuprashevich2024beyond (arXiv:2403.02302),
   the paper that introduces MiVOLO v2, which is the model the system uses.
+
+- 2026-12-03 (USER): kamachi2003putting removed from main.tex (opening sentence on human matching dropped); entry kept in refs.bib, 30 references now.

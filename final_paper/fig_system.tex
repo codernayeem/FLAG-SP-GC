@@ -47,7 +47,7 @@
 \node[ttl] at (2.1,4.85) {Frozen: 12 public encoders};
 \node[ttl] at (9.15,4.85) {Trained};
 \node[ttl] at (12.55,4.9) {Training: two contrastive views};
-\node[ttl] at (12.55,2.6) {Inference: one trial at a time};
+\node[ttl] at (12.55,2.6) {Inference: pair scoring};
 % ---------------------------------------------------------------- inputs
 \fill[black!65] (0.62,{\yf+0.26}) circle (0.22);
 \fill[black!65] (0.24,{\yf-0.3}) arc (180:0:0.38 and 0.34) -- cycle;
@@ -96,7 +96,7 @@
 \node[op] (plus) at (14.75,\yi) {$+$};
 \node[fill=black!80, text=white, rounded corners=2pt, minimum width=0.85cm, minimum height=0.5cm, inner sep=0pt] (s) at (16.95,\yi) {$s$};
 \node[draw=cpar!80!black, fill=white, rounded corners=2pt, inner sep=2.5pt, line width=0.5pt] (cue) at (14.75,1.32)
-  {$w_g\, p_{\mathrm{same}} - w_a|\Delta_{\mathrm{age}}|/10$};
+  {$w_g\, p_{\mathrm{same}} - w_a|\alpha_x - \hat{\alpha}_a|/10$};
 \node[font=\scriptsize, inner sep=0pt] at (14.75,0.94) {frozen attribute models; standard lists only};
 % ---------------------------------------------------------------- arrows
 \draw[flow] (1.1,\yf) -- (1.65,\yf);
