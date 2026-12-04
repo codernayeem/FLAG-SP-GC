@@ -39,10 +39,10 @@
   \node[anchor=east] at ({#1-0.05},{#2-0.57}) {$f$};
   \node[anchor=west] at ({#1+1.15},{#2-0.1}) {$v$};}
 % ---------------------------------------------------------------- panels
-\fill[rounded corners=3pt, gray!10] (1.5,0.8) rectangle (8.15,5.2);
-\fill[rounded corners=3pt, cimg!9] (8.95,0.8) rectangle (11.6,5.2);
+\fill[rounded corners=3pt, gray!10] (1.5,0.6) rectangle (8.15,5.2);
+\fill[rounded corners=3pt, cimg!9] (8.95,0.6) rectangle (11.6,5.2);
 \fill[rounded corners=3pt, cimg!8] (12.35,3.0) rectangle (17.6,5.2);
-\fill[rounded corners=3pt, cpar!10] (12.35,0.8) rectangle (17.6,2.82);
+\fill[rounded corners=3pt, cpar!10] (12.35,0.6) rectangle (17.6,2.82);
 \snow{1.82}{4.85}
 \node[ttl] at (2.1,4.85) {Frozen: 12 public encoders};
 \node[ttl] at (9.15,4.85) {Trained};
@@ -95,9 +95,9 @@
 \node[op] (cos) at (13.25,\yi) {cos};
 \node[op] (plus) at (14.75,\yi) {$+$};
 \node[fill=black!80, text=white, rounded corners=2pt, minimum width=0.85cm, minimum height=0.5cm, inner sep=0pt] (s) at (16.95,\yi) {$s$};
-\node[draw=cpar!80!black, fill=white, rounded corners=2pt, inner sep=2.5pt, line width=0.5pt] (cue) at (14.75,1.32)
+\node[draw=cpar!80!black, fill=white, rounded corners=2pt, inner sep=2.5pt, line width=0.5pt] (cue) at (14.75,1.22)
   {$w_g\, p_{\mathrm{same}} - w_a|\alpha_x - \hat{\alpha}_a|/10$};
-\node[font=\scriptsize, inner sep=0pt] at (14.75,0.94) {frozen attribute models; standard lists only};
+\node[font=\scriptsize, inner sep=0pt] at (14.75,0.78) {frozen attribute models; standard lists only};
 % ---------------------------------------------------------------- arrows
 \draw[flow] (1.1,\yf) -- (1.65,\yf);
 \draw[flow] (1.1,\yv) -- (1.65,\yv);
