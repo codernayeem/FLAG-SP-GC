@@ -25,6 +25,5 @@ soundfile==0.14.0
 av==18.1.0
 omegaconf==2.3.1
 yt-dlp==2026.8.19
-pytest==9.1.1   # tests only
 # MiVOLO code (face age / gender), installed without dependencies:
 #   pip install "git+https://github.com/WildChlamydia/MiVOLO.git@37475e3f8818b5f22448003feec3e64b01bfb188" --no-deps
