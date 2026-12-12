@@ -1,6 +1,6 @@
-# MELT: Multi-Encoder Linear Towers
+# MELP: Multi-Encoder fusion with Linear Projections
 
-Face-voice association for the FLAG 2027 challenge (ICASSP 2027). MELT ranked first with **13.82%** mean EER on
+Face-voice association for the FLAG 2027 challenge (ICASSP 2027). MELP ranked first with **13.82%** mean EER on
 the official evaluation set (FOP baseline: 35.32%).
 
 Faces and voices are embedded by 12 frozen pretrained encoders. Two linear towers, trained with a same-gender
@@ -10,7 +10,7 @@ and age agreement terms on standard lists.
 | | Standard En | Standard Bn | Gender-constr. En | Gender-constr. Bn | Mean |
 |---|---:|---:|---:|---:|---:|
 | FOP baseline | 29.10 | 32.90 | 39.40 | 39.90 | 35.32 |
-| **MELT** | **10.20** | **11.47** | **14.90** | **18.72** | **13.82** |
+| **MELP** | **10.20** | **11.47** | **14.90** | **18.72** | **13.82** |
 
 ## Setup
 
@@ -77,9 +77,9 @@ Raw media and extracted features are not redistributed. Pretrained encoders keep
 ## Citation
 
 ```bibtex
-@inproceedings{nayeem2027melt,
+@inproceedings{nayeem2027melp,
   author    = {Nayeem, Md. and Shujon, Md. Shakhoyat Rahman and Mahim, Sheikh Md. Galib},
-  title     = {{MELT}: Multi-encoder linear towers for face-voice association across languages and gender},
+  title     = {{MELP}: Multi-encoder fusion with linear projections for cross-lingual and gender-constrained face-voice association},
   booktitle = {Proc. ICASSP},
   year      = {2027}
 }

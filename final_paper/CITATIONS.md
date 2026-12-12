@@ -74,4 +74,4 @@ representative of fusion methods), kamachi2003putting.
 - Cited as requested: nawaz2019deep (DICTA 2019), saeed2023single (ICASSP 2023, pp. 1-5, full authors added),
   moscati2026maxsep (ICASSP 2026, pp. 11797-11801, full authors added), hannan2025paeff (kept as Interspeech 2025
   pp. 2710-2714; the reviewer listed the arXiv 2505.17002 preprint).
-- FLAG acronym spelled out in the abstract; system named MELT; code link https://github.com/codernayeem/MELT.
+- FLAG acronym spelled out in the abstract; system named MELP (renamed from MELT on 2026-12-13); code link https://github.com/codernayeem/MELP.

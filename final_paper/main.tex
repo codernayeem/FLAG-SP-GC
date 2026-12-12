@@ -7,7 +7,7 @@
 \usetikzlibrary{positioning,arrows.meta,calc}
 \urlstyle{same}
 
-\title{MELT: Multi-encoder linear towers for face-voice association across languages and gender}
+\title{MELP: Multi-encoder fusion with linear projections for cross-lingual and gender-constrained face-voice association}
 
 \name{Md. Nayeem, Md. Shakhoyat Rahman Shujon, Sheikh Md. Galib Mahim}
 \address{Department of Computer Science \& Engineering\\
@@ -18,11 +18,11 @@ nayeem.code@gmail.com, skt104.shujon@gmail.com, galibmahim01@gmail.com}
 \maketitle
 
 \begin{abstract}
-The \underline{\textbf{F}}ace-voice Association across \underline{\textbf{LA}}nguages and \underline{\textbf{G}}ender (FLAG) 2027 challenge tests whether face-voice association models rely on gender or language cues instead of speaker identity. Its test set has unseen speakers, an unheard language (Bengali), and gender-constrained trials. Our system, MELT (Multi-Encoder Linear Towers), projects complementary frozen face and voice embeddings into a shared 256-d space via two linear towers trained on public multilingual data. A same-gender contrastive loss and batches of similar same-gender speakers help the model distinguish speakers of the same gender. Our system reaches 13.82\% mean equal error rate (EER) on the official evaluation set (baseline 35.32\%) and ranks first. Our code and models are available at {\urlstyle{tt}\url{https://github.com/codernayeem/MELT}}.
+The \underline{\textbf{F}}ace-voice Association across \underline{\textbf{LA}}nguages and \underline{\textbf{G}}ender (FLAG) 2027 challenge tests whether face-voice association models rely on gender or language cues instead of speaker identity. Its test set has unseen speakers, an unheard language (Bengali), and gender-constrained trials. Our system, MELP (Multi-Encoder fusion with Linear Projections), projects complementary frozen face and voice embeddings into a shared 256-d space via two linear towers trained on public multilingual data. We train with a same-gender contrastive loss and batches of similar same-gender speakers to focus the model on speakers of the same gender. MELP reaches 13.82\% mean equal error rate (EER) on the official evaluation set (baseline 35.32\%) and ranks first. Our code and models are available at {\urlstyle{tt}\url{https://github.com/codernayeem/MELP}}.
 \end{abstract}
 
 \begin{keywords}
-Face-voice association, cross-modal verification, multilingual, gender-constrained, frozen encoders
+Face-voice association, cross-modal verification, cross-lingual, gender-constrained, frozen encoders
 \end{keywords}
 
 % =====================================================================================================
@@ -41,9 +41,9 @@ Most existing methods train a fusion, projection, or single-branch network on fi
 \label{fig:method}
 \end{figure*}
 
-\textbf{Frozen representations and linear towers:} Face recognition models largely discard appearance cues such as age or build, partly audible in speech, which face-language and image-text models may retain. Each encoder output or wav2vec2 layer forms one block; we combine six face blocks across face recognition (FaceNet~\cite{schroff2015facenet}, ArcFace R100~\cite{deng2019arcface}), face-language (FaRL B/16~\cite{zheng2022farl}), and image-text models (OpenCLIP H/14~\cite{cherti2023openclip}, PE-Core L/14~\cite{bolya2025perception}, MetaCLIP~2 bigG/14~\cite{chuang2025metaclip2}). For speech, we combine eight blocks: four speaker encoders (WeSpeaker ResNet-293 and ResNet-34~\cite{wang2023wespeaker}, VoxBlink2 SimAM-ResNet-100~\cite{lin2024voxblink2}, ECAPA-TDNN~\cite{desplanques2020ecapa}) and four paralinguistic wav2vec2 layers (layers 6, 12, and 18 of age-gender~\cite{burkhardt2023agegender} and layer 6 of emotion~\cite{wagner2023emotion}; Fig.~\ref{fig:method}). ArcFace encodes aligned 112$\times$112 faces with flip averaging while the other visual models take loose crops; speaker encoders embed voiced speech whole up to 6\,s and average 3\,s windows (1.5\,s hop) beyond; wav2vec2 features are time-averaged.
+\textbf{Multi-encoder fusion and linear projections:} Face recognition models largely discard appearance cues such as age or build, partly audible in speech, which face-language and image-text models may retain. Each encoder output or wav2vec2 layer forms one block; we combine six face blocks across face recognition (FaceNet~\cite{schroff2015facenet}, ArcFace R100~\cite{deng2019arcface}), face-language (FaRL B/16~\cite{zheng2022farl}), and image-text models (OpenCLIP H/14~\cite{cherti2023openclip}, PE-Core L/14~\cite{bolya2025perception}, MetaCLIP~2 bigG/14~\cite{chuang2025metaclip2}). For speech, we combine eight blocks: four speaker encoders (WeSpeaker ResNet-293 and ResNet-34~\cite{wang2023wespeaker}, VoxBlink2 SimAM-ResNet-100~\cite{lin2024voxblink2}, ECAPA-TDNN~\cite{desplanques2020ecapa}) and four paralinguistic wav2vec2 layers (layers 6, 12, and 18 of age-gender~\cite{burkhardt2023agegender} and layer 6 of emotion~\cite{wagner2023emotion}; Fig.~\ref{fig:method}). ArcFace encodes aligned 112$\times$112 faces with flip averaging while the other visual models take loose crops; speaker encoders embed voiced speech whole up to 6\,s and average 3\,s windows (1.5\,s hop) beyond; wav2vec2 features are time-averaged.
 
-Each block is L2-normalized, centered by its training mean, re-normalized, and scaled by $1/\sqrt{k}$ ($k=6$ face, $k=8$ voice) into unit-norm 4,864\mbox{-d} face and 5,056\mbox{-d} voice vectors, giving equal block weight. Towers $f$ and $v$ apply input dropout ($p=0.7$), a linear map to 256 dimensions, and L2-normalization (2.5\,M trainable parameters).
+Each block is L2-normalized, centered by its training mean, re-normalized, and scaled by $1/\sqrt{k}$ ($k=6$ face, $k=8$ voice) into unit-norm 4,864\mbox{-d} face and 5,056\mbox{-d} voice vectors, giving equal block weight. Two projection towers $f$ and $v$ apply input dropout ($p=0.7$), a linear map to 256 dimensions, and L2-normalization (2.5\,M trainable parameters).
 
 \textbf{Same-gender contrastive training:} We train both towers with a multi-positive supervised contrastive loss~\cite{khosla2020supcon}:
 \begin{equation}
@@ -107,12 +107,12 @@ Total & 15,433 & 700,077 & 127,175 & 482,740 \\
  & (392) & (802) & (416) & (716) & \\
 \midrule
 FOP~\cite{moscati2026flag} & 29.10 & 32.90 & 39.40 & 39.90 & 35.32 \\
-Ours & \textbf{10.20} & \textbf{11.47} & \textbf{14.90} & \textbf{18.72} & \textbf{13.82} \\
+MELP (ours) & \textbf{10.20} & \textbf{11.47} & \textbf{14.90} & \textbf{18.72} & \textbf{13.82} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Our system reaches a mean EER of 13.82\%, 61\% lower than the FOP baseline (35.32\%), and ranks first (Table~\ref{tab:eval}). Most remaining errors come from gender rather than language. Moving from English to unheard Bengali raises our EER by only 1.27 points on standard lists, compared with 3.80 for FOP. When all negatives have the same gender as the true speaker, however, our EER rises by 4.70 points in English and 7.25 in Bengali. Same-gender Bengali trials are therefore the hardest (18.72\%). Our hard batches and scoring rely on predicted gender, so closing this gap will likely need cues beyond \mbox{gender}.
+MELP reaches a mean EER of 13.82\%, 61\% lower than the FOP baseline (35.32\%), and ranks first (Table~\ref{tab:eval}). Most remaining errors come from gender rather than language. Moving from English to unheard Bengali raises our EER by only 1.27 points on standard lists, compared with 3.80 for FOP. When all negatives have the same gender as the true speaker, however, our EER rises by 4.70 points in English and 7.25 in Bengali. Same-gender Bengali trials are therefore the hardest (18.72\%). Our hard batches and scoring rely on predicted gender, so closing this gap will likely need cues beyond \mbox{gender}.
 
 \bibliographystyle{IEEEbib}
 {\footnotesize\bibliography{refs}}
